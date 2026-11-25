@@ -143,6 +143,7 @@ abstract class AbstractLayoutAdapter {
 				'classes'     => $classes,
 				'idAttr'      => $idAttr,
 				'autoOpenQty' => $autoOpenQty,
+				'minQty'      => RequestQuoteForm::getQuantityMinimumFor( $form, (int) $productId ),
 				'style'       => $style,
 				'content'     => $content,
 			), plugin_dir_path( dirname( __DIR__ ) ) . 'views/' );
@@ -190,6 +191,7 @@ abstract class AbstractLayoutAdapter {
 	protected function getEntityOverrides( PricingRule $pricingRule, $productId = null ) {
 		return array(
 			'auto_open_quantity'    => $pricingRule->data['tier_pricing_table_quote_auto_open_quantity'] ?? '',
+			'min_quantity'          => $pricingRule->data['tier_pricing_table_quote_min_quantity'] ?? '',
 			'integrated_label_text' => $pricingRule->data['tier_pricing_table_quote_integrated_label_text'] ?? '',
 		);
 	}

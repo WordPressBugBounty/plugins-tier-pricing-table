@@ -26,6 +26,14 @@ use WC_Product;
  */
 class WooCommerceSubscriptions extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-subscriptions', 'woocommerce-all-products-for-subscriptions', 'woocommerce-payments' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'WC_Subscriptions', false ) || function_exists( 'WCS_ATT' );
+	}
+
 	public function run() {
 
 		// These hooks are registered unconditionally: run() executes at plugin-include time, before

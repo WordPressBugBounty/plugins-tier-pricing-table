@@ -287,6 +287,16 @@ class PricingTable {
 			     data-tiered-price-include-taxes="<?php echo esc_attr( $price_incl_taxes ); ?>"
 			></div>
 			<?php
+
+			/**
+			 * A product or variation is shown without a pricing layout (it has no tiers). Request a Quote prints a
+			 * variation's quote button here, which no pricing layout carries.
+			 *
+			 * @param  WC_Product  $parentProduct
+			 * @param  WC_Product  $product
+			 * @param  array  $settings
+			 */
+			do_action( 'tiered_pricing_table/tiered_pricing/without_tiers', $parentProduct, $product, $settings );
 		}
 	}
 
@@ -513,6 +523,7 @@ class PricingTable {
 				'options_option_text'         => GeneralSection::getOptionText(),
 
 				'plain_text_show_default_option' => GeneralSection::isPlainTextFirstTierEnabled(),
+				'plain_text_highlight_active'    => GeneralSection::isPlainTextHighlightEnabled(),
 				'plain_text_option_text'         => GeneralSection::getPlainTextTemplate(),
 				'plain_text_default_option_text' => GeneralSection::getPlainTextFirstTierTemplate(),
 

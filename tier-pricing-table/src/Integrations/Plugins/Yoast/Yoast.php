@@ -5,6 +5,14 @@ namespace TierPricingTable\Integrations\Plugins\Yoast;
 use TierPricingTable\Integrations\Plugins\SeoIntegrationAbstract;
 use WC_Product;
 class Yoast extends SeoIntegrationAbstract {
+    public function getPluginFolders() : array {
+        return array('wordpress-seo');
+    }
+
+    protected function isPluginLoaded() : bool {
+        return defined( 'WPSEO_FILE' ) || defined( 'WPSEO_VERSION' );
+    }
+
     public function getTitle() : string {
         return 'Yoast SEO';
     }

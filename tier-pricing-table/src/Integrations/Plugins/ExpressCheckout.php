@@ -15,6 +15,14 @@ use WC_Product;
  */
 class ExpressCheckout extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-gateway-stripe', 'woocommerce-payments' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WC_STRIPE_VERSION' ) || defined( 'WCPAY_PLUGIN_FILE' );
+	}
+
 	/**
 	 * Products the gateway prices at a quantity in this request: product or parent id => quantity.
 	 *

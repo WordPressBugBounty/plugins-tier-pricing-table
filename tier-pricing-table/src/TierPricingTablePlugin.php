@@ -39,7 +39,7 @@ class TierPricingTablePlugin {
 	 */
 	private Freemius $licence;
 	
-	const VERSION = '8.4.2';
+	const VERSION = '8.4.6';
 	
 	/**
 	 * TierPricingTablePlugin constructor.
@@ -106,7 +106,10 @@ class TierPricingTablePlugin {
 	 * Entry point when every requirement is passed
 	 */
 	public function run() {
-		
+
+		// the plugin's options in one query, the unsaved ones included (see OptionsPrimer)
+		Core\OptionsPrimer::init();
+
 		$this->getContainer()->add( 'settings', new Settings() );
 		$this->getContainer()->add( 'cache', new Cache() );
 
@@ -234,6 +237,11 @@ class TierPricingTablePlugin {
 	public function activate() {
 		Install::run();
 		ActivationNotification::setActive();
+
+		// the kept answers about pricing rules and category tiers are worked out again (the plugin may have been
+		// replaced by another version, which did not keep them up to date)
+		delete_option( \TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalRulesIndex::OPTION );
+		delete_option( \TierPricingTable\Addons\CategoryTiers\CategoryTierAddon::EXIST_OPTION );
 	}
 	
 	/**

@@ -218,6 +218,30 @@ class RequestQuoteForm {
 		
 		return isset( $this->data['auto_open_quantity'] ) ? (string) $this->data['auto_open_quantity'] : '';
 	}
+
+	/**
+	 * The smallest quantity a quote can be requested for, as set on the form or, for one product or pricing rule,
+	 * in its override. 0 when there is none.
+	 */
+	public function getMinQuantity(): int {
+		if ( ! empty( $this->overrides['min_quantity'] ) ) {
+			return absint( $this->overrides['min_quantity'] );
+		}
+
+		return absint( $this->data['min_quantity'] ?? 0 );
+	}
+
+	/**
+	 * The smallest quantity a customer can request a quote for on a product: the quote minimum chosen on the
+	 * product or its pricing rule, else the form's own, and never less than the product's minimum order quantity.
+	 */
+	public static function getQuantityMinimumFor( RequestQuoteForm $form, int $productId ): int {
+		$pricingRule = \TierPricingTable\PriceManager::getPricingRule( $productId );
+		$override    = absint( $pricingRule->data['tier_pricing_table_quote_min_quantity'] ?? 0 );
+		$quoteMin    = $override > 0 ? $override : $form->getMinQuantity();
+
+		return max( 1, $quoteMin, (int) $pricingRule->getMinimum() );
+	}
 	
 	public function isAdminEmailEnabled(): bool {
 		return ! isset( $this->data['enable_admin_email'] ) || $this->data['enable_admin_email'] !== false;
@@ -244,6 +268,7 @@ class RequestQuoteForm {
 		$data['integrated_label_text']    = $this->getIntegratedLabelText();
 		$data['submit_button_text']    = $this->getSubmitButtonText();
 		$data['auto_open_quantity']    = $this->getAutoOpenQuantity();
+		$data['min_quantity']          = $this->getMinQuantity() > 0 ? (string) $this->getMinQuantity() : '';
 		$data['enable_admin_email']    = $this->isAdminEmailEnabled();
 		$data['enable_customer_email'] = $this->isCustomerEmailEnabled();
 		
@@ -352,6 +377,11 @@ class RequestQuoteForm {
 		if ( array_key_exists( 'auto_open_quantity', $form ) ) {
 			$quantity                    = is_scalar( $form['auto_open_quantity'] ) ? trim( (string) $form['auto_open_quantity'] ) : '';
 			$clean['auto_open_quantity'] = '' === $quantity ? '' : (string) absint( $quantity );
+		}
+
+		if ( array_key_exists( 'min_quantity', $form ) ) {
+			$quantity              = is_scalar( $form['min_quantity'] ) ? absint( trim( (string) $form['min_quantity'] ) ) : 0;
+			$clean['min_quantity'] = $quantity > 1 ? (string) $quantity : '';
 		}
 
 		if ( array_key_exists( 'fields', $form ) ) {

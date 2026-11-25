@@ -14,6 +14,10 @@ class PricingService {
         add_filter(
             'tiered_pricing_table/price/pricing_rule',
             function ( PricingRule $pricingRule, $productId ) {
+                // no pricing rules: nothing to match (the rule list costs no query, see GlobalRulesIndex)
+                if ( !GlobalPricingRulesRepository::getInstance()->getPricingRules() ) {
+                    return $pricingRule;
+                }
                 $product = wc_get_product( $productId );
                 if ( !$product ) {
                     return $pricingRule;

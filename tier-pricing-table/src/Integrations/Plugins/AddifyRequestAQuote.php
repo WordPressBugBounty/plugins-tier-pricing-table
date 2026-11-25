@@ -4,7 +4,15 @@ use TierPricingTable\PriceManager;
 use WC_Product;
 
 class AddifyRequestAQuote extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-request-a-quote' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'Addify_Request_For_Quote', false ) || defined( 'AFRFQ_PLUGIN_DIR' );
+	}
+
 	public function run() {
 		add_filter( 'addify_quote_item_product', function ( WC_Product $product, $quoteItem ) {
 			$quantity = $quoteItem['quantity'] ? intval( $quoteItem['quantity'] ) : 1;

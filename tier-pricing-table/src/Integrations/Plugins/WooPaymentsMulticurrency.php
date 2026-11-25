@@ -3,7 +3,15 @@
 use TierPricingTable\PricingRule;
 
 class WooPaymentsMulticurrency extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-payments' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WCPAY_PLUGIN_FILE' );
+	}
+
 	public function run() {
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {
 			

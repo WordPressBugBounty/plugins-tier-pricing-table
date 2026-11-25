@@ -18,6 +18,16 @@
 
         <key name="tier_pricing_table_non_logged_in_users_purchase_message"/>
         <key name="tier_pricing_table_non_logged_in_users_price_message"/>
+
+        <key name="tier_pricing_table_quick_order_denied_message"/>
+        <key name="tier_pricing_table_quick_order_my_account_title"/>
+        <key name="tier_pricing_table_quick_order_text_add_to_cart"/>
+        <key name="tier_pricing_table_quick_order_text_search"/>
+        <key name="tier_pricing_table_quick_order_text_empty"/>
+        <key name="tier_pricing_table_quick_order_text_product"/>
+        <key name="tier_pricing_table_quick_order_text_quantity"/>
+        <key name="tier_pricing_table_quick_order_text_price"/>
+        <key name="tier_pricing_table_quick_order_text_total"/>
     </admin-texts>
 
     <custom-fields>

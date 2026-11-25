@@ -4,6 +4,21 @@ use TierPricingTable\PricingRule;
 
 class YithMulticurrency extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'yith-multi-currency-switcher-for-woocommerce-premium', 'yith-multi-currency-switcher-for-woocommerce' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'YITH_WCMCS_VERSION' ) || defined( 'YITH_WCMCS_INIT' ) || function_exists( 'yith_wcmcs_convert_price' );
+	}
+
+	/**
+	 * Not checked on a real copy of the plugin: asked once the plugins have started, by what the integration calls.
+	 */
+	protected function getLoadedCheckPriority(): int {
+		return 20;
+	}
+
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by YITH.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {

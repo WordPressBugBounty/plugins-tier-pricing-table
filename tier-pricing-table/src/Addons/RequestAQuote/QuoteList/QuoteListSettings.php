@@ -1,6 +1,7 @@
 <?php namespace TierPricingTable\Addons\RequestAQuote\QuoteList;
 
 use TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm;
+use TierPricingTable\TierPricingTablePlugin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,7 +51,35 @@ class QuoteListSettings {
 			return false;
 		}
 
-		return self::isEnabled();
+		return self::isEnabled() && self::admitsVisitor();
+	}
+
+	/**
+	 * The list page's form is for this visitor: its customer roles, when the form shows on products by its own
+	 * settings (a form only chosen on products has no roles).
+	 */
+	public static function admitsVisitor(): bool {
+		$form = self::getForm();
+
+		if ( ! $form ) {
+			return false;
+		}
+
+		$roles = RequestQuoteForm::SHOW_ON_CHOSEN === $form->getShowOn() ? array() : $form->getShowOnRoles();
+
+		return ! $roles || (bool) array_intersect( $roles, TierPricingTablePlugin::getCurrentUserRoles() );
+	}
+
+	/**
+	 * Products whose own quote form leaves the list out can still reach it: the cart's "quote this cart" button and
+	 * the quick order form's quote button copy any product into the list.
+	 */
+	public static function takesAnyProduct(): bool {
+		if ( self::showOnCart() ) {
+			return true;
+		}
+
+		return class_exists( '\TierPricingTable\Addons\QuickOrder\QuickOrderSettingsSection' ) && \TierPricingTable\Addons\QuickOrder\QuickOrderSettingsSection::isEnabled();
 	}
 
 	/**

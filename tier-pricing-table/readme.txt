@@ -1,11 +1,11 @@
-=== Tiered Pricing Table for WooCommerce ===
+=== Tiered Pricing Table for WooCommerce - B2B & Wholesale Prices ===
 
 Contributors: bycrik, freemius
 Tags: tiered pricing, bulk discount, quantity discount, wholesale, b2b
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.4.2
+Stable tag: 8.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Bulk and quantity discounts, wholesale and B2B prices, and cart rules for WooCom
 
 **Tiered Pricing Table for WooCommerce** gives customers a lower price when they buy more. Set quantity tiers on a product, or one pricing rule for a whole category, brand or customer role, and show the tiers as a clear table, blocks or options on product and shop pages.
 
-[youtube https://www.youtube.com/watch?v=0oWxsmwz67A]
+[youtube https://www.youtube.com/watch?v=79Ct9SS_OLs]
 
 [**Live demo**](https://demo.tiered-pricing.com/) | [**Documentation**](https://tiered-pricing.com/documentation/user/) | [**Video tutorials**](https://tiered-pricing.com/category/how-to/) | [**Contact us**](https://tiered-pricing.com/contact-us/)
 
@@ -31,7 +31,7 @@ Give a product, or a single variation, its own tiers: a fixed price per unit or 
 
 = Pricing rules for many products at once =
 
-One rule can cover the whole store, or chosen categories, tags, brands, products and attribute values, such as every variation with "Print: Laser engraving". Limit a rule to customer roles, single customers or visitors who are not logged in, schedule it for a sale, and set which rule wins where two meet. The Pricing test shows which rule a product gets for any customer, and why.
+Pricing rules bring dynamic pricing to the whole catalog: the price follows the quantity, the product and the customer. One rule can cover the whole store, or chosen categories, tags, brands, products and attribute values, such as every variation with "Print: Laser engraving". Limit a rule to customer roles, single customers or visitors who are not logged in, schedule it for a sale, and set which rule wins where two meet. The Pricing test shows which rule a product gets for any customer, and why.
 
 = Show prices your way =
 
@@ -172,6 +172,34 @@ Yes. Orders you create or edit have a "Re-calculate with tiered pricing" button 
 Use the WooCommerce CSV importer or WP All Import. Tiers are written as quantity:price pairs, for example `10:20,20:18`: $20 from 10 pieces, $18 from 20 pieces. Use a dot for decimals, because a comma separates the tiers. To use another separator, return it from the `tiered_pricing_table/rules_separator` filter.
 
 == Changelog ==
+
+= 8.4.6 [2026-11-24] =
+* New: Quick Order settings with a live preview of the form, a page size, a sort order and your own texts, and a warning when shoppers cannot reach the form.
+* New: after adding to the cart, the quick order form can open the cart or go to checkout.
+* New: suspend or activate several pricing rules at once from the rules list.
+* New: more settings in the Elementor widget: every layout and design, tiers, texts, behaviour, and a Style tab for the title, table, blocks and options.
+* Improvement: faster pages: modules without data, settings left at their defaults and integrations without their plugin no longer run database queries.
+* Improvement: on the Integrations screen, integrations whose plugin is active come first; the others show "Inactive" or "Not installed" and no longer run.
+* Improvement: the Plain text layout lines up with the product summary and can highlight the chosen tier (a new setting, on by default).
+* Improvement: translations for the new texts in all ten languages.
+* Fix: the Default pricing table no longer shows lines between its columns in themes such as Astra, and the layout preview shows it as the product page does.
+* Fix: the classic checkout charged shipping when a cart rule gave free shipping.
+* Fix: "Hide prices for guests" also hides the prices in the page source and the Store API.
+* Fix: hidden products, and all products of a closed store, no longer show through embeds, /?p= links or reviews.
+* Fix: products with options are quoted for the chosen option, and options without tiers get a quote button.
+* Fix: the quote list follows its form's customer roles, excluded products and minimum quantities, and the limit on quote requests is harder to get around.
+* Fix: the quick order form reads the right quantities from pasted lists and CSV files, and every page of its order sheet is full.
+* Fix: the link to a new wholesale application in the store's e-mail was empty.
+
+= 8.4.3 [2026-11-23] =
+* New: a smallest quantity for quote requests, per quote form, product or pricing rule: the form starts there and requests for fewer are refused.
+* Improvement: the quote settings on products, variations and pricing rules take one line that shows the form's own settings, and open when you change them.
+* Improvement: quote requests below a product's minimum order quantity are refused.
+* Improvement: translations for the new texts in all ten languages.
+* Improvement: code quality fix from the WooCommerce.com security review.
+* Fix: Italian texts in Request a Quote, the quick order form and some settings showed in Portuguese.
+* Fix: pricing tables fit on phones: no overflow with a tier label, headers on one line.
+* Fix: the U2Code plugins panel shows an integration switch only once the plugin is active.
 
 = 8.4.2 [2026-11-19] =
 * New: Google for WooCommerce, Meta for WooCommerce, Pinterest for WooCommerce, Product Feed PRO, CTX Feed and RexFeed integrations: feeds and catalogs get the price a logged-out visitor pays, whoever builds them.

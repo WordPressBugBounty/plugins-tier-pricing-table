@@ -21,9 +21,16 @@ abstract class FeedIntegrationAbstract extends PluginIntegrationAbstract {
 	abstract public function isPluginActive(): bool;
 
 	/**
-	 * The feed plugin's filters. Added right away: a filter that never fires costs nothing.
+	 * The feed plugin's filters, added when the integration starts (only while the plugin is active).
 	 */
 	abstract protected function registerHooks(): void;
+
+	/**
+	 * The feed plugin under a folder name of its own: the same check as for the shared settings.
+	 */
+	protected function isPluginLoaded(): bool {
+		return (bool) apply_filters( 'tiered_pricing_table/feeds/' . $this->getSlug() . '/active', $this->isPluginActive() );
+	}
 
 	/**
 	 * The feed plugin's background jobs to price as a visitor (FeedJobs::addJobHook()), when it is active.

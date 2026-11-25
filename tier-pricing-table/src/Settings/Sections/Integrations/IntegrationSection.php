@@ -67,7 +67,14 @@ class IntegrationSection extends SectionAbstract {
 			
 			$integrations[ $categoryID ][] = $integration;
 		}
-		
+
+		// in each category the integrations that can be switched come first (the U2Code panel keeps its own order)
+		foreach ( $integrations as $categoryID => $categoryIntegrations ) {
+			if ( 'u2code' !== $categoryID ) {
+				$integrations[ $categoryID ] = self::availableFirst( $categoryIntegrations );
+			}
+		}
+
 		// U2Code plugins with nothing to switch here: recommended next to the paired ones
 		$listed = array_column( $integrations['u2code'] ?? array(), 'install_slug' );
 
@@ -142,6 +149,28 @@ class IntegrationSection extends SectionAbstract {
 		return $settings;
 	}
 	
+	/**
+	 * The integrations whose plugin is active first, then those whose plugin is installed but not active, then those
+	 * whose plugin is not installed. Each group keeps its order.
+	 *
+	 * @param  array[]  $integrations  Integration settings arrays.
+	 *
+	 * @return array[]
+	 */
+	public static function availableFirst( array $integrations ): array {
+		$groups = array(
+			TPTIntegrationOption::AVAILABLE     => array(),
+			TPTIntegrationOption::INACTIVE      => array(),
+			TPTIntegrationOption::NOT_INSTALLED => array(),
+		);
+
+		foreach ( $integrations as $integration ) {
+			$groups[ TPTIntegrationOption::getAvailability( (array) $integration ) ][] = $integration;
+		}
+
+		return array_merge( ...array_values( $groups ) );
+	}
+
 	public function getSectionCSS(): string {
 		// the cards are styled in assets/admin/style.css (.tpt-integration-*); less space above the headings and
 		// under the descriptions than WooCommerce's default, as on the Modules screen.

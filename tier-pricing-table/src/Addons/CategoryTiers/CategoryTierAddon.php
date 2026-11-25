@@ -2,6 +2,7 @@
 
 namespace TierPricingTable\Addons\CategoryTiers;
 
+use TierPricingTable\Settings\Settings;
 use TierPricingTable\Addons\AbstractAddon;
 use TierPricingTable\PricingRule;
 use WC_Product_Variation;
@@ -11,6 +12,52 @@ class CategoryTierAddon extends AbstractAddon {
 
     public function getName() : string {
         return __( 'Category level tiered pricing (deprecated)', 'tier-pricing-table' );
+    }
+
+    /**
+     * Whether any product category has tiers, kept in an autoloaded option ("yes" or "no").
+     */
+    const EXIST_OPTION = 'tpt_category_tiers_exist';
+
+    /**
+     * Whether any product category has tiers. Known without a query once found: the answer is kept until category
+     * tiers change, so the products of a store without category tiers skip the lookup of their categories.
+     */
+    public static function anyCategoryHasTiers() : bool {
+        $known = get_option( self::EXIST_OPTION, '' );
+        // worked out again after an hour: a change that bypassed the hooks (an older version of the plugin, a database
+        // edited directly) is picked up without anyone clearing the answer
+        if ( is_array( $known ) && isset( $known['found'], $known['checked'] ) && time() - (int) $known['checked'] < HOUR_IN_SECONDS ) {
+            return (bool) $known['found'];
+        }
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one indexed lookup, kept in the option
+        $found = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->termmeta} WHERE meta_key = %s AND meta_value NOT IN ('', 'a:0:{}') LIMIT 1", '_percentage_price_rules' ) );
+        update_option( self::EXIST_OPTION, array(
+            'found'   => $found,
+            'checked' => time(),
+        ), true );
+        return $found;
+    }
+
+    public function __construct() {
+        parent::__construct();
+        // the "any category has tiers" answer is worked out again after a change, also while the module is off
+        foreach ( array('added_term_meta', 'updated_term_meta', 'deleted_term_meta') as $hook ) {
+            add_action(
+                $hook,
+                function ( $metaId, $objectId, $metaKey ) {
+                    if ( '_percentage_price_rules' === $metaKey ) {
+                        delete_option( self::EXIST_OPTION );
+                    }
+                },
+                10,
+                3
+            );
+        }
+        add_action( 'update_option_' . Settings::SETTINGS_PREFIX . '_addon_' . $this->getSlug(), function () {
+            delete_option( self::EXIST_OPTION );
+        } );
     }
 
     public function run() {

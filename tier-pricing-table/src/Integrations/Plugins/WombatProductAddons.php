@@ -3,7 +3,15 @@
 use SW_WAPF\Includes\Classes\Fields;
 
 class WombatProductAddons extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'advanced-product-fields-for-woocommerce', 'advanced-product-fields-for-woocommerce-pro', 'advanced-product-fields-for-woocommerce-extended' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return function_exists( 'wapf' ) || function_exists( 'wapf_pro' );
+	}
+
 	public function addAddonsPriceToItem( $price, $cart_item ) {
 		
 		if ( ! $price ) {

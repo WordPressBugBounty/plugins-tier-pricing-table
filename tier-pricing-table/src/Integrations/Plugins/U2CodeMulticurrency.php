@@ -12,6 +12,13 @@ use TierPricingTable\Admin\PluginInstaller\PluginInstaller;
  */
 class U2CodeMulticurrency extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'u2code-product-multicurrency-for-woocommerce', 'u2code-product-multicurrency-for-woocommerce-premium', 'u2code-multicurrency-for-woocommerce' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'U2CODE_MC_LOADED' ) || class_exists( '\\U2Code\\Multicurrency\\Plugin' );
+	}
 
 	public function getTitle(): string {
 		return 'U2Code Multicurrency';

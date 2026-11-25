@@ -40,6 +40,11 @@ class PricingRulesIntegration {
 			return $pricingRule;
 		}
 
+		// no quote form: no product can have one
+		if ( ! get_option( RequestQuoteForm::OPTION, array() ) ) {
+			return $pricingRule;
+		}
+
 		$pricingRule = $this->addChosenForm( $pricingRule, $productId );
 		$formId      = (string) ( $pricingRule->data['tier_pricing_table_quote_form_id'] ?? '' );
 
@@ -50,6 +55,7 @@ class PricingRulesIntegration {
 			if ( $form ) {
 				$pricingRule->data['tier_pricing_table_quote_form_id']               = $form->getId();
 				$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = '';
+				$pricingRule->data['tier_pricing_table_quote_min_quantity']          = '';
 				$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = '';
 			}
 		}
@@ -76,6 +82,7 @@ class PricingRulesIntegration {
 						$pricingRule->data['tier_pricing_table_quote_form_id']               = $formId;
 						$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = get_post_meta( $parentId,
 								"_{$role}__tier_pricing_table_quote_auto_open_quantity", true );
+						$pricingRule->data['tier_pricing_table_quote_min_quantity']          = get_post_meta( $parentId, "_{$role}__tier_pricing_table_quote_min_quantity", true );
 						$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = get_post_meta( $parentId,
 								"_{$role}__tier_pricing_table_quote_integrated_label_text", true );
 
@@ -86,6 +93,7 @@ class PricingRulesIntegration {
 				$pricingRule->data['tier_pricing_table_quote_form_id']               = $formId;
 				$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = get_post_meta( $productId,
 						"_{$role}__tier_pricing_table_quote_auto_open_quantity", true );
+				$pricingRule->data['tier_pricing_table_quote_min_quantity']          = get_post_meta( $productId, "_{$role}__tier_pricing_table_quote_min_quantity", true );
 				$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = get_post_meta( $productId,
 						"_{$role}__tier_pricing_table_quote_integrated_label_text", true );
 
@@ -100,6 +108,7 @@ class PricingRulesIntegration {
 				$pricingRule->data['tier_pricing_table_quote_form_id']               = $formId;
 				$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = get_post_meta( $ruleId,
 						'_tier_pricing_table_quote_auto_open_quantity', true );
+				$pricingRule->data['tier_pricing_table_quote_min_quantity']          = get_post_meta( $ruleId, '_tier_pricing_table_quote_min_quantity', true );
 				$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = get_post_meta( $ruleId,
 						'_tier_pricing_table_quote_integrated_label_text', true );
 
@@ -112,6 +121,7 @@ class PricingRulesIntegration {
 			$pricingRule->data['tier_pricing_table_quote_form_id']               = $formId;
 			$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = get_post_meta( $productId,
 					'_tier_pricing_table_quote_auto_open_quantity', true );
+			$pricingRule->data['tier_pricing_table_quote_min_quantity']          = get_post_meta( $productId, '_tier_pricing_table_quote_min_quantity', true );
 			$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = get_post_meta( $productId,
 					'_tier_pricing_table_quote_integrated_label_text', true );
 
@@ -126,6 +136,7 @@ class PricingRulesIntegration {
 				$pricingRule->data['tier_pricing_table_quote_form_id']               = $formId;
 				$pricingRule->data['tier_pricing_table_quote_auto_open_quantity']    = get_post_meta( $parentId,
 						'_tier_pricing_table_quote_auto_open_quantity', true );
+				$pricingRule->data['tier_pricing_table_quote_min_quantity']          = get_post_meta( $parentId, '_tier_pricing_table_quote_min_quantity', true );
 				$pricingRule->data['tier_pricing_table_quote_integrated_label_text'] = get_post_meta( $parentId,
 						'_tier_pricing_table_quote_integrated_label_text', true );
 			}
@@ -268,6 +279,15 @@ class PricingRulesIntegration {
 			}
 		}
 
+		$minQuantity = Form::getFieldValue( 'quote_min_quantity', null, $loop, '' );
+		if ( ! is_null( $minQuantity ) ) {
+			if ( absint( $minQuantity ) > 1 ) {
+				update_post_meta( $variationId, '_tier_pricing_table_quote_min_quantity', absint( $minQuantity ) );
+			} else {
+				delete_post_meta( $variationId, '_tier_pricing_table_quote_min_quantity' );
+			}
+		}
+
 		$label = Form::getFieldValue( 'quote_integrated_label_text', null, $loop, '' );
 		if ( ! is_null( $label ) ) {
 			if ( $label !== '' ) {
@@ -299,6 +319,13 @@ class PricingRulesIntegration {
 					sanitize_text_field( $autoOpen ) );
 		} else {
 			delete_post_meta( $productId, "_{$role}__tier_pricing_table_quote_auto_open_quantity" );
+		}
+
+		$minQuantity = Form::getFieldValue( 'quote_min_quantity', $role, $loop, '', $data );
+		if ( ! is_null( $minQuantity ) && absint( $minQuantity ) > 1 ) {
+			update_post_meta( $productId, "_{$role}__tier_pricing_table_quote_min_quantity", absint( $minQuantity ) );
+		} else {
+			delete_post_meta( $productId, "_{$role}__tier_pricing_table_quote_min_quantity" );
 		}
 
 		$label = Form::getFieldValue( 'quote_integrated_label_text', $role, $loop, '', $data );
@@ -356,12 +383,17 @@ class PricingRulesIntegration {
 				'' => '' !== $inherited ? $inherited : __( 'None', 'tier-pricing-table' ),
 		);
 
+		// what each form does by itself, for the line that sums up the settings in force here
 		$formsData = array();
 
 		foreach ( $forms as $form ) {
 			$options[ $form->getId() ]   = $form->getName();
+			$formData                    = $form->toArray();
 			$formsData[ $form->getId() ] = array(
 					'display_position' => $form->getDisplayPosition(),
+					'label'            => (string) ( $formData['integrated_label_text'] ?? '' ),
+					'auto_open'        => (string) ( $formData['auto_open_quantity'] ?? '' ),
+					'min'              => (string) ( $formData['min_quantity'] ?? '' ),
 			);
 		}
 
@@ -373,11 +405,28 @@ class PricingRulesIntegration {
 		$nameFormId   = Form::getFieldName( 'quote_form_id', $role, $loop, $prefix );
 		$nameLabel    = Form::getFieldName( 'quote_integrated_label_text', $role, $loop, $prefix );
 		$nameAutoOpen = Form::getFieldName( 'quote_auto_open_quantity', $role, $loop, $prefix );
+		$nameMinQty   = Form::getFieldName( 'quote_min_quantity', $role, $loop, $prefix );
 
 		$labelVal    = $role ? get_post_meta( $entityId, "_{$role}__tier_pricing_table_quote_integrated_label_text",
 				true ) : get_post_meta( $entityId, '_tier_pricing_table_quote_integrated_label_text', true );
 		$autoOpenVal = $role ? get_post_meta( $entityId, "_{$role}__tier_pricing_table_quote_auto_open_quantity",
 				true ) : get_post_meta( $entityId, '_tier_pricing_table_quote_auto_open_quantity', true );
+		$minQtyVal   = $role ? get_post_meta( $entityId, "_{$role}__tier_pricing_table_quote_min_quantity",
+				true ) : get_post_meta( $entityId, '_tier_pricing_table_quote_min_quantity', true );
+
+		$current     = $formsData[ $currentFormId ] ?? null;
+		$integrated  = $current && 'integrated' === $current['display_position'];
+		$hasOverride = ( $integrated && '' !== (string) $labelVal ) || '' !== (string) $autoOpenVal || '' !== (string) $minQtyVal;
+
+		// "Change for this product / variation / role / rule"
+		$place      = $this->classifyPlace( $entityId, $role, $loop );
+		$changeText = array(
+				'loop'   => __( 'Change for this variation', 'tier-pricing-table' ),
+				'role'   => __( 'Change for this role', 'tier-pricing-table' ),
+				'global' => __( 'Change for this rule', 'tier-pricing-table' ),
+		)[ $place ] ?? __( 'Change for this product', 'tier-pricing-table' );
+
+		$token = wp_unique_id( 'tpt-quote-overrides-' );
 
 		woocommerce_wp_select( array(
 				'id'      => $formIdFieldId,
@@ -388,22 +437,39 @@ class PricingRulesIntegration {
 				'class'   => 'select short tpt-quote-form-select',
 		) );
 
-		$wrapperStyle = ( ! empty( $currentFormId ) ) ? '' : 'display:none;';
-		echo '<div id="tpt-quote-entity-settings-wrapper' . esc_attr( $idSuffix ) . '" class="tpt-quote-settings-wrapper" style="' . esc_attr( $wrapperStyle ) . '">';
+		$wrapperStyle = $current ? '' : 'display:none;';
+		echo '<div id="tpt-quote-entity-settings-wrapper' . esc_attr( $idSuffix ) . '" class="tpt-quote-settings-wrapper" data-tpt-quote-overrides="' . esc_attr( $token ) . '" style="' . esc_attr( $wrapperStyle ) . '">';
 
-		$labelStyle = 'display:none;';
-		if ( ! empty( $currentFormId ) && isset( $formsData[ $currentFormId ] ) && $formsData[ $currentFormId ]['display_position'] === 'integrated' ) {
-			$labelStyle = '';
-		}
+		// one line with the settings in force; the fields open from it
+		?>
+		<style>
+			.tpt-quote-overrides[hidden], .tpt-quote-overrides-toggle[hidden] { display: none !important; }
+			.tpt-quote-overrides-summary__text { color: #50575e; margin-right: 6px; }
+			/* the line belongs to the form choice above it: no row spacing of its own */
+			.tpt-quote-settings-wrapper p.form-field.tpt-quote-overrides-summary { margin-top: -6px !important; margin-bottom: 6px !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 20px; }
+		</style>
+		<p class="form-field tpt-quote-overrides-summary">
+			<span class="tpt-quote-overrides-summary__text"><?php echo esc_html( $current ? self::summarizeSettings( $current, $labelVal, $autoOpenVal, $minQtyVal, $hasOverride ) : '' ); ?></span>
+			<button type="button" class="button-link tpt-quote-overrides-toggle" aria-expanded="<?php echo $hasOverride ? 'true' : 'false'; ?>"
+					aria-controls="<?php echo esc_attr( $token ); ?>"<?php echo $hasOverride ? ' hidden' : ''; ?>>
+				<?php echo esc_html( $changeText ); ?>
+			</button>
+		</p>
+		<div class="tpt-quote-overrides" id="<?php echo esc_attr( $token ); ?>"<?php echo $hasOverride ? '' : ' hidden'; ?>>
+		<?php
+
+		$labelStyle = $integrated ? '' : 'display:none;';
 		echo '<div id="tpt-quote-integrated-label-wrapper' . esc_attr( $idSuffix ) . '" class="tpt-quote-label-wrapper" style="' . esc_attr( $labelStyle ) . '">';
 		woocommerce_wp_text_input( array(
 				'id'          => '_tier_pricing_table_quote_integrated_label_text' . $idSuffix,
 				'name'        => $nameLabel,
 				'value'       => $labelVal,
-				'placeholder' => __( 'Leave blank to use the form default', 'tier-pricing-table' ),
-				'label'       => __( 'Quantity Label', 'tier-pricing-table' ),
-				'description' => __( 'Override the quantity label.', 'tier-pricing-table' ),
+				'placeholder' => $current ? self::formValuePlaceholder( $current['label'] ) : '',
+				'class'       => 'short tpt-quote-override',
+				'label'       => __( 'Row label', 'tier-pricing-table' ),
+				'description' => __( 'The text of the quote row in the pricing layout.', 'tier-pricing-table' ),
 				'desc_tip'    => false,
+				'custom_attributes' => array( 'data-tpt-quote-setting' => 'label' ),
 		) );
 		echo '</div>';
 
@@ -412,20 +478,84 @@ class PricingRulesIntegration {
 				'name'              => $nameAutoOpen,
 				'value'             => $autoOpenVal,
 				'type'              => 'number',
-				'placeholder'       => __( 'Leave blank to use the form default', 'tier-pricing-table' ),
-				'custom_attributes' => array( 'min' => '1' ),
-				'label'             => __( 'Quantity Trigger', 'tier-pricing-table' ),
-				'description'       => __( 'Override the global auto-open trigger. Automatically open the quote form if a customer selects this quantity or higher.',
-						'tier-pricing-table' ),
+				'placeholder'       => $current ? self::formValuePlaceholder( $current['auto_open'] ) : '',
+				'class'             => 'short tpt-quote-override',
+				'custom_attributes' => array( 'min' => '1', 'data-tpt-quote-setting' => 'auto_open' ),
+				'label'             => __( 'Open the form from', 'tier-pricing-table' ),
+				'description'       => __( 'The form opens by itself at this quantity or more.', 'tier-pricing-table' ),
 				'desc_tip'          => false,
 		) );
-		echo '</div>';
+
+		woocommerce_wp_text_input( array(
+				'id'                => '_tier_pricing_table_quote_min_quantity' . $idSuffix,
+				'name'              => $nameMinQty,
+				'value'             => $minQtyVal,
+				'type'              => 'number',
+				'placeholder'       => $current ? self::formValuePlaceholder( $current['min'] ) : '',
+				'class'             => 'short tpt-quote-override',
+				'custom_attributes' => array( 'min' => '2', 'step' => '1', 'data-tpt-quote-setting' => 'min' ),
+				'label'             => __( 'Quote minimum', 'tier-pricing-table' ),
+				'description'       => __( 'The form starts here, and requests for fewer are refused.', 'tier-pricing-table' ),
+				'desc_tip'          => false,
+		) );
+
+		echo '</div></div>';
 
 		?>
 		<script>
 			jQuery(document).ready(function ($) {
 				if (typeof window.tptQuoteFormsData === 'undefined') {
-					window.tptQuoteFormsData = <?php echo json_encode( $formsData ); ?>;
+					window.tptQuoteFormsData = <?php echo wp_json_encode( $formsData ); ?>;
+					window.tptQuoteFormsText = <?php echo wp_json_encode( array(
+							'uses'      => __( 'From the form', 'tier-pricing-table' ),
+							'changed'   => __( 'Changed here', 'tier-pricing-table' ),
+							/* translators: %s: the text of the quote row */
+							'label'     => __( 'row "%s"', 'tier-pricing-table' ),
+							/* translators: %s: a quantity */
+							'autoOpen'  => __( 'opens at %s', 'tier-pricing-table' ),
+							/* translators: %s: a quantity */
+							'min'       => __( 'quotes from %s', 'tier-pricing-table' ),
+							/* translators: %s: the form's own value of a setting */
+							'formValue' => __( 'Form: %s', 'tier-pricing-table' ),
+							'formNone'  => __( 'Form: none', 'tier-pricing-table' ),
+					) ); ?>;
+
+					// the line under the form choice: the settings in force here, changed or from the form
+					window.tptQuoteSummarize = function ($wrapper, formId) {
+						var form = window.tptQuoteFormsData[formId];
+						var text = window.tptQuoteFormsText;
+
+						if (!form) {
+							return;
+						}
+
+						var integrated = form.display_position === 'integrated';
+						var own = function (key) {
+							return $.trim($wrapper.find('[data-tpt-quote-setting="' + key + '"]').val() || '');
+						};
+						var value = function (key, formKey) {
+							return own(key) || form[formKey] || '';
+						};
+						var changed = (integrated && own('label')) || own('auto_open') || own('min');
+						var parts = [];
+
+						if (integrated && value('label', 'label')) {
+							parts.push(text.label.replace('%s', value('label', 'label')));
+						}
+						if (value('auto_open', 'auto_open')) {
+							parts.push(text.autoOpen.replace('%s', value('auto_open', 'auto_open')));
+						}
+						if (value('min', 'min')) {
+							parts.push(text.min.replace('%s', value('min', 'min')));
+						}
+
+						$wrapper.find('.tpt-quote-overrides-summary__text').text((changed ? text.changed : text.uses) + (parts.length ? ': ' + parts.join(', ') + '.' : '.'));
+
+						// empty fields show what the form does
+						$.each({ label: 'label', auto_open: 'auto_open', min: 'min' }, function (key, formKey) {
+							$wrapper.find('[data-tpt-quote-setting="' + key + '"]').attr('placeholder', form[formKey] ? text.formValue.replace('%s', form[formKey]) : text.formNone);
+						});
+					};
 
 					$(document).on('change', '.tpt-quote-form-select', function () {
 						var val = $(this).val();
@@ -435,22 +565,78 @@ class PricingRulesIntegration {
 
 						if (val && window.tptQuoteFormsData[val]) {
 							$wrapper.show();
-							if (window.tptQuoteFormsData[val].display_position === 'integrated') {
-								$labelWrapper.show();
-							} else {
-								$labelWrapper.hide();
-							}
+							$labelWrapper.toggle(window.tptQuoteFormsData[val].display_position === 'integrated');
+							window.tptQuoteSummarize($wrapper, val);
 						} else {
 							$wrapper.hide();
 						}
 					});
+
+					$(document).on('input change', '.tpt-quote-override', function () {
+						var $wrapper = $(this).closest('.tpt-quote-settings-wrapper');
+						var formId = $wrapper.prevAll('p.form-field').find('.tpt-quote-form-select').first().val();
+
+						window.tptQuoteSummarize($wrapper, formId);
+					});
+
+					$(document).on('click', '.tpt-quote-overrides-toggle', function () {
+						var $button = $(this);
+						var $fields = $('#' + $button.attr('aria-controls'));
+
+						$fields.prop('hidden', false);
+						$button.attr('aria-expanded', 'true').prop('hidden', true);
+						$fields.find('input:visible').first().trigger('focus');
+					});
 				}
 
-				// Trigger change on init for the current element specifically
-				$('#<?php echo esc_js( $formIdFieldId ); ?>').trigger('change');
+				// this block's own form choice (the same field can be printed twice, for simple and variable products)
+				var $wrapper = $('[data-tpt-quote-overrides="<?php echo esc_js( $token ); ?>"]');
+
+				$wrapper.prevAll('p.form-field').find('.tpt-quote-form-select').first().trigger('change');
 			});
 		</script>
 		<?php
+	}
+
+	/**
+	 * The line under the form choice: the settings in force here, changed on this product (or rule) or the form's.
+	 *
+	 * @param  array  $form  What the form does by itself: display_position, label, auto_open and min.
+	 */
+	protected static function summarizeSettings( array $form, $label, $autoOpen, $min, bool $changed ): string {
+		$parts = array();
+		$label = '' !== (string) $label ? (string) $label : $form['label'];
+
+		if ( 'integrated' === $form['display_position'] && '' !== $label ) {
+			/* translators: %s: the text of the quote row */
+			$parts[] = sprintf( __( 'row "%s"', 'tier-pricing-table' ), $label );
+		}
+
+		$autoOpen = '' !== (string) $autoOpen ? (string) $autoOpen : $form['auto_open'];
+
+		if ( '' !== $autoOpen ) {
+			/* translators: %s: a quantity */
+			$parts[] = sprintf( __( 'opens at %s', 'tier-pricing-table' ), $autoOpen );
+		}
+
+		$min = '' !== (string) $min ? (string) $min : $form['min'];
+
+		if ( '' !== $min ) {
+			/* translators: %s: a quantity */
+			$parts[] = sprintf( __( 'quotes from %s', 'tier-pricing-table' ), $min );
+		}
+
+		$intro = $changed ? __( 'Changed here', 'tier-pricing-table' ) : __( 'From the form', 'tier-pricing-table' );
+
+		return $intro . ( $parts ? ': ' . implode( ', ', $parts ) . '.' : '.' );
+	}
+
+	/**
+	 * An empty override shows what the form does instead.
+	 */
+	protected static function formValuePlaceholder( string $value ): string {
+		/* translators: %s: the form's own value of a setting */
+		return '' !== $value ? sprintf( __( 'Form: %s', 'tier-pricing-table' ), $value ) : __( 'Form: none', 'tier-pricing-table' );
 	}
 
 	private function saveMeta( $postId ) {
@@ -471,6 +657,15 @@ class PricingRulesIntegration {
 							sanitize_text_field( $autoOpen ) );
 				}
 
+				$minQuantity = Form::getFieldValue( 'quote_min_quantity', null, null, $prefix );
+				if ( ! is_null( $minQuantity ) ) {
+					if ( absint( $minQuantity ) > 1 ) {
+						update_post_meta( $postId, '_tier_pricing_table_quote_min_quantity', absint( $minQuantity ) );
+					} else {
+						delete_post_meta( $postId, '_tier_pricing_table_quote_min_quantity' );
+					}
+				}
+
 				$label = Form::getFieldValue( 'quote_integrated_label_text', null, null, $prefix );
 				if ( ! is_null( $label ) ) {
 					update_post_meta( $postId, '_tier_pricing_table_quote_integrated_label_text',
@@ -479,6 +674,7 @@ class PricingRulesIntegration {
 			} else {
 				delete_post_meta( $postId, '_tier_pricing_table_quote_form_id' );
 				delete_post_meta( $postId, '_tier_pricing_table_quote_auto_open_quantity' );
+				delete_post_meta( $postId, '_tier_pricing_table_quote_min_quantity' );
 				delete_post_meta( $postId, '_tier_pricing_table_quote_integrated_label_text' );
 			}
 		}

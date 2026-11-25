@@ -37,7 +37,12 @@ class Form {
 
 		new RuleTypePointer();
 
+		// the rule editor's tabs: built in wp-admin only, where the editor is
 		add_action( 'init', function () {
+			if ( ! is_admin() ) {
+				return;
+			}
+
 			$tabs = array(
 					new Pricing( $this ),
 					new OrderDiscount( $this ),

@@ -16,6 +16,14 @@ use WC_Product;
  */
 class MixMatch extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-mix-and-match-products' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WC_MNM_PLUGIN_FILE' ) || function_exists( 'wc_mnm_init' );
+	}
+
 	public function run() {
 
 		add_action( 'plugins_loaded', function () {

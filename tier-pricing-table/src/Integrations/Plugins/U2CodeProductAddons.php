@@ -13,6 +13,13 @@ use TierPricingTable\Admin\PluginInstaller\PluginInstaller;
  */
 class U2CodeProductAddons extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'u2code-product-addons-for-woocommerce', 'u2code-product-addons-for-woocommerce-premium', 'bespoke-product-options', 'simple-product-addons', 'simple-product-addons-for-woocommerce' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'U2CODE_PA_LOADED' ) || class_exists( '\\U2Code\\ProductAddons\\Plugin' ) || class_exists( '\\BespokeProductOptions\\Plugin' ) || class_exists( '\\SimpleProductAddons\\Plugin' );
+	}
 
 	public function __construct() {
 		parent::__construct();
@@ -23,16 +30,18 @@ class U2CodeProductAddons extends PluginIntegrationAbstract {
 		// the free build; U2Code\ProductAddons, premium; BespokeProductOptions, the WooCommerce.com
 		// build); instanceof against a class from an inactive plugin is safe, it simply never matches.
 		if ( ! $this->isEnabled() ) {
-			$withoutTieredPricing = function ( $integrations ) {
-				return array_filter( (array) $integrations, function ( $integration ) {
-					return ! ( $integration instanceof \SimpleProductAddons\Integrations\Plugins\TieredPricingTable )
-						&& ! ( $integration instanceof \U2Code\ProductAddons\Integrations\Plugins\TieredPricingTable )
-						&& ! ( $integration instanceof \BespokeProductOptions\Integrations\Plugins\TieredPricingTable );
-				} );
-			};
+			$this->whenPluginAvailable( function () {
+				$withoutTieredPricing = function ( $integrations ) {
+					return array_filter( (array) $integrations, function ( $integration ) {
+						return ! ( $integration instanceof \SimpleProductAddons\Integrations\Plugins\TieredPricingTable )
+							&& ! ( $integration instanceof \U2Code\ProductAddons\Integrations\Plugins\TieredPricingTable )
+							&& ! ( $integration instanceof \BespokeProductOptions\Integrations\Plugins\TieredPricingTable );
+					} );
+				};
 
-			add_filter( 'simple_product_addons/integrations', $withoutTieredPricing );
-			add_filter( 'bespoke_product_options/integrations', $withoutTieredPricing );
+				add_filter( 'simple_product_addons/integrations', $withoutTieredPricing );
+				add_filter( 'bespoke_product_options/integrations', $withoutTieredPricing );
+			} );
 		}
 	}
 

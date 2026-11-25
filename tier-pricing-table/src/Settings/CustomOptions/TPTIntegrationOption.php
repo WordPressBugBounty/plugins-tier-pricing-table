@@ -15,19 +15,66 @@ class TPTIntegrationOption {
 	 * The switch of an integration shown inside the panel: saved like FIELD_TYPE, drawn by the panel.
 	 */
 	const PANEL_SWITCH_TYPE = 'tpt_integration_option_in_panel';
-	
+
+	/**
+	 * Where an integration's plugin stands (see getAvailability()).
+	 */
+	const AVAILABLE = 'available';
+
+	const INACTIVE = 'inactive';
+
+	const NOT_INSTALLED = 'not_installed';
+
 	public function __construct() {
 		add_action( 'woocommerce_admin_field_' . self::FIELD_TYPE, array( $this, 'render' ) );
 		add_action( 'woocommerce_admin_field_' . self::PANEL_TYPE, array( $this, 'renderPanel' ) );
 		
 		add_action( 'woocommerce_admin_settings_sanitize_option', function ( $value, $option, $rawValue ) {
-			
+
 			if ( in_array( $option['type'], array( self::FIELD_TYPE, self::PANEL_SWITCH_TYPE ), true ) ) {
+				// the integration of a plugin that is not active has no switch: its stored value stays (null: not saved)
+				if ( isset( $option['plugin_active'] ) && ! $option['plugin_active'] ) {
+					return null;
+				}
+
 				$value = in_array( $value, array( 1, 'yes' ) ) ? 'yes' : 'no';
 			}
-			
+
 			return $value;
 		}, 10, 3 );
+	}
+
+	/**
+	 * Where an integration's plugin stands: AVAILABLE (its plugin is active, or it needs none: it can be switched),
+	 * INACTIVE (the plugin is installed but not active) or NOT_INSTALLED. A card without a switch is AVAILABLE.
+	 *
+	 * @param  array  $integration  An integration's settings array.
+	 */
+	public static function getAvailability( array $integration ): string {
+		if ( empty( $integration['id'] ) || ! isset( $integration['plugin_active'] ) || $integration['plugin_active'] ) {
+			return self::AVAILABLE;
+		}
+
+		return self::isInstalled( (array) ( $integration['plugin_folders'] ?? array() ) ) ? self::INACTIVE : self::NOT_INSTALLED;
+	}
+
+	/**
+	 * Whether any of the folders holds an installed plugin (active or not).
+	 *
+	 * @param  string[]  $folders
+	 */
+	protected static function isInstalled( array $folders ): bool {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		foreach ( array_keys( get_plugins() ) as $file ) {
+			if ( in_array( strtok( (string) $file, '/' ), $folders, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 	
 	/**
@@ -37,16 +84,18 @@ class TPTIntegrationOption {
 	 */
 	public function render( $value ) {
 		$value = wp_parse_args( $value, array(
-			'id'           => '',
-			'title'        => $value['name'] ?? '',
-			'desc'         => '',
-			'default'      => '',
-			'icon_url'     => '',
-			'author_url'   => '',
-			'official'     => false,
-			'action_links' => array(),
-			'meta_pills'   => array(),
-			'install_slug' => '',
+			'id'             => '',
+			'title'          => $value['name'] ?? '',
+			'desc'           => '',
+			'default'        => '',
+			'icon_url'       => '',
+			'author_url'     => '',
+			'official'       => false,
+			'action_links'   => array(),
+			'meta_pills'     => array(),
+			'install_slug'   => '',
+			'plugin_active'  => true,
+			'plugin_folders' => array(),
 		) );
 
 		if ( ! isset( $value['value'] ) ) {
@@ -65,6 +114,16 @@ class TPTIntegrationOption {
 		$metaPills   = is_array( $value['meta_pills'] ) ? $value['meta_pills'] : array();
 		$hasSwitch   = '' !== $fieldId;
 		$install     = null;
+		// an integration of a plugin that is not active cannot be switched: its state says why instead
+		$status       = '';
+		$availability = self::getAvailability( $value );
+
+		if ( self::AVAILABLE !== $availability ) {
+			$hasSwitch = false;
+			$status    = self::INACTIVE === $availability
+				? __( 'Inactive', 'tier-pricing-table' )
+				: __( 'Not installed', 'tier-pricing-table' );
+		}
 
 		$promoted = PluginInstaller::plugins()[ (string) $value['install_slug'] ] ?? null;
 
@@ -75,7 +134,7 @@ class TPTIntegrationOption {
 		?>
 		<tr class="tpt-integration-item <?php echo $isOfficial ? 'tpt-integration-item--official' : ''; ?>">
 			<td>
-				<div class="tpt-integration-wrapper <?php echo $isOfficial ? 'tpt-integration-wrapper--official' : ''; ?> <?php echo $hasSwitch ? '' : 'tpt-integration-wrapper--promo'; ?>">
+				<div class="tpt-integration-wrapper <?php echo $isOfficial ? 'tpt-integration-wrapper--official' : ''; ?> <?php echo $hasSwitch ? '' : 'tpt-integration-wrapper--promo'; ?> <?php echo $status ? 'tpt-integration-wrapper--unavailable' : ''; ?>">
 					<span class="tpt-integration-item__image">
 						<img src="<?php echo esc_url( $iconUrl ); ?>" alt="">
 					</span>
@@ -140,6 +199,10 @@ class TPTIntegrationOption {
 							<span class="screen-reader-text"><?php echo esc_html( $title ); ?></span>
 						</label>
 					</div>
+					<?php endif; ?>
+
+					<?php if ( $status ) : ?>
+						<span class="tpt-integration-item__status"><?php echo esc_html( $status ); ?></span>
 					<?php endif; ?>
 				</div>
 			</td>
@@ -207,12 +270,19 @@ class TPTIntegrationOption {
 							$install   = $promoted ? PluginInstaller::describe( $promoted ) : null;
 							$links     = $install ? self::getPromotedLinks( $install ) : (array) ( $plugin['action_links'] ?? array() );
 							$isOn      = $fieldId && 'yes' === \WC_Admin_Settings::get_option( $fieldId, $plugin['default'] ?? 'yes' );
+							// the switch shows once the plugin is active; until then a hidden field keeps the stored value,
+							// so saving the screen does not turn the integration off (an absent checkbox is saved as "no")
+							$showSwitch = $fieldId && ( $plugin['plugin_active'] ?? true ) && ( ! $install || ! empty( $install['active'] ) );
 							?>
 							<li class="tpt-u2code__tile">
 								<div class="tpt-u2code__top">
 									<img class="tpt-u2code__icon" src="<?php echo esc_url( (string) ( $plugin['icon_url'] ?? '' ) ); ?>" alt="">
 
-									<?php if ( $fieldId ) : ?>
+									<?php if ( $fieldId && ! $showSwitch ) : ?>
+										<input type="hidden" name="<?php echo esc_attr( $fieldId ); ?>" value="<?php echo $isOn ? '1' : '0'; ?>">
+									<?php endif; ?>
+
+									<?php if ( $showSwitch ) : ?>
 										<span class="tpt-u2code__switch tpt-integration-item-checkbox">
 											<input name="<?php echo esc_attr( $fieldId ); ?>"
 												   id="<?php echo esc_attr( $fieldId ); ?>"

@@ -28,12 +28,23 @@ class OrderDiscountCartService {
 	 */
 	protected $coupon;
 
+	/**
+	 * The discount was resolved and applied in this request.
+	 *
+	 * @var bool
+	 */
+	protected $synced = false;
+
 	public function __construct( ?OrderDiscountResolver $resolver = null, ?OrderDiscountCoupon $coupon = null ) {
 		$this->resolver = $resolver ? $resolver : new OrderDiscountResolver();
 		$this->coupon   = $coupon ? $coupon : new OrderDiscountCoupon();
 
 		// after the tiered prices (priority 99999), so the tiers count what the customer actually pays
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'applyToCart' ), 100000 );
+
+		// the classic checkout works out shipping before the totals: the discount has to be in place first
+		add_action( 'woocommerce_checkout_update_order_review', array( $this, 'prepareCheckout' ), 1 );
+		add_action( 'woocommerce_before_checkout_process', array( $this, 'prepareCheckout' ), 1 );
 
 		add_action( 'woocommerce_check_cart_items', array( $this, 'checkMinimums' ) );
 		add_action( 'woocommerce_store_api_cart_errors', array( $this, 'addStoreApiErrors' ), 10, 2 );
@@ -54,6 +65,25 @@ class OrderDiscountCartService {
 		}
 
 		$this->coupon->sync( $cart, $this->resolver->resolve( $cart ) );
+
+		$this->synced = true;
+	}
+
+	/**
+	 * The classic checkout's refresh (WC_AJAX::update_order_review()) and its Place order
+	 * (WC_Checkout::update_session()) calculate shipping before the totals. Until the totals ran in the request, the
+	 * order discount's coupon carries no free shipping: a Free shipping method that needs a coupon drops out of the
+	 * rates (and out of WooCommerce's stored rates for the package), the shopper's choice is reset and the order is
+	 * charged for shipping the page showed as free. One totals pass first puts the discount in place.
+	 */
+	public function prepareCheckout() {
+		$cart = function_exists( 'WC' ) ? WC()->cart : null;
+
+		if ( $this->synced || ! $cart instanceof WC_Cart || $cart->is_empty() || ! $this->resolver->getRules() ) {
+			return;
+		}
+
+		$cart->calculate_totals();
 	}
 
 	public function getCoupon(): OrderDiscountCoupon {

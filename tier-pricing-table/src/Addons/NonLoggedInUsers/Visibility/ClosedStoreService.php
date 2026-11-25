@@ -22,6 +22,74 @@ class ClosedStoreService {
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'filterPurchasable' ), 20 );
 		add_filter( 'woocommerce_variation_is_purchasable', array( $this, 'filterPurchasable' ), 20 );
 		add_filter( 'woocommerce_login_redirect', array( $this, 'redirectBack' ), 20 );
+		// WordPress's own ways to a page's name: oEmbed, the redirect from /?p=<id> or a guessed address, product reviews
+		// in the comments feed (the feeds stay open)
+		add_filter( 'oembed_request_post_id', array( $this, 'filterOembedPostId' ) );
+		add_filter( 'redirect_canonical', array( $this, 'filterCanonicalRedirect' ) );
+		add_filter( 'comment_feed_where', array( $this, 'filterCommentFeedWhere' ) );
+	}
+
+	/**
+	 * Visitors get no oEmbed (title, link) of anything but the pages that stay open.
+	 *
+	 * @param  mixed  $postId
+	 *
+	 * @return mixed
+	 */
+	public function filterOembedPostId( $postId ) {
+		return $postId && self::isClosedFor() && ! in_array( (int) $postId, $this->getOpenPageIds(), true ) ? 0 : $postId;
+	}
+
+	/**
+	 * No redirect to the address of a post a visitor cannot open: /?p=<id> answers like an unknown id (not found)
+	 * instead of naming the post in the redirect.
+	 *
+	 * @param  mixed  $redirect
+	 *
+	 * @return mixed
+	 */
+	public function filterCanonicalRedirect( $redirect ) {
+		if ( ! is_string( $redirect ) || '' === $redirect || ! self::isClosedFor() ) {
+			return $redirect;
+		}
+
+		$postId = url_to_postid( $redirect );
+
+		if ( ! $postId && get_query_var( 'p' ) ) {
+			$postId = (int) get_query_var( 'p' );
+		}
+
+		return $postId && ! in_array( $postId, $this->getOpenPageIds(), true ) ? false : $redirect;
+	}
+
+	/**
+	 * Product reviews stay out of the comments feed for visitors.
+	 *
+	 * @param  mixed  $where
+	 *
+	 * @return mixed
+	 */
+	public function filterCommentFeedWhere( $where ) {
+		if ( ! is_string( $where ) || ! self::isClosedFor() ) {
+			return $where;
+		}
+
+		global $wpdb;
+
+		return $where . " AND {$wpdb->comments}.comment_post_ID NOT IN (SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product')";
+	}
+
+	/**
+	 * The pages a closed store keeps open: My Account, the wholesale registration page and the chosen pages.
+	 *
+	 * @return int[]
+	 */
+	protected function getOpenPageIds(): array {
+		$open = array_merge( array( (int) wc_get_page_id( 'myaccount' ), WholesaleSettings::getRegistrationPageId() ), VisibilitySettings::getOpenPageIds() );
+
+		return array_values( array_filter( array_map( 'intval', $open ), function ( $id ) {
+			return $id > 0;
+		} ) );
 	}
 
 	public function guard() {
@@ -47,10 +115,7 @@ class ClosedStoreService {
 	}
 
 	protected function isOpenPage(): bool {
-		$open = array_merge( array( (int) wc_get_page_id( 'myaccount' ), WholesaleSettings::getRegistrationPageId() ), VisibilitySettings::getOpenPageIds() );
-		$open = array_values( array_filter( array_map( 'intval', $open ), function ( $id ) {
-			return $id > 0;
-		} ) );
+		$open = $this->getOpenPageIds();
 
 		if ( $open && is_page( $open ) ) {
 			return true;

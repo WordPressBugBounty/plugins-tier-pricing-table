@@ -2,6 +2,14 @@
 
 class WCPA extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woo-custom-product-addons', 'woo-custom-product-addons-pro' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WCPA_VERSION' );
+	}
+
 	public function addAddonsPriceToItem( $price, $cart_item ) {
 
 		if ( $price && ! empty( $cart_item['wcpa_options_price_start'] ) ) {

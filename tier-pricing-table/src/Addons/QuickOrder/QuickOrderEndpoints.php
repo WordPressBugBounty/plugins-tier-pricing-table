@@ -49,10 +49,12 @@ class QuickOrderEndpoints {
 	public function sheet() {
 		$this->guard( false );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, the customer's own prices
-		$page = isset( $_GET['page'] ) ? max( 1, absint( $_GET['page'] ) ) : 1;
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read only, the customer's own prices
+		$page   = isset( $_GET['page'] ) ? max( 1, absint( $_GET['page'] ) ) : 1;
+		$offset = isset( $_GET['offset'] ) ? absint( $_GET['offset'] ) : null;
+		// phpcs:enable
 
-		wp_send_json_success( $this->service->sheet( $page ) );
+		wp_send_json_success( $this->service->sheet( $page, $offset ) );
 	}
 
 	public function add() {

@@ -11,6 +11,10 @@ use TierPricingTable\Services\Feeds\FeedJobs;
  */
 class PinterestForWooCommerce extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'pinterest-for-woocommerce' );
+	}
+
 	public function getTitle(): string {
 		return 'Pinterest for WooCommerce';
 	}

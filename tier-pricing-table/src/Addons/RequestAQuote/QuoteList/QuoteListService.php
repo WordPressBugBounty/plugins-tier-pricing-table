@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\RequestAQuote\QuoteList;
 
+use TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm;
 use TierPricingTable\CalculationLogic;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
@@ -93,7 +94,25 @@ class QuoteListService {
 			return null;
 		}
 
-		return $product;
+		// the product's own quote form for this visitor adds to the list: its buttons put it there
+		$formId = (string) ( PriceManager::getPricingRule( $product->get_id() )->data['tier_pricing_table_quote_form_id'] ?? '' );
+		$own    = '' !== $formId ? RequestQuoteForm::get( $formId ) : null;
+
+		if ( $own && $own->addsToQuoteList() ) {
+			return $product;
+		}
+
+		$rootId = (int) ( $product->get_parent_id() ?: $product->get_id() );
+		$ids    = array_unique( array( (int) $product->get_id(), $rootId ) );
+		$form   = QuoteListSettings::getForm();
+
+		// a product the list page's form leaves out
+		if ( $form && RequestQuoteForm::SHOW_ON_CHOSEN !== $form->getShowOn() && array_intersect( $ids, $form->getExcludedProducts() ) ) {
+			return null;
+		}
+
+		// otherwise only the cart's "quote this cart" button and the quick order form bring products in
+		return QuoteListSettings::takesAnyProduct() ? $product : null;
 	}
 
 	/**
@@ -178,6 +197,17 @@ class QuoteListService {
 			$product     = $item['product'];
 			$pricingRule = PriceManager::getPricingRule( $product->get_id() );
 			$combined    = $quantities[ self::getCountKey( $product, $pricingRule ) ] ?? $item['qty'];
+
+			// the smallest quantity the list shows for the line (the product's minimum order quantity), counted the
+			// way the cart counts it; a single request below it is refused too
+			list( $minimum ) = self::getQuantityLimits( $product, $pricingRule );
+
+			if ( $combined < $minimum ) {
+				return new WP_Error( 'quote_list_minimum',
+					// translators: 1: product name, 2: the smallest quantity.
+					sprintf( __( 'The smallest quantity for %1$s is %2$d. Please change it in your quote list.', 'tier-pricing-table' ), self::getDisplayName( $product ), $minimum ),
+					array( 'status' => 400 ) );
+			}
 
 			$price = $pricingRule->getTierPrice( $combined, false );
 

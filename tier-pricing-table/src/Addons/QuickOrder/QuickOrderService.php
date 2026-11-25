@@ -203,8 +203,70 @@ class QuickOrderService {
 	/**
 	 * One page of the order sheet: every product the form covers, in the shop's order.
 	 */
-	public function sheet( int $page ): array {
-		// Variations are offered through their product, so the sheet asks for products only: each one once.
+	/**
+	 * One page of the order sheet: as many products as the page size, read on past the ones the form does not list
+	 * (out of stock, no price, not for sale) so the page is full while products are left. "next" is where the next
+	 * page starts in the product list; without it, a page number counts whole pages.
+	 */
+	public function sheet( int $page, ?int $offset = null ): array {
+		$size    = $this->getSheetPageSize();
+		$offset  = null !== $offset ? max( 0, $offset ) : max( 0, $page - 1 ) * $size;
+		$batch   = $size + 1;
+		$entries = array();
+		$listed  = array();
+		$hasMore = false;
+
+		// a few reads at most: a store whose products are mostly unlistable gets a shorter page and "Load more"
+		for ( $read = 0; $read < 10; $read ++ ) {
+			$ids = $this->findProducts( apply_filters( 'tiered_pricing_table/quick_order/sheet_query', $this->getSheetQuery( $batch, $offset ) ) );
+
+			foreach ( $ids as $id ) {
+				// the page is full and a product is left: the next page starts with it
+				if ( count( $entries ) >= $size ) {
+					$hasMore = true;
+					break 2;
+				}
+
+				$offset ++;
+
+				$entry = $this->getEntryFor( (int) $id );
+
+				if ( ! $entry ) {
+					continue;
+				}
+
+				// A filtered query may still return variations, which map to their product: list it once.
+				$entryId = (int) ( $entry['id'] ?? 0 );
+
+				if ( $entryId && isset( $listed[ $entryId ] ) ) {
+					continue;
+				}
+
+				$listed[ $entryId ] = true;
+				$entries[]          = $entry;
+			}
+
+			// the products ran out
+			if ( count( $ids ) < $batch ) {
+				$hasMore = false;
+				break;
+			}
+
+			$hasMore = true; // more may follow: read on, or after the last read let "Load more" go on
+		}
+
+		return array(
+			'entries' => $entries,
+			'hasMore' => $hasMore,
+			'next'    => $offset,
+		);
+	}
+
+	/**
+	 * The order sheet's product query: the products the form covers, in the shop's order. Variations are offered
+	 * through their product, so it asks for products only, each one once.
+	 */
+	protected function getSheetQuery( int $limit, int $offset ): array {
 		$types = array_diff(
 			array_merge( TierPricingTablePlugin::getSupportedSimpleProductTypes(), TierPricingTablePlugin::getSupportedVariableProductTypes() ),
 			TierPricingTablePlugin::getSupportedVariationProductTypes()
@@ -214,9 +276,10 @@ class QuickOrderService {
 			'status'     => 'publish',
 			'visibility' => 'catalog',
 			'type'       => array_values( $types ),
-			'limit'      => self::SHEET_PAGE_SIZE + 1,
-			'offset'     => max( 0, $page - 1 ) * self::SHEET_PAGE_SIZE,
-			'orderby'    => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+			'limit'      => $limit,
+			'offset'     => $offset,
+			// by name (also the tie-break for the shop order); SKU and price orders are added in findProducts()
+			'orderby'    => 'default' === $this->getSheetOrder() ? array( 'menu_order' => 'ASC', 'title' => 'ASC' ) : array( 'title' => 'ASC' ),
 			'return'     => 'ids',
 		);
 
@@ -226,33 +289,78 @@ class QuickOrderService {
 			$args['category'] = $slugs;
 		}
 
-		$ids     = wc_get_products( apply_filters( 'tiered_pricing_table/quick_order/sheet_query', $args ) );
-		$hasMore = count( $ids ) > self::SHEET_PAGE_SIZE;
-		$entries = array();
-		$listed  = array();
+		return $args;
+	}
 
-		foreach ( array_slice( $ids, 0, self::SHEET_PAGE_SIZE ) as $id ) {
-			$entry = $this->getEntryFor( (int) $id );
+	/**
+	 * The first few entries of the order sheet (the settings preview's sample lines).
+	 *
+	 * @return array[]
+	 */
+	public function getSampleEntries( int $count ): array {
+		$ids = $this->findProducts( apply_filters( 'tiered_pricing_table/quick_order/sheet_query', $this->getSheetQuery( max( 1, $count ), 0 ) ) );
 
-			if ( ! $entry ) {
-				continue;
-			}
+		return array_values( array_filter( array_map( function ( $id ) {
+			return $this->getEntryFor( (int) $id );
+		}, (array) $ids ) ) );
+	}
 
-			// A filtered query may still return variations, which map to their product: list it once.
-			$entryId = (int) ( $entry['id'] ?? 0 );
+	/**
+	 * The product ids of a sheet query, in the sheet's order. The SKU and price orders come from WooCommerce:
+	 * its product query is told to sort by the SKU, and its own catalog price sorting (the product lookup table)
+	 * is added for this one query.
+	 *
+	 * @return int[]
+	 */
+	protected function findProducts( array $args ): array {
+		$order = $this->getSheetOrder();
+		$query = 'price' === $order && function_exists( 'WC' ) && WC()->query ? WC()->query : null;
 
-			if ( $entryId && isset( $listed[ $entryId ] ) ) {
-				continue;
-			}
+		$bySku = function ( $wpQueryArgs ) {
+			// products without a SKU stay in the list, first
+			$wpQueryArgs['meta_query'][] = array(
+				'relation'   => 'OR',
+				'tpt_qo_sku' => array(
+					'key'     => '_sku',
+					'compare' => 'EXISTS',
+				),
+				array(
+					'key'     => '_sku',
+					'compare' => 'NOT EXISTS',
+				),
+			);
+			$wpQueryArgs['orderby']      = array( 'tpt_qo_sku' => 'ASC', 'title' => 'ASC' );
 
-			$listed[ $entryId ] = true;
-			$entries[]          = $entry;
+			return $wpQueryArgs;
+		};
+
+		if ( 'sku' === $order ) {
+			add_filter( 'woocommerce_product_data_store_cpt_get_products_query', $bySku );
 		}
 
-		return array(
-			'entries' => $entries,
-			'hasMore' => $hasMore,
-		);
+		if ( $query ) {
+			$query->get_catalog_ordering_args( 'price', 'ASC' );
+		}
+
+		$ids = wc_get_products( $args );
+
+		if ( $query ) {
+			$query->remove_ordering_args();
+		}
+
+		if ( 'sku' === $order ) {
+			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $bySku );
+		}
+
+		return array_map( 'intval', (array) $ids );
+	}
+
+	protected function getSheetPageSize(): int {
+		return QuickOrderSettingsSection::getSheetPageSize();
+	}
+
+	protected function getSheetOrder(): string {
+		return QuickOrderSettingsSection::getSheetOrder();
 	}
 
 	public function getEntryFor( int $productId ): ?array {

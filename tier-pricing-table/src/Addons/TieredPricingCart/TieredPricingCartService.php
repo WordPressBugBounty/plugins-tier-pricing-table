@@ -274,7 +274,28 @@ class TieredPricingCartService {
 
     public function triggerMiniCartUpdate() {
         $cart = wc()->cart;
+        // the mini cart shows the cart's prices again only when one of its products can have tiered pricing
+        if ( !$cart || !$this->mayHaveTieredPrices( $cart ) ) {
+            return;
+        }
         $cart->calculate_totals();
+    }
+
+    /**
+     * A product in the cart can have tiered prices: it has data of the plugin (tiers, role or customer prices), pricing
+     * rules or category tiers exist, or code supplies tiers through the filters.
+     */
+    protected function mayHaveTieredPrices( \WC_Cart $cart ) : bool {
+        if ( PriceManager::storeHasTieredPrices() ) {
+            return true;
+        }
+        foreach ( $cart->get_cart() as $item ) {
+            $productId = ( !empty( $item['variation_id'] ) ? (int) $item['variation_id'] : (int) ($item['product_id'] ?? 0) );
+            if ( PriceManager::mayHaveTieredPrices( $productId ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

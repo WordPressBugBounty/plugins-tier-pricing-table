@@ -3,7 +3,7 @@
         'name' => 'mynewvk/tier-pricing-table',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '359e47c8bda49de150be8746848f6a7b9a3561c0',
+        'reference' => 'f340408551ec585df89f94a4fdea569b0a3683a6',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'mynewvk/tier-pricing-table' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '359e47c8bda49de150be8746848f6a7b9a3561c0',
+            'reference' => 'f340408551ec585df89f94a4fdea569b0a3683a6',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

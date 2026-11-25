@@ -58,7 +58,7 @@
 			<h3 style="clear:both; margin: 20px 0;"><?php echo esc_attr( $settings['title'] ); ?></h3>
 		<?php endif; ?>
 
-		<ul class="tiered-pricing-plain-texts"
+		<ul class="tiered-pricing-plain-texts<?php echo esc_attr( ! empty( $settings['plain_text_highlight_active'] ) ? ' tiered-pricing-plain-texts--highlight' : '' ); ?>"
 		    id="<?php echo esc_attr( $id ); ?>"
 		    data-product-id="<?php echo esc_attr( $product_id ); ?>"
 		    data-price-rules="<?php echo esc_attr( htmlspecialchars( json_encode( $price_rules ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) ); ?>"

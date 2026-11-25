@@ -11,6 +11,10 @@ use WC_Product;
  */
 class RexFeed extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'best-woocommerce-feed', 'best-woocommerce-feed-pro' );
+	}
+
 	public function getTitle(): string {
 		return 'Product Feed Manager for WooCommerce (RexTheme)';
 	}

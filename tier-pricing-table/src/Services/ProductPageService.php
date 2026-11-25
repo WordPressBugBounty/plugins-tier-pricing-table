@@ -314,8 +314,9 @@ class ProductPageService {
 		if ( $product ) {
 			$parentProduct = wc_get_product( $product->get_parent_id() );
 
-			// anyone may call this: only products the visitor may see (not drafts, private or hidden ones)
-			if ( $parentProduct && ProductAccess::canView( $product ) ) {
+			// anyone may call this: only products the visitor may see (not drafts, private or hidden ones), and only
+			// when the product page would show the pricing layout too (not to guests the store hides prices from)
+			if ( $parentProduct && ProductAccess::canView( $product ) && false !== apply_filters( 'tiered_pricing_table/should_render_pricing_table', true, $parentProduct->get_id(), $product->get_id(), $renderSettings ) ) {
 				$renderTable = function () use ( $parentProduct, $product, $renderSettings ) {
 					PricingTable::getInstance()->renderPricingTableHTML( $parentProduct, $product, $renderSettings );
 				};

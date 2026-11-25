@@ -17,15 +17,25 @@ use WC_Product;
  */
 class DiscountRulesForWooCommerce extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woo-discount-rules', 'woo-discount-rules-pro' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WDR_VERSION' );
+	}
+
 	/** The property Discount Rules sets on a cart line's product once it has applied a product discount. */
 	const CART_ITEM_MARKER = 'awdr_product_original_price';
 
 	public function __construct() {
 		parent::__construct();
 
-		// Free gifts stay free regardless of the toggle: re-pricing them is never right.
-		add_filter( 'tiered_pricing_table/cart/need_price_recalculation', array( $this, 'skipFreeGift' ), 10, 2 );
-		add_filter( 'tiered_pricing_table/cart/need_price_recalculation/item', array( $this, 'skipFreeGift' ), 10, 2 );
+		// Free gifts stay free regardless of the toggle: re-pricing them is never right (while Discount Rules is active)
+		$this->whenPluginAvailable( function () {
+			add_filter( 'tiered_pricing_table/cart/need_price_recalculation', array( $this, 'skipFreeGift' ), 10, 2 );
+			add_filter( 'tiered_pricing_table/cart/need_price_recalculation/item', array( $this, 'skipFreeGift' ), 10, 2 );
+		} );
 	}
 
 	public function run() {

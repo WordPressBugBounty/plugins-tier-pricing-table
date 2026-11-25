@@ -4,7 +4,15 @@ use TierPricingTable\PriceManager;
 use WC_Product;
 
 class WooCommerceProductAddons extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-product-addons' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return function_exists( 'woocommerce_product_addons_init' );
+	}
+
 	/**
 	 * Add extra addons costs to product price in cart.
 	 *
@@ -78,9 +86,8 @@ class WooCommerceProductAddons extends PluginIntegrationAbstract {
 	}
 	
 	public function run() {
-		include_once ABSPATH . 'wp-admin/includes/plugin.php';
-		
-		if ( is_plugin_active( 'woocommerce-product-addons/woocommerce-product-addons.php' ) ) {
+		// Product Add-Ons under any folder name (the integration starts only while it is active)
+		if ( $this->isPluginAvailable() ) {
 			
 			add_action( 'wp_footer', array( $this, 'addCompatibilityScript' ) );
 

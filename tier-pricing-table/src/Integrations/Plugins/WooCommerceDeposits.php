@@ -1,7 +1,22 @@
 <?php namespace TierPricingTable\Integrations\Plugins;
 
 class WooCommerceDeposits extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-deposits' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'WC_Deposits', false ) || defined( 'WC_DEPOSITS_VERSION' );
+	}
+
+	/**
+	 * Not checked on a real copy of the plugin: asked once the plugins have started, by what the integration calls.
+	 */
+	protected function getLoadedCheckPriority(): int {
+		return 20;
+	}
+
 	public function getTitle(): string {
 		return 'WooCommerce Deposits (by WooCommerce)';
 	}

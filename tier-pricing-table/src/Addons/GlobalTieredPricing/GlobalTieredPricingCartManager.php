@@ -6,17 +6,15 @@ use TierPricingTable\PriceManager;
 class GlobalTieredPricingCartManager {
 	
 	/**
-	 * Pricing rules
+	 * Not filled any more: the rules are read when a cart needs them (GlobalPricingRulesRepository). Loading them on
+	 * every request cost a query for nothing.
 	 *
+	 * @deprecated 8.4.6
 	 * @var GlobalPricingRule[]
 	 */
 	public $globalPricingRules = array();
 	
 	public function __construct() {
-		
-		add_action( 'init', function () {
-			$this->globalPricingRules = GlobalTieredPricingCPT::getGlobalRules();
-		} );
 		
 		add_filter( 'tiered_pricing_table/cart/total_product_count', array(
 			$this,

@@ -190,6 +190,13 @@ class TierLabelsAdmin {
 			$isProductRule = true
 	): PricingRule {
 
+		// no labels defined: no tier can carry one
+		if ( ! $this->manager->getLabels() ) {
+			$pricingRule->data['tier_labels'] = array( 'percentage' => array(), 'fixed' => array(), 'amount' => array() );
+
+			return $pricingRule;
+		}
+
 		$percentageValues = $this->getValue( $entityId, 'percentage', $role );
 		$fixedValues      = $this->getValue( $entityId, 'fixed', $role );
 		$amountValues     = $this->getValue( $entityId, 'amount', $role );

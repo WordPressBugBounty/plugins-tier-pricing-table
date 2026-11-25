@@ -1,7 +1,15 @@
 <?php namespace TierPricingTable\Integrations\Plugins;
 
 class WCPProductBundles extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woo-product-bundle', 'woo-product-bundle-premium' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WOOSB_VERSION' );
+	}
+
 	public function run() {
 		add_filter( 'tiered_pricing_table/cart/need_price_recalculation', function ( $need, $cart_item ) {
 			

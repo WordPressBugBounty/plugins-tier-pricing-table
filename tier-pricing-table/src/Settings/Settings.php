@@ -194,7 +194,10 @@ class Settings {
      * Register hooks
      */
     public function hooks() {
-        add_action( 'init', array($this, 'initSettings') );
+        // the settings screens are built in wp-admin only: the storefront reads each setting with get()
+        if ( is_admin() ) {
+            add_action( 'init', array($this, 'initSettings') );
+        }
         add_filter( 'woocommerce_settings_tabs_' . self::SETTINGS_PAGE, array($this, 'addTieredPricingTableSettings') );
         add_filter( 'woocommerce_settings_tabs_array', array($this, 'addSettingsTab'), 50 );
         add_action( 'woocommerce_update_options_' . self::SETTINGS_PAGE, array($this, 'updateSettings') );

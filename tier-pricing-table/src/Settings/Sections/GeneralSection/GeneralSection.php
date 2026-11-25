@@ -199,6 +199,13 @@ class GeneralSection extends SectionAbstract {
 	public static function isPlainTextFirstTierEnabled(): bool {
 		return ServiceContainer::getInstance()->getSettings()->get( 'plain_text_show_first_tier', 'yes' ) === 'yes';
 	}
+
+	/**
+	 * The Plain text layout's default design highlights the chosen tier: bold, on a band of the active tier colour.
+	 */
+	public static function isPlainTextHighlightEnabled(): bool {
+		return ServiceContainer::getInstance()->getSettings()->get( 'plain_text_highlight_active', 'yes' ) === 'yes';
+	}
 	
 	public static function getDefaultOptionText() {
 		$default = __( '<strong>Buy {tp_quantity} pieces</strong>', 'tier-pricing-table' );

@@ -49,6 +49,7 @@ class QuickOrderAddon extends AbstractAddon {
 
 	public function run() {
 		new QuickOrderSettings();
+		new QuickOrderCustomizer();
 		new QuickOrderEndpoints( new QuickOrderService() );
 		new QuickOrderDisplay();
 	}

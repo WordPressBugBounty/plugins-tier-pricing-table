@@ -2,6 +2,8 @@
 
 namespace TierPricingTable\Addons\UserBasedPricing;
 
+use TierPricingTable\Core\ProductData;
+use TierPricingTable\TierPricingTablePlugin;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
 class PricingService {
@@ -27,7 +29,28 @@ class PricingService {
      *
      * @return PricingRule
      */
+    /**
+     * The keys that mark a customer price are all the plugin's (code may add its own through the filter).
+     */
+    protected static function ruleKeysAreOwn() : bool {
+        static $own = null;
+        if ( null === $own ) {
+            $keys = (array) apply_filters( 'tiered_pricing_table/user_based_rules/rule_exists_meta', array('_tiered_price_rules_type', '_tiered_price_pricing_type'), 1 );
+            $own = ProductData::areOwnKeys( array_map( function ( $key ) {
+                return '_user_1' . $key;
+            }, $keys ) );
+        }
+        return $own;
+    }
+
     public function addPricing( PricingRule $pricingRule, $productId ) : PricingRule {
+        // customer prices belong to customer accounts (none for visitors) and are product data
+        if ( !TierPricingTablePlugin::getCurrentUser()->ID ) {
+            return $pricingRule;
+        }
+        if ( !ProductData::has( (int) $productId ) && self::ruleKeysAreOwn() ) {
+            return $pricingRule;
+        }
         $product = wc_get_product( $productId );
         if ( !$product ) {
             return $pricingRule;

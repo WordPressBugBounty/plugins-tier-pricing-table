@@ -3,7 +3,6 @@
 use TierPricingTable\Addons\NonLoggedInUsers\Roles;
 use TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Settings\Settings as WholesaleSettings;
 use TierPricingTable\Settings\CustomOptions\TPTCheckboxListOption;
-use TierPricingTable\Settings\CustomOptions\TPTDisplayType;
 use TierPricingTable\Settings\CustomOptions\TPTSwitchOption;
 use TierPricingTable\Settings\Sections\SectionAbstract;
 use TierPricingTable\Settings\Settings;
@@ -19,6 +18,20 @@ class QuickOrderSettingsSection extends SectionAbstract {
 
 	const START_SEARCH = 'search';
 	const START_SHEET  = 'sheet';
+
+	/**
+	 * After "Add to cart": stay on the form, open the cart, or go to checkout.
+	 */
+	const AFTER_ADD = array( 'stay', 'cart', 'checkout' );
+
+	/**
+	 * The order sheet's sort orders: the shop's own order (menu order, then name), name, SKU, price.
+	 */
+	const SHEET_ORDERS = array( 'default', 'name', 'sku', 'price' );
+
+	const SHEET_PAGE_SIZE_DEFAULT = 20;
+	const SHEET_PAGE_SIZE_MIN     = 5;
+	const SHEET_PAGE_SIZE_MAX     = 100;
 
 	public static function getOptionID( string $option ): string {
 		return Settings::SETTINGS_PREFIX . 'quick_order_' . $option;
@@ -37,7 +50,7 @@ class QuickOrderSettingsSection extends SectionAbstract {
 	}
 
 	public function getSettings(): array {
-		return array(
+		$settings = array(
 			array(
 				'title' => __( 'Quick order form', 'tier-pricing-table' ),
 				'desc'  => __( 'A one-page order form for bulk and repeat buyers. Every line shows the price the customer gets at that quantity, with their role and customer prices, quantity steps and limits applied.',
@@ -53,154 +66,33 @@ class QuickOrderSettingsSection extends SectionAbstract {
 				'desc'    => __( 'Shows the form where you place it (a block, the shortcode or a page) and runs its product search and add to cart. Switch it on to see and set up the options below; nothing goes live until you save.',
 					'tier-pricing-table' ),
 			),
+			// the customizer: every other option, in tabs, next to a live preview of the form
 			array(
-				'title'        => __( 'Who can use it', 'tier-pricing-table' ),
-				'id'           => self::getOptionID( 'audience' ),
-				'type'         => TPTDisplayType::FIELD_TYPE,
-				'options'      => array(
-					self::AUDIENCE_EVERYONE  => __( 'Everyone', 'tier-pricing-table' ),
-					self::AUDIENCE_LOGGED_IN => __( 'Logged-in customers', 'tier-pricing-table' ),
-					self::AUDIENCE_ROLES     => __( 'Chosen roles', 'tier-pricing-table' ),
-				),
-				'descriptions' => array(
-					self::AUDIENCE_EVERYONE  => __( 'Guests too', 'tier-pricing-table' ),
-					self::AUDIENCE_LOGGED_IN => __( 'Any account', 'tier-pricing-table' ),
-					self::AUDIENCE_ROLES     => __( 'Wholesale accounts, for example', 'tier-pricing-table' ),
-				),
-				'default'      => self::getDefaultAudience(),
-			),
-			self::getRolesField(),
-			array(
-				'title'       => __( 'Message for everyone else', 'tier-pricing-table' ),
-				'id'          => self::getOptionID( 'denied_message' ),
-				'type'        => 'textarea',
-				'default'     => '',
-				'placeholder' => self::getDefaultDeniedMessage(),
-				'css'         => 'width: 400px; height: 60px;',
-				'desc'        => __( 'Shown in place of the form. Guests also get a link to log in. Leave empty for the message shown in the box.', 'tier-pricing-table' ),
-				'desc_tip'    => true,
-			),
-			array(
-				'title'        => __( 'The form starts with', 'tier-pricing-table' ),
-				'id'           => self::getOptionID( 'start' ),
-				'type'         => TPTDisplayType::FIELD_TYPE,
-				'options'      => array(
-					self::START_SEARCH => __( 'A search box', 'tier-pricing-table' ),
-					self::START_SHEET  => __( 'An order sheet', 'tier-pricing-table' ),
-				),
-				'descriptions' => array(
-					self::START_SEARCH => __( 'Buyers add the products they need', 'tier-pricing-table' ),
-					self::START_SHEET  => __( 'Every product listed, buyers fill in quantities', 'tier-pricing-table' ),
-				),
-				'default'      => self::START_SEARCH,
-			),
-			array(
-				'title'       => __( 'Products', 'tier-pricing-table' ),
-				'id'          => self::getOptionID( 'categories' ),
-				'type'        => TPTCheckboxListOption::FIELD_TYPE,
-				'display'     => 'category-search',
-				'placeholder' => __( 'All categories', 'tier-pricing-table' ),
-				'default'     => '',
-				'desc'        => __( 'Limit the form to these categories, for example your trade range. Leave empty for every product. A category covers its child categories.',
-					'tier-pricing-table' ),
-			),
-			array(
-				'title'   => __( 'Product details', 'tier-pricing-table' ),
-				'id'      => self::getOptionID( 'columns' ),
-				'type'    => TPTCheckboxListOption::FIELD_TYPE,
-				'options' => array(
-					'image' => __( 'Image', 'tier-pricing-table' ),
-					'sku'   => __( 'SKU', 'tier-pricing-table' ),
-					'stock' => __( 'Stock', 'tier-pricing-table' ),
-				),
-				'default' => 'image,sku',
-			),
-			array(
-				'title'   => __( 'Paste a list or upload a CSV', 'tier-pricing-table' ),
-				'id'      => self::getOptionID( 'paste' ),
-				'type'    => TPTSwitchOption::FIELD_TYPE,
-				'default' => 'yes',
-				'desc'    => __( 'Buyers paste "SKU, quantity" lines or upload a CSV file to fill in the form at once.', 'tier-pricing-table' ),
-			),
-			array(
-				'title'   => __( 'Next tier hint', 'tier-pricing-table' ),
-				'id'      => self::getOptionID( 'next_tier' ),
-				'type'    => TPTSwitchOption::FIELD_TYPE,
-				'default' => 'yes',
-				'desc'    => __( 'Under a line: how many more units reach the next tier, and its price.', 'tier-pricing-table' ),
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => self::getOptionID( 'section_form' ),
-			),
-
-			array(
-				'title' => __( 'Where it shows', 'tier-pricing-table' ),
-				'desc'  => self::getPlacementDescription(),
-				'type'  => 'title',
-				'id'    => self::getOptionID( 'section_placement' ),
-			),
-			self::getPageField(),
-			array(
-				'title'   => __( 'My Account tab', 'tier-pricing-table' ),
-				'id'      => self::getOptionID( 'my_account' ),
-				'type'    => TPTSwitchOption::FIELD_TYPE,
-				'default' => 'no',
-				'desc'    => __( 'A tab with the form in My Account, for the customers who can use it.', 'tier-pricing-table' ),
-			),
-			array(
-				'title'   => __( 'Tab title', 'tier-pricing-table' ),
-				'id'      => self::getOptionID( 'my_account_title' ),
-				'type'    => 'text',
-				'default' => __( 'Quick order', 'tier-pricing-table' ),
-				'css'     => 'width: 240px;',
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => self::getOptionID( 'section_placement' ),
+				'title' => __( 'Form settings', 'tier-pricing-table' ),
+				'id'    => self::getOptionID( 'audience' ),
+				'type'  => QuickOrderCustomizer::FIELD_TYPE,
 			),
 		);
-	}
 
-	/**
-	 * The roles list, or in the free version a note that "Chosen roles" is premium (the choice is not saved).
-	 */
-	protected static function getRolesField(): array {
-		if ( ! self::canChooseRoles() ) {
-			return array(
-				'title'     => __( 'Roles', 'tier-pricing-table' ),
-				'id'        => self::getOptionID( 'roles_premium' ),
-				'type'      => QuickOrderSettings::PREMIUM_NOTE_FIELD_TYPE,
-				'is_option' => false,
+		// the other options are saved from the customizer's hidden inputs; rendered by nothing
+		foreach ( QuickOrderCustomizer::getDefaults() as $key => $default ) {
+			if ( 'audience' === $key ) {
+				continue;
+			}
+
+			$settings[] = array(
+				'id'      => self::getOptionID( $key ),
+				'type'    => 'tpt_saved_only',
+				'default' => $default,
 			);
 		}
 
-		return array(
-			'title'   => __( 'Roles', 'tier-pricing-table' ),
-			'id'      => self::getOptionID( 'roles' ),
-			'type'    => TPTCheckboxListOption::FIELD_TYPE,
-			'options' => self::getRoleOptions(),
-			'default' => self::getDefaultRoles(),
-			'desc'    => __( 'Customers with any of these roles can use the form.', 'tier-pricing-table' ),
+		$settings[] = array(
+			'type' => 'sectionend',
+			'id'   => self::getOptionID( 'section_form' ),
 		);
-	}
 
-	protected static function getPageField(): array {
-		return array(
-			'title'     => __( 'Quick order page', 'tier-pricing-table' ),
-			'id'        => self::getOptionID( 'page_link' ),
-			'type'      => QuickOrderSettings::PAGE_FIELD_TYPE,
-			'is_option' => false,
-		);
-	}
-
-	protected static function getPlacementDescription(): string {
-		return sprintf(
-			/* translators: 1: block name, 2: shortcode */
-			__( 'Add the form to any page with the %1$s block or the %2$s shortcode, or create a page for it below.', 'tier-pricing-table' ),
-			'"' . __( 'Quick Order Form', 'tier-pricing-table' ) . '"',
-			'[' . QuickOrderDisplay::SHORTCODE . ']'
-		);
+		return $settings;
 	}
 
 	/* --- values the form reads ------------------------------------------------------------------- */
@@ -254,7 +146,7 @@ class QuickOrderSettingsSection extends SectionAbstract {
 	 * @return string[]
 	 */
 	public static function getRoles(): array {
-		return TPTCheckboxListOption::toArray( self::get( 'roles', self::getDefaultRoles() ) );
+		return TPTCheckboxListOption::toArray( self::get( 'roles', self::getDefaultRolesValue() ) );
 	}
 
 	public static function getDeniedMessage(): string {
@@ -303,6 +195,85 @@ class QuickOrderSettingsSection extends SectionAbstract {
 		return '' !== $title ? $title : __( 'Quick order', 'tier-pricing-table' );
 	}
 
+	/**
+	 * What buyers see after adding to the cart. "Open the cart" and "Go to checkout" saved with a premium licence
+	 * that is gone: buyers stay on the form.
+	 */
+	public static function getAfterAdd(): string {
+		$value = self::getStoredAfterAdd();
+
+		return 'stay' === $value || self::canChooseAfterAdd() ? $value : 'stay';
+	}
+
+	/**
+	 * The saved choice, as it is (it may be a premium one without the premium version).
+	 */
+	public static function getStoredAfterAdd(): string {
+		$value = (string) self::get( 'after_add', 'stay' );
+
+		return in_array( $value, self::AFTER_ADD, true ) ? $value : 'stay';
+	}
+
+	/**
+	 * Sending buyers on to the cart or checkout after adding needs the premium version.
+	 */
+	public static function canChooseAfterAdd(): bool {
+		return tpt_fs()->can_use_premium_code();
+	}
+
+	public static function getSheetPageSize(): int {
+		return self::clampPageSize( self::get( 'sheet_page_size', self::SHEET_PAGE_SIZE_DEFAULT ) );
+	}
+
+	/**
+	 * A page size within the limits; anything unusable is the default.
+	 *
+	 * @param  mixed  $value
+	 */
+	public static function clampPageSize( $value ): int {
+		$size = is_numeric( $value ) ? (int) $value : 0;
+
+		return $size > 0 ? min( self::SHEET_PAGE_SIZE_MAX, max( self::SHEET_PAGE_SIZE_MIN, $size ) ) : self::SHEET_PAGE_SIZE_DEFAULT;
+	}
+
+	public static function getSheetOrder(): string {
+		$value = (string) self::get( 'sheet_order', 'default' );
+
+		return in_array( $value, self::SHEET_ORDERS, true ) ? $value : 'default';
+	}
+
+	/**
+	 * The form's texts: the store's own where it wrote one, the default otherwise.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function getTexts(): array {
+		$texts = array();
+
+		foreach ( self::getDefaultTexts() as $key => $default ) {
+			$custom = trim( (string) self::get( 'text_' . $key, '' ) );
+
+			$texts[ $key ] = '' !== $custom ? $custom : $default;
+		}
+
+		return $texts;
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function getDefaultTexts(): array {
+		return array(
+			'add_to_cart' => __( 'Add to cart', 'tier-pricing-table' ),
+			'search'      => __( 'Search by product name or SKU', 'tier-pricing-table' ),
+			'empty'       => __( 'Search for a product above, or paste a list, to start your order.', 'tier-pricing-table' ),
+			'product'     => __( 'Product', 'tier-pricing-table' ),
+			'quantity'    => __( 'Quantity', 'tier-pricing-table' ),
+			'price'       => __( 'Price', 'tier-pricing-table' ),
+			'total'       => __( 'Total', 'tier-pricing-table' ),
+		);
+	}
+
 	/* --- defaults ---------------------------------------------------------------------------------- */
 
 	/**
@@ -317,7 +288,10 @@ class QuickOrderSettingsSection extends SectionAbstract {
 		return self::canChooseRoles() ? self::AUDIENCE_ROLES : self::AUDIENCE_LOGGED_IN;
 	}
 
-	protected static function getDefaultRoles(): string {
+	/**
+	 * The roles chosen before anything is saved: the wholesale role when wholesale registration is on.
+	 */
+	public static function getDefaultRolesValue(): string {
 		return self::hasWholesaleRole() ? WholesaleSettings::getRole() : '';
 	}
 
@@ -341,7 +315,7 @@ class QuickOrderSettingsSection extends SectionAbstract {
 	 *
 	 * @return array<string, string>
 	 */
-	protected static function getRoleOptions(): array {
+	public static function getRoleChoices(): array {
 		$options = Roles::getOptions();
 
 		unset( $options['administrator'] );

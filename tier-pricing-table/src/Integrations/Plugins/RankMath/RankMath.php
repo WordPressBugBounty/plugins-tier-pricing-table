@@ -6,6 +6,14 @@ use RankMath\Helpers\Param;
 use TierPricingTable\Integrations\Plugins\SeoIntegrationAbstract;
 use WC_Product;
 class RankMath extends SeoIntegrationAbstract {
+    public function getPluginFolders() : array {
+        return array('seo-by-rank-math');
+    }
+
+    protected function isPluginLoaded() : bool {
+        return defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath', false );
+    }
+
     public function getTitle() : string {
         return 'Rank Math SEO';
     }

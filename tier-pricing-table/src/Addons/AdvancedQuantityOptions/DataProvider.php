@@ -6,6 +6,27 @@ use TierPricingTable\TierPricingTablePlugin;
 class DataProvider {
 	
 	protected static $cache = array();
+
+	protected static $watching = false;
+
+	/**
+	 * Limits written in this request in any way (an import, a save) are read again.
+	 */
+	protected static function watch() {
+		if ( self::$watching ) {
+			return;
+		}
+
+		self::$watching = true;
+
+		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
+			add_action( $hook, function ( $metaId, $objectId, $metaKey ) {
+				if ( self::$cache && false !== strpos( (string) $metaKey, '_tiered_pricing_' ) ) {
+					self::$cache = array();
+				}
+			}, 10, 3 );
+		}
+	}
 	
 	protected static function sanitize( $type, $value ) {
 		
@@ -34,6 +55,9 @@ class DataProvider {
 		
 		if ( $metaKey ) {
 			update_post_meta( $productId, $metaKey, $value );
+
+			// values read in this request (a variation's come from its parent) are read again
+			self::$cache = array();
 		}
 	}
 	
@@ -52,20 +76,23 @@ class DataProvider {
 	
 	protected static function get( $productId, $type, $role = false, $context = 'view' ) {
 		$cacheKey = $productId . $role;
+
+		self::watch();
 		
-		if ( isset( self::$cache[ $cacheKey ][ $type ] ) ) {
+		// "no value" is cached too: most products have no limits, and isset() would read them again on every call
+		if ( isset( self::$cache[ $cacheKey ] ) && array_key_exists( $type, self::$cache[ $cacheKey ] ) ) {
 			$value = self::$cache[ $cacheKey ][ $type ];
 		} else {
 			$metaKey = self::getMetaKey( $type, $role );
 			
 			$value = get_post_meta( $productId, $metaKey, true );
 			
-			// If product is a variation - check for parent level value
+			// If product is a variation - check for parent level value (found without building the product)
 			if ( Form::isEmpty( $value ) && 'edit' !== $context ) {
-				$product = wc_get_product( $productId );
-				
-				if ( $product && TierPricingTablePlugin::isVariationProductSupported( $product ) ) {
-					$value = self::get( $product->get_parent_id(), $type, $role, 'edit' );
+				$parentId = 'product_variation' === get_post_type( $productId ) ? (int) wp_get_post_parent_id( $productId ) : 0;
+
+				if ( $parentId > 0 ) {
+					$value = self::get( $parentId, $type, $role, 'edit' );
 				}
 			}
 			

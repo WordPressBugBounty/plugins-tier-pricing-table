@@ -69,6 +69,7 @@ class LayoutConfigurator {
 		'plain_text_template'            => '',
 		'plain_text_show_first_tier'     => 'yes',
 		'plain_text_first_tier_template' => '',
+		'plain_text_highlight_active'    => 'yes',
 		// layouts with selectable tiers
 		'clickable_table_rows' => 'yes',
 		// product page price line

@@ -2,6 +2,7 @@
 
 namespace TierPricingTable\Addons\RoleBasedPricing;
 
+use TierPricingTable\Core\ProductData;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
 class PricingService {
@@ -27,7 +28,25 @@ class PricingService {
      *
      * @return PricingRule
      */
+    /**
+     * The keys that mark a role price are all the plugin's (code may add its own through the filter).
+     */
+    protected static function ruleKeysAreOwn() : bool {
+        static $own = null;
+        if ( null === $own ) {
+            $keys = (array) apply_filters( 'tiered_pricing_table/role_based_rules/rule_exists_meta', array('_tiered_price_rules_type', '_tiered_price_pricing_type'), 'role' );
+            $own = ProductData::areOwnKeys( array_map( function ( $key ) {
+                return '_role' . $key;
+            }, $keys ) );
+        }
+        return $own;
+    }
+
     public function addPricing( PricingRule $pricingRule, $productId ) : PricingRule {
+        // role prices are product data: none on a product (or its parent) without data of the plugin
+        if ( !ProductData::has( (int) $productId ) && self::ruleKeysAreOwn() ) {
+            return $pricingRule;
+        }
         $product = wc_get_product( $productId );
         if ( !$product ) {
             return $pricingRule;

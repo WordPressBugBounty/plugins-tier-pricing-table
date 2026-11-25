@@ -4,7 +4,15 @@ use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
 
 class Curcy extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woo-multi-currency', 'woocommerce-multi-currency', 'curcy-multi-currency', 'woo-multi-currency-pro' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WOOMULTI_CURRENCY_F_VERSION' ) || defined( 'WOOMULTI_CURRENCY_VERSION' ) || class_exists( 'WOOMULTI_CURRENCY', false );
+	}
+
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by CURCY.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {

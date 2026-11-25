@@ -168,6 +168,9 @@ class QuoteFormDisplay {
 		}
 
 		$quantityFieldName = $skipQuantity ? $form->getQuantityFieldName() : '';
+		// the field that holds the requested quantity, as the server reads it: the Number field synced with the
+		// product quantity, or a field called "quantity" in forms saved before that option existed
+		$requestedQuantityField = $form->getQuantityFieldName();
 
 		$currentUser    = wp_get_current_user();
 		$defaultName    = $currentUser->exists() ? $currentUser->display_name : '';
@@ -280,15 +283,18 @@ class QuoteFormDisplay {
 
 					<?php else : ?>
 						<?php
-						$syncClass     = ( $type === 'number' && ! empty( $field['syncWithQuantity'] ) ) ? 'tpt-quote-sync-quantity' : '';
+						$isQuantity    = 'number' === $type && '' !== $name && $name === $requestedQuantityField;
+						$syncClass     = trim( ( ( $type === 'number' && ! empty( $field['syncWithQuantity'] ) ) ? 'tpt-quote-sync-quantity' : '' ) . ( $isQuantity ? ' tpt-quote-quantity' : '' ) );
 						$maxLength = in_array( $type, array( 'text', 'email', 'tel', 'url' ), true ) ? 255 : 0;
 
 						$min = 1;
-						if ( $type === 'number' && ! empty( $field['syncWithQuantity'] ) && $productId ) {
-							$pricingRule = PriceManager::getPricingRule( $productId );
-							$ruleMin     = $pricingRule->getMinimum();
-							if ( $ruleMin > 0 ) {
-								$min = $ruleMin;
+						if ( $isQuantity && $productId ) {
+							// the quote minimum, and never less than the product's minimum order quantity
+							$min = RequestQuoteForm::getQuantityMinimumFor( $form, (int) $productId );
+
+							// the field starts at the smallest quantity a quote can be requested for
+							if ( $min > 1 && '' === $value ) {
+								$value = (string) $min;
 							}
 						}
 
@@ -430,6 +436,9 @@ class QuoteFormDisplay {
 						'recaptchaFailed'       => __( 'The spam check failed. Please try again.', 'tier-pricing-table' ),
 						'genericError'          => __( 'An error occurred.', 'tier-pricing-table' ),
 						'networkError'          => __( 'Your request could not be sent. Check your connection and try again.', 'tier-pricing-table' ),
+						/* translators: 1: field title, 2: the smallest quantity a quote can be requested for */
+						'quantityMinimum'       => __( '%1$s needs to be at least %2$d.', 'tier-pricing-table' ),
+						'chooseOptions'         => __( 'Please choose the product options before you request a quote.', 'tier-pricing-table' ),
 						'close'                 => __( 'Close', 'tier-pricing-table' ),
 						'successTitle'          => __( 'Your request is sent', 'tier-pricing-table' ),
 						/* translators: %s: request number, like #123 */

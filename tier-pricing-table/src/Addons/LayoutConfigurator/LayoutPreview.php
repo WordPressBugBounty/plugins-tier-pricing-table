@@ -69,6 +69,7 @@ class LayoutPreview {
 		'plain_text_template'                 => array( 'plain_text_option_text', 'html' ),
 		'plain_text_show_first_tier'          => array( 'plain_text_show_default_option', 'bool' ),
 		'plain_text_first_tier_template'      => array( 'plain_text_default_option_text', 'html' ),
+		'plain_text_highlight_active'         => array( 'plain_text_highlight_active', 'bool' ),
 	);
 
 	const CONTEXTS = array( 'product-page', 'shop-loop' );
@@ -119,6 +120,14 @@ class LayoutPreview {
 		if ( function_exists( 'wp_get_global_stylesheet' ) ) {
 			$css .= "\n" . wp_get_global_stylesheet();
 		}
+
+		/**
+		 * CSS the theme prints inline on the storefront that the preview needs too, such as the colour variables its
+		 * stylesheets use. Comes before the linked stylesheets.
+		 *
+		 * @since 8.4.6
+		 */
+		$css = (string) apply_filters( 'tiered_pricing_table/layout_preview/inline_styles', $css );
 
 		// the CSS is inlined into the preview document
 		return str_replace( '</style', '<\/style', trim( $css ) );
@@ -176,7 +185,7 @@ class LayoutPreview {
 
 		return '<!doctype html><html><head><meta charset="utf-8">' . $links
 		       . '<style>html,body{margin:0;background:#fff}body{padding:16px}.tpt-preview-note{margin:0;color:#646970}</style></head>'
-		       . '<body class="woocommerce woocommerce-page single-product"><div class="woocommerce"><div class="product"><div class="summary entry-summary">'
+		       . '<body class="woocommerce woocommerce-page woocommerce-js single-product"><div class="woocommerce"><div class="product"><div class="summary entry-summary">'
 		       . $fragment . '</div></div></div></body></html>';
 	}
 

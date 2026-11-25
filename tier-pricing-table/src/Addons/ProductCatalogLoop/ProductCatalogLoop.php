@@ -6,8 +6,10 @@ use TierPricingTable\Addons\AbstractAddon;
 use TierPricingTable\Frontend\Frontend;
 use TierPricingTable\Addons\LayoutConfigurator\LayoutConfiguratorAddon;
 use TierPricingTable\Addons\ProductCatalogLoop\Settings\ProductCatalogLoopSettingsSection;
+use TierPricingTable\Core\ProductData;
 use TierPricingTable\PriceManager;
 use TierPricingTable\Settings\Settings;
+use TierPricingTable\TierPricingTablePlugin;
 use WC_Product;
 use WP_Block;
 class ProductCatalogLoop extends AbstractAddon {
@@ -70,6 +72,7 @@ class ProductCatalogLoop extends AbstractAddon {
             'plain_text_show_default_option'      => ProductCatalogLoopSettingsSection::isShowFirstPlainTextTier(),
             'plain_text_option_text'              => ProductCatalogLoopSettingsSection::getPlainTextTemplate(),
             'plain_text_default_option_text'      => ProductCatalogLoopSettingsSection::getFirstTierPlainTextTemplate(),
+            'plain_text_highlight_active'         => false,
         );
         $default_quantity_measurement = array(
             'singular' => '',
@@ -134,6 +137,11 @@ class ProductCatalogLoop extends AbstractAddon {
 
     public function run() {
         add_filter( 'tiered_pricing_table/settings/sections', array($this, 'addSettingSection'), 5 );
+        add_filter( 'tiered_pricing_table/text_template_variables', array($this, 'registerTemplateVariables') );
+        // neither the pricing nor the badge is switched on (as by default): nothing to add to product lists
+        if ( !ProductCatalogLoopSettingsSection::isEnabled() && !ProductCatalogLoopSettingsSection::isBadgeEnabled() ) {
+            return;
+        }
         add_filter(
             'pre_render_block',
             array($this, 'enterProductBlocks'),
@@ -146,7 +154,6 @@ class ProductCatalogLoop extends AbstractAddon {
             1,
             2
         );
-        add_filter( 'tiered_pricing_table/text_template_variables', array($this, 'registerTemplateVariables') );
         // the badge is its own feature: it shows whether or not the pricing does
         if ( ProductCatalogLoopSettingsSection::isBadgeEnabled() ) {
             add_action( 'woocommerce_before_shop_loop_item_title', array($this, 'renderBadge'), 11 );
@@ -208,12 +215,43 @@ class ProductCatalogLoop extends AbstractAddon {
                 if ( $closeLink ) {
                     echo '</a>';
                 }
-                if ( !$product || !$product->is_purchasable() || !$this->shouldRender( $product ) ) {
+                if ( !$product || !$this->mayShowTiers( $product->get_id(), $product ) || !$product->is_purchasable() || !$this->shouldRender( $product ) ) {
                     return;
                 }
                 $this->render( $product, ProductCatalogLoopSettingsSection::useReducedStyles() );
             }, $position['priority'] );
         } );
+    }
+
+    /**
+     * Whether a product can have tiers to show in a product list: the product, or for a variable product one of its
+     * variations, holds data of the plugin, or pricing rules or category tiers exist (see
+     * PriceManager::mayHaveTieredPrices()). Without any, the pricing and the badge would come out empty, so their work
+     * is skipped: on a store without tiers, that is every product of every grid.
+     *
+     * @param  int  $productId
+     * @param  ?WC_Product  $product  The product when the caller has it already.
+     */
+    protected function mayShowTiers( int $productId, ?WC_Product $product = null ) : bool {
+        if ( PriceManager::mayHaveTieredPrices( $productId, ( $product ? $product->get_parent_id() : null ) ) ) {
+            return true;
+        }
+        $type = ( $product ? $product->get_type() : \WC_Product_Factory::get_product_type( $productId ) );
+        if ( !in_array( $type, TierPricingTablePlugin::getSupportedVariableProductTypes(), true ) ) {
+            return false;
+        }
+        $product = ( $product ? $product : wc_get_product( $productId ) );
+        $children = ( $product ? array_map( 'intval', $product->get_children() ) : array() );
+        // the variations' meta in one query (for the ones WordPress has not loaded yet)
+        if ( $children ) {
+            update_meta_cache( 'post', $children );
+        }
+        foreach ( $children as $childId ) {
+            if ( ProductData::has( $childId, $productId ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -282,7 +320,16 @@ class ProductCatalogLoop extends AbstractAddon {
      */
     public function renderInProductBlocks( $content, $block, $instance ) {
         $name = $block['blockName'] ?? '';
-        if ( !in_array( $name, array('woocommerce/product-button', 'core/post-title', 'woocommerce/product-image'), true ) ) {
+        // the image block carries the badge, the button or the title block (per the position option) the pricing
+        if ( 'woocommerce/product-image' === $name ) {
+            if ( !ProductCatalogLoopSettingsSection::isBadgeEnabled() ) {
+                return $content;
+            }
+        } elseif ( 'woocommerce/product-button' === $name || 'core/post-title' === $name ) {
+            if ( !ProductCatalogLoopSettingsSection::isEnabled() || $name !== $this->getPricingBlock() ) {
+                return $content;
+            }
+        } else {
             return $content;
         }
         // only the blocks of a product list: the single product template uses the same blocks (inside the
@@ -293,16 +340,18 @@ class ProductCatalogLoop extends AbstractAddon {
         if ( !$instance instanceof WP_Block || empty( $instance->context['postId'] ) ) {
             return $content;
         }
-        $postType = $instance->context['postType'] ?? get_post_type( (int) $instance->context['postId'] );
-        if ( 'product' !== $postType || !$this->matchesContext( 'blocks' ) ) {
+        $productId = (int) $instance->context['postId'];
+        $postType = $instance->context['postType'] ?? get_post_type( $productId );
+        // a product that cannot have tiers gets neither the pricing nor the badge: skipped without building it
+        if ( 'product' !== $postType || !$this->mayShowTiers( $productId ) || !$this->matchesContext( 'blocks' ) ) {
             return $content;
         }
-        $product = wc_get_product( (int) $instance->context['postId'] );
+        $product = wc_get_product( $productId );
         if ( !$product || !$this->matchesCategories( $product ) ) {
             return $content;
         }
         if ( 'woocommerce/product-image' === $name ) {
-            $badge = ( ProductCatalogLoopSettingsSection::isBadgeEnabled() ? $this->getBadgeHtml( $product ) : '' );
+            $badge = $this->getBadgeHtml( $product );
             return ( $badge ? preg_replace(
                 '/(<img\\b[^>]*>)/i',
                 '$1' . $badge,
@@ -310,19 +359,23 @@ class ProductCatalogLoop extends AbstractAddon {
                 1
             ) : $content );
         }
-        if ( !ProductCatalogLoopSettingsSection::isEnabled() || !$product->is_purchasable() ) {
+        if ( !$product->is_purchasable() ) {
             return $content;
         }
         $position = ProductCatalogLoopSettingsSection::getPosition();
-        $target = ( 'woocommerce_shop_loop_item_title' === $position['hook'] ? 'core/post-title' : 'woocommerce/product-button' );
-        if ( $name !== $target ) {
-            return $content;
-        }
-        $before = (int) $position['priority'] <= (( 'core/post-title' === $target ? 5 : 6 ));
+        $before = (int) $position['priority'] <= (( 'core/post-title' === $name ? 5 : 6 ));
         ob_start();
         $this->render( $product, ProductCatalogLoopSettingsSection::useReducedStyles() );
         $pricing = ob_get_clean();
         return ( $before ? $pricing . $content : $content . $pricing );
+    }
+
+    /**
+     * The block of a product list item the pricing goes around: the title for the position "after the title",
+     * else the add-to-cart button.
+     */
+    protected function getPricingBlock() : string {
+        return ( 'woocommerce_shop_loop_item_title' === ProductCatalogLoopSettingsSection::getPosition()['hook'] ? 'core/post-title' : 'woocommerce/product-button' );
     }
 
     /**
@@ -335,7 +388,7 @@ class ProductCatalogLoop extends AbstractAddon {
             return;
         }
         $item = ( $product instanceof WC_Product ? $product : (( isset( $post ) ? wc_get_product( $post->ID ) : null )) );
-        if ( !$item || !$this->shouldRender( $item ) ) {
+        if ( !$item || !$this->mayShowTiers( $item->get_id(), $item ) || !$this->shouldRender( $item ) ) {
             return;
         }
         echo $this->getBadgeHtml( $item );
@@ -432,13 +485,18 @@ class ProductCatalogLoop extends AbstractAddon {
         if ( $useReducedStyles ) {
             $classes .= ' tiered-pricing-shop-loop--reduced';
         }
-        self::renderingCatalog( function () use($classes, $product) {
+        $settings = $this->getRenderAttributes();
+        // tier labels stay off the shop pages while this renders (isRenderingCatalog)
+        self::$renderingCatalog++;
+        try {
             $this->getContainer()->getFileManager()->includeTemplate( 'frontend/shop-loop.php', array(
                 'classes'  => $classes,
                 'product'  => $product,
-                'settings' => $this->getRenderAttributes(),
+                'settings' => $settings,
             ) );
-        } );
+        } finally {
+            self::$renderingCatalog--;
+        }
     }
 
     /**

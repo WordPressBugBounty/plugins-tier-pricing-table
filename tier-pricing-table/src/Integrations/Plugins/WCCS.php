@@ -5,6 +5,14 @@ use TierPricingTable\PricingRule;
 
 class WCCS extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'currency-switcher-for-woocommerce' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'WCCS_Core', false ) || defined( 'WCCS_PLUGIN_PATH' );
+	}
+
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by WCCS.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {

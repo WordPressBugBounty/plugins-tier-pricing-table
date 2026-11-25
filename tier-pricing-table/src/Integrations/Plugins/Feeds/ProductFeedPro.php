@@ -9,6 +9,10 @@ use TierPricingTable\Services\Feeds\FeedJobs;
  */
 class ProductFeedPro extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woo-product-feed-pro' );
+	}
+
 	public function getTitle(): string {
 		return 'Product Feed PRO for WooCommerce (AdTribes)';
 	}

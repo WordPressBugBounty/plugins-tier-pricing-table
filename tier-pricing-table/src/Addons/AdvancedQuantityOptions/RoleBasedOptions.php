@@ -2,6 +2,7 @@
 
 namespace TierPricingTable\Addons\AdvancedQuantityOptions;
 
+use TierPricingTable\Core\ProductData;
 use TierPricingTable\TierPricingTablePlugin;
 class RoleBasedOptions {
     /**

@@ -315,7 +315,11 @@ class WholesaleApplication {
 		return $details;
 	}
 
+	/**
+	 * The application's screen in wp-admin. Built by hand: get_edit_post_link() is empty unless the current user may
+	 * edit the post, and the admin e-mail is sent while the applicant's own request runs.
+	 */
 	public function getAdminUrl(): string {
-		return $this->id ? (string) get_edit_post_link( $this->id, 'raw' ) : '';
+		return $this->id ? admin_url( 'post.php?post=' . (int) $this->id . '&action=edit' ) : '';
 	}
 }

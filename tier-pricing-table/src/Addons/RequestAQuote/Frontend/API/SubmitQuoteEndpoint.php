@@ -95,37 +95,65 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
     /**
      * How many quote requests one visitor may send in a period. Store managers have no limit.
      *
-     * @return array{requests: int, period: int} Requests 0 turns the limit off; the period is in seconds.
+     * @return array{requests: int, period: int, per_connection: int, all_guests: int} Requests 0 turns the limit off;
+     *         the period is in seconds; per_connection and all_guests are the two brakes for guests (0 turns one off).
      */
     public static function getRateLimit() : array {
         /**
          * How many quote requests one visitor (an IP address, or a customer account) may send in a period.
          *
-         * @param array $limit 'requests' (0 turns the limit off) and 'period' in seconds. Default 10 an hour.
+         * @param array $limit 'requests' (0 turns the limit off) and 'period' in seconds, 10 an hour by default.
+         *                     Guests also share two brakes that a forged address header cannot get around:
+         *                     'per_connection', the requests from one connection when it names another address in
+         *                     a forwarding header (30), and 'all_guests', the requests of every guest together (100).
          */
         $limit = apply_filters( 'tiered_pricing_table/request_quote/rate_limit', array(
-            'requests' => 10,
-            'period'   => HOUR_IN_SECONDS,
+            'requests'       => 10,
+            'period'         => HOUR_IN_SECONDS,
+            'per_connection' => 30,
+            'all_guests'     => 100,
         ) );
         $limit = ( is_array( $limit ) ? $limit : array() );
         return array(
-            'requests' => max( 0, (int) ($limit['requests'] ?? 10) ),
-            'period'   => max( MINUTE_IN_SECONDS, (int) ($limit['period'] ?? HOUR_IN_SECONDS) ),
+            'requests'       => max( 0, (int) ($limit['requests'] ?? 10) ),
+            'period'         => max( MINUTE_IN_SECONDS, (int) ($limit['period'] ?? HOUR_IN_SECONDS) ),
+            'per_connection' => max( 0, (int) ($limit['per_connection'] ?? 30) ),
+            'all_guests'     => max( 0, (int) ($limit['all_guests'] ?? 100) ),
         );
     }
 
     /**
-     * The transient that counts the current visitor's requests: by account when logged in, else by IP address.
+     * The counters a request is checked against and counted in, transient key => the most it allows.
      *
-     * @return string
+     * The visitor's own counter: by account when logged in, else by the address WooCommerce reports, which comes from
+     * the X-Real-IP or X-Forwarded-For header when there is one (stores behind a proxy or a CDN see every visitor's
+     * own address there). Anyone can send such a header, so guests are also counted by the connection itself when it
+     * is a public address that names another one (a direct visitor forging the header; a local proxy or load
+     * balancer has a private address and is left out), and all guests together.
+     *
+     * @return array<string, int>
      */
-    protected static function getRateLimitKey() : string {
+    protected static function getRateLimitBuckets() : array {
+        $limit = self::getRateLimit();
         if ( is_user_logged_in() ) {
-            return 'tpt_quote_rate_u' . get_current_user_id();
+            return array(
+                'tpt_quote_rate_u' . get_current_user_id() => $limit['requests'],
+            );
         }
-        $ip = ( class_exists( 'WC_Geolocation' ) ? \WC_Geolocation::get_ip_address() : (( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' )) );
+        $connection = ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' );
+        $reported = ( class_exists( 'WC_Geolocation' ) ? (string) \WC_Geolocation::get_ip_address() : $connection );
         // hashed with the site's salt: the address itself is not stored
-        return 'tpt_quote_rate_' . substr( wp_hash( (string) $ip ), 0, 32 );
+        $buckets = array(
+            'tpt_quote_rate_' . substr( wp_hash( $reported ), 0, 32 ) => $limit['requests'],
+        );
+        $public = false !== filter_var( $connection, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+        if ( $limit['per_connection'] && $public && $connection !== $reported ) {
+            $buckets['tpt_quote_rate_c' . substr( wp_hash( $connection ), 0, 31 )] = $limit['per_connection'];
+        }
+        if ( $limit['all_guests'] ) {
+            $buckets['tpt_quote_rate_guests'] = $limit['all_guests'];
+        }
+        return $buckets;
     }
 
     protected static function isRateLimited() : bool {
@@ -133,29 +161,35 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         if ( !$limit['requests'] || current_user_can( 'manage_woocommerce' ) ) {
             return false;
         }
-        $sent = get_transient( self::getRateLimitKey() );
-        return is_array( $sent ) && (int) ($sent['count'] ?? 0) >= $limit['requests'];
+        foreach ( self::getRateLimitBuckets() as $key => $most ) {
+            $sent = get_transient( $key );
+            if ( $most && is_array( $sent ) && (int) ($sent['count'] ?? 0) >= $most ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
-     * Count a saved request. The period starts with the first request and is not extended by later ones.
+     * Count a saved request in every counter. A period starts with its first request and is not extended by later ones.
      */
     protected static function countRequest() {
         $limit = self::getRateLimit();
         if ( !$limit['requests'] || current_user_can( 'manage_woocommerce' ) ) {
             return;
         }
-        $key = self::getRateLimitKey();
-        $sent = get_transient( $key );
         $now = time();
-        if ( !is_array( $sent ) || (int) ($sent['start'] ?? 0) + $limit['period'] <= $now ) {
-            $sent = array(
-                'count' => 0,
-                'start' => $now,
-            );
+        foreach ( array_keys( self::getRateLimitBuckets() ) as $key ) {
+            $sent = get_transient( $key );
+            if ( !is_array( $sent ) || (int) ($sent['start'] ?? 0) + $limit['period'] <= $now ) {
+                $sent = array(
+                    'count' => 0,
+                    'start' => $now,
+                );
+            }
+            $sent['count'] = (int) $sent['count'] + 1;
+            set_transient( $key, $sent, max( 1, (int) $sent['start'] + $limit['period'] - $now ) );
         }
-        $sent['count'] = (int) $sent['count'] + 1;
-        set_transient( $key, $sent, max( 1, (int) $sent['start'] + $limit['period'] - $now ) );
     }
 
     public function submitQuote( WP_REST_Request $request ) {
@@ -181,7 +215,8 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         $product = null;
         if ( $isList ) {
             $form = ( QuoteListSettings::isEnabled() ? QuoteListSettings::getForm() : null );
-            if ( !$form || (string) $form->getId() !== $formId ) {
+            // the list page's form, for a visitor its customer roles include
+            if ( !$form || (string) $form->getId() !== $formId || !QuoteListSettings::admitsVisitor() ) {
                 return new WP_Error('quote_list_unavailable', __( 'The quote list is not available.', 'tier-pricing-table' ), array(
                     'status' => 403,
                 ));
@@ -208,6 +243,13 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
             if ( (string) $attachedFormId !== (string) $form->getId() ) {
                 return new WP_Error('invalid_form_attachment', __( 'This form is not available for the selected product.', 'tier-pricing-table' ), array(
                     'status' => 403,
+                ));
+            }
+            // a product with options is quoted for the chosen variation, as it is bought; only one with nothing to
+            // choose (every variation out of stock or without a price) is quoted as a whole
+            if ( self::hasVariationsToChoose( $product ) ) {
+                return new WP_Error('choose_options', __( 'Please choose the product options before you request a quote.', 'tier-pricing-table' ), array(
+                    'status' => 400,
                 ));
             }
         }
@@ -266,7 +308,13 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         // Only the form's own fields are kept, each checked by its type. Files come last: nothing is uploaded
         // until every other field is valid.
         // a list has a quantity per line, so the form's quantity field is not part of it
-        $customFields = $this->readFields( $form, $params, $isList );
+        $quantityMinimum = ( $isList ? 1 : RequestQuoteForm::getQuantityMinimumFor( $form, $productId ) );
+        $customFields = $this->readFields(
+            $form,
+            $params,
+            $isList,
+            $quantityMinimum
+        );
         if ( is_wp_error( $customFields ) ) {
             return $customFields;
         }
@@ -359,6 +407,22 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
     }
 
     /**
+     * A variable product a customer could buy a variation of.
+     */
+    protected static function hasVariationsToChoose( \WC_Product $product ) : bool {
+        if ( !$product->is_type( 'variable' ) ) {
+            return false;
+        }
+        foreach ( $product->get_children() as $childId ) {
+            $variation = wc_get_product( $childId );
+            if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The form's own fields from the request, checked and cleaned by type. Anything else in the request is
      * ignored. Headings and paragraphs carry no value; files are handled by processFileUploads().
      *
@@ -367,7 +431,12 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
      *
      * @return array|WP_Error Each field's settings with its 'value', keyed by field name, in form order.
      */
-    protected function readFields( RequestQuoteForm $form, array $params, bool $skipQuantity = false ) {
+    protected function readFields(
+        RequestQuoteForm $form,
+        array $params,
+        bool $skipQuantity = false,
+        int $quantityMinimum = 1
+    ) {
         $fields = array();
         $errors = array();
         $quantityField = $form->getQuantityFieldName();
@@ -396,7 +465,10 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
                 }
             }
             if ( empty( $values ) ) {
-                if ( !empty( $field['required'] ) ) {
+                if ( $name === $quantityField && $quantityMinimum > 1 ) {
+                    // translators: 1: field title, 2: the smallest quantity a quote can be requested for.
+                    $errors[$name] = sprintf( __( '%1$s needs to be at least %2$d.', 'tier-pricing-table' ), $label, $quantityMinimum );
+                } elseif ( !empty( $field['required'] ) ) {
                     // translators: %s: field title.
                     $errors[$name] = sprintf( __( '%s is required.', 'tier-pricing-table' ), $label );
                 } elseif ( $sent ) {
@@ -436,6 +508,11 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
                         ) ) ) {
                             // translators: %s: field title.
                             $errors[$name] = sprintf( __( '%s needs a whole number of 1 or more.', 'tier-pricing-table' ), $label );
+                            continue 2;
+                        }
+                        if ( (int) $value < $quantityMinimum ) {
+                            // translators: 1: field title, 2: the smallest quantity a quote can be requested for.
+                            $errors[$name] = sprintf( __( '%1$s needs to be at least %2$d.', 'tier-pricing-table' ), $label, $quantityMinimum );
                             continue 2;
                         }
                         $value = (string) (int) $value;

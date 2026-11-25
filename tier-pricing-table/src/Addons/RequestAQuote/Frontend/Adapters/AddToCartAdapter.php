@@ -22,6 +22,9 @@ class AddToCartAdapter extends AbstractLayoutAdapter {
 		// the same for block themes, whose product template has no woocommerce_single_product_summary
 		add_filter( 'render_block_woocommerce/add-to-cart-with-options', array( $this, 'appendToAddToCartBlock' ), 10, 3 );
 		
+		// a variation without tiers has no pricing layout to carry its quote button
+		add_action( 'tiered_pricing_table/tiered_pricing/without_tiers', array( $this, 'renderVariationButton' ), 10, 3 );
+
 		// Hook to hide the add to cart button via CSS if configured
 		add_action( 'wp_head', array( $this, 'maybeHideAddToCartButton' ) );
 
@@ -174,6 +177,7 @@ class AddToCartAdapter extends AbstractLayoutAdapter {
 			'classes'     => trim( $classes ),
 			'idAttr'      => 'tpt-raq-link-' . $product->get_id(),
 			'autoOpenQty' => $form->getAutoOpenQuantity(),
+			'minQty'      => RequestQuoteForm::getQuantityMinimumFor( $form, $product->get_id() ),
 			'style'       => '',
 			'content'     => esc_html( $form->getPromptText() ),
 		), plugin_dir_path( dirname( __DIR__ ) ) . 'views/' );
@@ -215,6 +219,37 @@ class AddToCartAdapter extends AbstractLayoutAdapter {
 		}
 
 		return isset( QuoteFormDisplay::$renderedModals[ $product->get_id() ] ) ? null : $form;
+	}
+
+	/**
+	 * The quote button of a variation that has no tiers, by itself where its pricing layout would be (the variation's
+	 * table is printed with the page or loaded when the variation is chosen). Only on the product page, and for forms
+	 * inside or below the pricing layout: a form next to Add to cart has its button there already.
+	 *
+	 * @param  mixed  $parentProduct
+	 * @param  mixed  $product
+	 * @param  mixed  $settings
+	 */
+	public function renderVariationButton( $parentProduct, $product, $settings = array() ) {
+		if ( ! $product instanceof \WC_Product || ! $product->get_parent_id() || ! $parentProduct instanceof \WC_Product ) {
+			return;
+		}
+
+		if ( 'product-page' !== ( is_array( $settings ) ? ( $settings['display_context'] ?? 'product-page' ) : 'product-page' ) || \TierPricingTable\Addons\ProductCatalogLoop\ProductCatalogLoop::isRenderingCatalog() ) {
+			return;
+		}
+
+		$pricingRule = PriceManager::getPricingRule( $product->get_id() );
+		$formId      = $this->getAssignedFormId( $pricingRule, null );
+		$form        = $formId ? $this->getForm( $formId ) : null;
+
+		if ( ! $form || 'next_to_add_to_cart' === $form->getDisplayPosition() || ! QuoteButtonRules::showsFor( $form, $product ) ) {
+			return;
+		}
+
+		$form->setOverrides( $this->getEntityOverrides( $pricingRule, null ) );
+
+		echo '<div class="tpt-custom-quote-cart tpt-quote-standalone">' . wp_kses_post( $this->getQuoteButtonHtml( $form, $product->get_id(), 'button alt wp-element-button', '' ) ) . '</div>';
 	}
 
 	/**

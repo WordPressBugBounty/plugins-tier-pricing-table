@@ -4,7 +4,15 @@ use TierPricingTable\CalculationLogic;
 use TierPricingTable\PriceManager;
 
 class YithRequestAQuote extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'yith-woocommerce-request-a-quote', 'yith-woocommerce-request-a-quote-premium' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'YITH_YWRAQ_VERSION' );
+	}
+
 	public function run() {
 		
 		add_action( 'ywraq_quote_adjust_price', function ( $raq, \WC_Product $product ) {

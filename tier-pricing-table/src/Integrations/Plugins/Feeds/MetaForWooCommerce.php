@@ -21,6 +21,10 @@ use TierPricingTable\Services\Feeds\FeedJobs;
  */
 class MetaForWooCommerce extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'facebook-for-woocommerce' );
+	}
+
 	public function getTitle(): string {
 		return 'Meta for WooCommerce (Facebook and Instagram)';
 	}
@@ -42,7 +46,8 @@ class MetaForWooCommerce extends FeedIntegrationAbstract {
 	}
 
 	public function isPluginActive(): bool {
-		return function_exists( 'facebook_for_woocommerce' );
+		// the function is there once Meta has started (plugins_loaded), its loader as soon as its main file is loaded
+		return function_exists( 'facebook_for_woocommerce' ) || class_exists( 'WC_Facebook_Loader', false );
 	}
 
 	public function supportsMinimumQuantityTotal(): bool {

@@ -1,11 +1,14 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing;
 
+use TierPricingTable\Settings\Settings;
+
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\FreeShippingBar;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\MinimumsMigration;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountCartService;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderRulesCustomizer;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderRulesSettingsSection;
 use TierPricingTable\Addons\AbstractAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalRulesIndex;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\PricingTestLinks;
 
@@ -15,11 +18,24 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 		return __( 'Pricing rules', 'tier-pricing-table' );
 	}
 	
+	public function __construct() {
+		parent::__construct();
+
+		// the cached list of rule ids follows every change of the rules, also while the module is off
+		GlobalRulesIndex::watch( GlobalTieredPricingCPT::SLUG );
+		add_action( 'update_option_' . Settings::SETTINGS_PREFIX . '_addon_' . $this->getSlug(), array( GlobalRulesIndex::class, 'clear' ) );
+	}
+
 	public function run() {
 		
 		// Enable pricing service
 		add_filter( 'tiered_pricing_table/services/pricing_service_enabled', '__return_true' );
-		
+
+		// any product may get tiers while active pricing rules exist
+		add_filter( 'tiered_pricing_table/price/store_has_tiered_prices', function ( $has ) {
+			return $has || (bool) GlobalRulesIndex::getIds( GlobalTieredPricingCPT::SLUG );
+		} );
+
 		new LookupService();
 		new GlobalTieredPricingCPT();
 		new PricingTestLinks();

@@ -2,6 +2,14 @@
 
 class WPMLMultilingual extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'sitepress-multilingual-cms', 'polylang', 'polylang-pro' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'ICL_SITEPRESS_VERSION' ) || defined( 'POLYLANG_VERSION' );
+	}
+
 	/**
 	 * Suffixes of product meta keys whose full name embeds a role slug or user ID and therefore cannot
 	 * be declared statically in wpml-config.xml (e.g. "_wholesale_fixed_price_rules",

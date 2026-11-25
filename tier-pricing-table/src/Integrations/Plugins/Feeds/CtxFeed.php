@@ -6,6 +6,10 @@
  */
 class CtxFeed extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'webappick-product-feed-for-woocommerce', 'webappick-product-feed-for-woocommerce-pro' );
+	}
+
 	public function getTitle(): string {
 		return 'CTX Feed (WebAppick)';
 	}

@@ -7,6 +7,7 @@ use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountForm
 use TierPricingTable\PriceManager;
 use Automattic\WooCommerce\Admin\PageController;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Actions\DuplicateAction;
+use TierPricingTable\Addons\GlobalTieredPricing\CPT\Actions\BulkSuspendAction;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Actions\ReactivateAction;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Actions\SuspendAction;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Columns\Pricing;
@@ -131,6 +132,7 @@ class GlobalTieredPricingCPT {
         new SuspendAction();
         new ReactivateAction();
         new DuplicateAction();
+        new BulkSuspendAction();
     }
 
     public function getColumns() : array {
@@ -745,7 +747,8 @@ class GlobalTieredPricingCPT {
         if ( !is_null( self::$globalRules ) ) {
             $rules = self::$globalRules;
         } else {
-            $rulesIds = get_posts( GlobalRulesQuery::args( self::SLUG ) );
+            // the ids from an autoloaded list, so a store without rules runs no query for them (GlobalRulesIndex)
+            $rulesIds = GlobalRulesIndex::getIds( self::SLUG );
             $rules = array_map( function ( $ruleId ) {
                 return GlobalPricingRule::build( $ruleId );
             }, $rulesIds );

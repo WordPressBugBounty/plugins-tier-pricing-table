@@ -9,6 +9,10 @@ use TierPricingTable\Services\Feeds\FeedJobs;
  */
 class GoogleForWooCommerce extends FeedIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'google-listings-and-ads' );
+	}
+
 	public function getTitle(): string {
 		return 'Google for WooCommerce';
 	}

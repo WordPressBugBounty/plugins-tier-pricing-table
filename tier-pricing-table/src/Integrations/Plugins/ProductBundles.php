@@ -5,6 +5,14 @@ use WC_Product_Bundle;
 
 class ProductBundles extends PluginIntegrationAbstract {
 
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-product-bundles' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'WC_Bundles', false ) || function_exists( 'WC_PB' );
+	}
+
 	public function run() {
 		add_action( 'init', function () {
 			// Bundle plugin does not exist

@@ -9,6 +9,7 @@
 	 * @var string[] $columns product details to show: image, sku, stock
 	 * @var bool $paste
 	 * @var string $start search or sheet
+	 * @var array<string, string> $texts the store's texts: add_to_cart, search, empty, product, quantity, price, total
 	 * @var string $accent
 	 * @var array $config
 	 */
@@ -16,6 +17,8 @@
 if ( ! defined( 'WPINC' ) ) {
 	die;
 }
+
+$texts = isset( $texts ) && is_array( $texts ) ? $texts : \TierPricingTable\Addons\QuickOrder\QuickOrderSettingsSection::getTexts();
 
 $tptQoResults = $formId . '-results';
 $tptQoPaste   = $formId . '-paste';
@@ -34,7 +37,7 @@ $tptQoPaste   = $formId . '-paste';
 			<input type="search"
 				   id="<?php echo esc_attr( $formId ); ?>-search"
 				   class="tpt-quick-order__search-input"
-				   placeholder="<?php esc_attr_e( 'Search by product name or SKU', 'tier-pricing-table' ); ?>"
+				   placeholder="<?php echo esc_attr( $texts['search'] ); ?>"
 				   autocomplete="off"
 				   role="combobox"
 				   aria-autocomplete="list"
@@ -81,10 +84,10 @@ $tptQoPaste   = $formId . '-paste';
 	<table class="tpt-quick-order__table">
 		<thead>
 			<tr>
-				<th scope="col" class="tpt-quick-order__col-product"><?php esc_html_e( 'Product', 'tier-pricing-table' ); ?></th>
-				<th scope="col" class="tpt-quick-order__col-qty"><?php esc_html_e( 'Quantity', 'tier-pricing-table' ); ?></th>
-				<th scope="col" class="tpt-quick-order__col-price"><?php esc_html_e( 'Price', 'tier-pricing-table' ); ?></th>
-				<th scope="col" class="tpt-quick-order__col-total"><?php esc_html_e( 'Total', 'tier-pricing-table' ); ?></th>
+				<th scope="col" class="tpt-quick-order__col-product"><?php echo esc_html( $texts['product'] ); ?></th>
+				<th scope="col" class="tpt-quick-order__col-qty"><?php echo esc_html( $texts['quantity'] ); ?></th>
+				<th scope="col" class="tpt-quick-order__col-price"><?php echo esc_html( $texts['price'] ); ?></th>
+				<th scope="col" class="tpt-quick-order__col-total"><?php echo esc_html( $texts['total'] ); ?></th>
 				<th scope="col" class="tpt-quick-order__col-remove"><span class="screen-reader-text"><?php esc_html_e( 'Remove', 'tier-pricing-table' ); ?></span></th>
 			</tr>
 		</thead>
@@ -96,7 +99,7 @@ $tptQoPaste   = $formId . '-paste';
 		if ( 'sheet' === $start ) {
 			esc_html_e( 'Loading products…', 'tier-pricing-table' );
 		} else {
-			esc_html_e( 'Search for a product above, or paste a list, to start your order.', 'tier-pricing-table' );
+			echo esc_html( $texts['empty'] );
 		}
 		?>
 	</p>
@@ -117,7 +120,7 @@ $tptQoPaste   = $formId . '-paste';
 			</button>
 		<?php endif; ?>
 		<button type="button" class="button alt wp-element-button tpt-quick-order__submit" disabled>
-			<?php esc_html_e( 'Add to cart', 'tier-pricing-table' ); ?>
+			<?php echo esc_html( $texts['add_to_cart'] ); ?>
 		</button>
 	</div>
 </div>

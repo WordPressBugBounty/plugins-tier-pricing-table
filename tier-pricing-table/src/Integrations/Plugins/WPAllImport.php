@@ -8,7 +8,15 @@ use PMXI_API, XmlImportParser;
 use function \extract as allowedExtract;
 
 class WPAllImport extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'wp-all-import', 'wp-all-import-pro' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'PMXI_VERSION' );
+	}
+
 	public $name;
 	
 	public $slug;
@@ -32,6 +40,11 @@ class WPAllImport extends PluginIntegrationAbstract {
 	}
 	
 	public function run() {
+
+		// nothing to add to an importer that is not there (WP All Import loads after this plugin: no class check)
+		if ( ! $this->is_active_addon() ) {
+			return;
+		}
 		
 		$this->name = 'Tiered Pricing Table';
 		
@@ -309,7 +322,8 @@ class WPAllImport extends PluginIntegrationAbstract {
 	
 	public function is_active_addon( $post_type = null ) {
 		
-		if ( ! is_plugin_active( 'wp-all-import-pro/wp-all-import-pro.php' ) && ! is_plugin_active( 'wp-all-import/plugin.php' ) ) {
+		// WP All Import under any folder name (the integration starts only while it is active)
+		if ( ! $this->isPluginAvailable() ) {
 			return false;
 		}
 		

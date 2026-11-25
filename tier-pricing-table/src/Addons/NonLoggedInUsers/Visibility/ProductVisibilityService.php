@@ -50,6 +50,14 @@ class ProductVisibilityService {
 		add_filter( 'wp_get_nav_menu_items', array( $this, 'filterMenuItems' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'filterSitemapQuery' ), 10, 2 );
 		add_action( 'template_redirect', array( $this, 'guardSingleViews' ), 5 );
+
+		// WordPress's own ways to a product: oEmbed, the redirect from /?p=<id> or a guessed address, reviews and the
+		// comments feed, and WooCommerce's variation request
+		add_filter( 'oembed_request_post_id', array( $this, 'filterOembedPostId' ) );
+		add_filter( 'redirect_canonical', array( $this, 'filterCanonicalRedirect' ) );
+		add_filter( 'comments_clauses', array( $this, 'filterCommentsClauses' ) );
+		add_filter( 'comment_feed_where', array( $this, 'filterCommentFeedWhere' ) );
+		add_filter( 'woocommerce_available_variation', array( $this, 'filterAvailableVariation' ), 10, 2 );
 	}
 
 	/* --- who is looking ------------------------------------------------------------------------ */
@@ -493,6 +501,105 @@ class ProductVisibilityService {
 	/**
 	 * A visible product inside a hidden category does not name that category in its breadcrumb.
 	 */
+	/**
+	 * A hidden product has no oEmbed: the same answer as an address that is not a post.
+	 *
+	 * @param  mixed  $postId
+	 *
+	 * @return mixed
+	 */
+	public function filterOembedPostId( $postId ) {
+		return $postId && $this->isHiddenPost( (int) $postId ) ? 0 : $postId;
+	}
+
+	/**
+	 * No redirect to a hidden product's address (/?p=<id>, or the address WordPress guesses for a mistyped one): the
+	 * visitor gets the not-found page an unknown id gets, so hidden products cannot be found by id.
+	 *
+	 * @param  mixed  $redirect
+	 *
+	 * @return mixed
+	 */
+	public function filterCanonicalRedirect( $redirect ) {
+		if ( ! is_string( $redirect ) || '' === $redirect || ! $this->getHiddenProducts() ) {
+			return $redirect;
+		}
+
+		// url_to_postid() runs a query of its own, which would leave the hidden products out
+		$this->collecting = true;
+		$postId           = url_to_postid( $redirect );
+		$this->collecting = false;
+
+		if ( ! $postId && get_query_var( 'p' ) ) {
+			$postId = (int) get_query_var( 'p' );
+		}
+
+		return $postId && $this->isHiddenPost( $postId ) ? false : $redirect;
+	}
+
+	/**
+	 * Reviews of hidden products stay out of comment queries: the Store API's reviews route, review blocks and widgets.
+	 *
+	 * @param  mixed  $clauses
+	 *
+	 * @return mixed
+	 */
+	public function filterCommentsClauses( $clauses ) {
+		$hidden = $this->getHiddenProducts();
+
+		if ( ! $hidden || ! is_array( $clauses ) ) {
+			return $clauses;
+		}
+
+		global $wpdb;
+
+		$where            = trim( (string) ( $clauses['where'] ?? '' ) );
+		$clauses['where'] = ( '' === $where ? '1=1' : $where ) . " AND {$wpdb->comments}.comment_post_ID NOT IN (" . implode( ',', array_map( 'intval', $hidden ) ) . ')';
+
+		return $clauses;
+	}
+
+	/**
+	 * ... and out of the comments feed, which WordPress reads with its own SQL.
+	 *
+	 * @param  mixed  $where
+	 *
+	 * @return mixed
+	 */
+	public function filterCommentFeedWhere( $where ) {
+		$hidden = $this->getHiddenProducts();
+
+		if ( ! $hidden || ! is_string( $where ) ) {
+			return $where;
+		}
+
+		global $wpdb;
+
+		return $where . " AND {$wpdb->comments}.comment_post_ID NOT IN (" . implode( ',', array_map( 'intval', $hidden ) ) . ')';
+	}
+
+	/**
+	 * WooCommerce's get_variation answers for a hidden product as for an unknown variation.
+	 *
+	 * @param  mixed  $data
+	 * @param  mixed  $product
+	 *
+	 * @return mixed
+	 */
+	public function filterAvailableVariation( $data, $product = null ) {
+		return $product instanceof WC_Product && $this->isProductHidden( $this->rootId( $product ) ) ? false : $data;
+	}
+
+	protected function isHiddenPost( int $postId ): bool {
+		$type = get_post_type( $postId );
+
+		if ( 'product' !== $type && 'product_variation' !== $type ) {
+			return false;
+		}
+
+		return $this->isProductHidden( $this->rootId( $postId ) );
+	}
+
 	public function filterBreadcrumb( $crumbs ) {
 		$links = $this->getHiddenCategoryLinks();
 
@@ -618,10 +725,15 @@ class ProductVisibilityService {
 			exit;
 		}
 
-		// the template loader, which runs right after this action, renders the not-found page
+		// the template loader, which runs right after this action, renders the not-found page; the product leaves
+		// the query too, or a template that loops over it (the /embed/ view) still shows its name
 		global $wp_query;
 
 		$wp_query->set_404();
+		$wp_query->posts        = array();
+		$wp_query->post_count   = 0;
+		$wp_query->current_post = -1;
+		$wp_query->post         = null;
 		status_header( 404 );
 		nocache_headers();
 	}

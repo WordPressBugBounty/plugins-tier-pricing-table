@@ -281,6 +281,10 @@ class PriceManager {
         if ( '' !== $mixAndMatch ) {
             return 'yes' === $mixAndMatch;
         }
+        // neither the product nor its parent holds data of the plugin: the store's setting, without building the product
+        if ( !Core\ProductData::has( (int) $productId ) ) {
+            return CalculationLogic::isMixAndMatchMinimumEnabled();
+        }
         $product = wc_get_product( $productId );
         if ( $product && $product->is_type( 'variation' ) ) {
             $parentMixAndMatch = get_post_meta( $product->get_parent_id(), '_tiered_price_mix_and_match_minimum', true );
@@ -336,6 +340,47 @@ class PriceManager {
         return $productIds;
     }
 
+    /**
+     * Whether a product without tiers of its own may get its parent's tiers or minimum: false when neither the product
+     * nor its parent holds any of the plugin's data and no code supplies tiers, types or minimums through the filters.
+     */
+    protected static function mayHaveParentRules( int $productId ) : bool {
+        return Core\ProductData::has( $productId ) || self::filtersSupplyTiers();
+    }
+
+    /**
+     * Whether code supplies tiers, pricing types or minimums through the filters (then any product may have them).
+     */
+    protected static function filtersSupplyTiers() : bool {
+        return has_filter( 'tiered_pricing_table/price/product_price_rules' ) || has_filter( 'tiered_pricing_table/price/type' ) || has_filter( 'tiered_pricing_table/price/minimum' );
+    }
+
+    /**
+     * Whether tiers can come from outside the products' own data: pricing rules, category tiers. The modules that hold
+     * them answer through the filter while they run.
+     */
+    public static function storeHasTieredPrices() : bool {
+        /**
+         * Whether tiers can come from outside the products' own data.
+         *
+         * @param  bool  $has
+         */
+        return (bool) apply_filters( 'tiered_pricing_table/price/store_has_tiered_prices', false );
+    }
+
+    /**
+     * Whether a product can get tiered prices at all: it or its parent holds data of the plugin, pricing rules or
+     * category tiers exist, or code supplies tiers through the filters. False means every lookup of its tiers comes
+     * back empty, so code that only shows or applies tiers can skip it. A variable product's variations are not
+     * looked at: check them one by one.
+     *
+     * @param  int  $productId
+     * @param  ?int  $parentId  The product's parent when the caller knows it (0: none).
+     */
+    public static function mayHaveTieredPrices( int $productId, ?int $parentId = null ) : bool {
+        return Core\ProductData::has( $productId, $parentId ) || self::storeHasTieredPrices() || self::filtersSupplyTiers();
+    }
+
     public static function getPricingRule( $productId, ?string $tieredPricingType = null ) : PricingRule {
         /****************************************
          *
@@ -360,8 +405,9 @@ class PriceManager {
          *
          ****************************************/
         $tieredPricingRules = self::getPriceRules( $productId, $tieredPricingType );
-        // If product does not have rules, check parent product
-        if ( empty( $tieredPricingRules ) ) {
+        // If product does not have rules, check parent product (not when neither has data of the plugin, and no code
+        // supplies tiers through the filters: the parent would have none either, and building the product is costly)
+        if ( empty( $tieredPricingRules ) && self::mayHaveParentRules( (int) $productId ) ) {
             $product = wc_get_product( $productId );
             if ( $product && TierPricingTablePlugin::isVariationProductSupported( $product ) ) {
                 $tieredPricingType = self::getPricingType( $product->get_parent_id() );

@@ -147,6 +147,21 @@ class RegularPricingService {
 		return null;
 	}
 	
+	/**
+	 * Whether WooCommerce has loaded the product's meta data already (WC_Data::$meta_data is null until then).
+	 */
+	protected static function metaWasRead( WC_Product $product ): bool {
+		static $check = null;
+
+		if ( null === $check ) {
+			$check = \Closure::bind( static function ( \WC_Data $data ): bool {
+				return null !== $data->meta_data;
+			}, null, \WC_Data::class );
+		}
+
+		return $check( $product );
+	}
+
 	public function adjustPrice( $originalPrice, ?WC_Product $product ) {
 
 		if ( ! $product ) {
@@ -157,7 +172,9 @@ class RegularPricingService {
 			return $originalPrice;
 		}
 
-		if ( $product->get_meta( 'tiered_pricing_cart_price_calculated' ) === 'yes' ) {
+		// the flag is set in memory on cart items (which loads their meta first): a product whose meta was never
+		// loaded cannot have it, and asking would make WooCommerce query that product's meta to find it missing
+		if ( self::metaWasRead( $product ) && $product->get_meta( 'tiered_pricing_cart_price_calculated' ) === 'yes' ) {
 			return $originalPrice;
 		}
 		

@@ -114,6 +114,9 @@ jQuery(document).ready(function ($) {
 			});
 
 			this.$modal.find('form').on('submit', this.submit.bind(this));
+
+			// "invalid" does not bubble: listen while it goes down
+			this.$modal[0].addEventListener('invalid', this.onInvalid, true);
 		};
 
 		this.open = function () {
@@ -185,6 +188,31 @@ jQuery(document).ready(function ($) {
 			}
 		};
 
+		this.getPrintedMinimum = function ($input) {
+			if ($input.data('tptPrintedMin') === undefined) {
+				$input.data('tptPrintedMin', parseInt($input.attr('min'), 10) || 1);
+			}
+
+			return $input.data('tptPrintedMin');
+		};
+
+		/**
+		 * A quantity under the minimum: the browser stops the form and says so in its own bubble; the popup says it too,
+		 * in the store's language, where the server's messages show.
+		 */
+		this.onInvalid = (e) => {
+			const input = e.target;
+
+			if (!input || !input.validity || !input.validity.rangeUnderflow || !$(input).is('.tpt-quote-quantity, .tpt-quote-sync-quantity')) {
+				return;
+			}
+
+			const i18n = window.tptQuoteFormConfig.i18n || {};
+			const label = $.trim($(input).closest('.tpt-quote-field-wrapper').find('label').first().text()).replace(/\s*\*$/, '');
+
+			this.showError((i18n.quantityMinimum || '%1$s needs to be at least %2$d.').replace('%1$s', label || 'Quantity').replace('%2$d', input.min));
+		};
+
 		this.isOpen = function () {
 			return this.$modal.is(':visible');
 		};
@@ -192,10 +220,25 @@ jQuery(document).ready(function ($) {
 		this.renderState = function () {
 			const $fieldsContainer = this.$modal.find('.tpt-quote-fields-container');
 
-			if (this.state.quantity) {
-				const $qtyInputs = $fieldsContainer.find('input.tpt-quote-sync-quantity');
-				if ($qtyInputs.length) {
-					$qtyInputs.val(this.state.quantity);
+			// the field that holds the requested quantity (pages from older versions mark only the synced one)
+			let $qtyInputs = $fieldsContainer.find('input.tpt-quote-quantity');
+
+			if (!$qtyInputs.length) {
+				$qtyInputs = $fieldsContainer.find('input.tpt-quote-sync-quantity');
+			}
+
+			if ($qtyInputs.length) {
+				// the smallest quantity a quote can be requested for: the opening button's (a variation can have its
+				// own), else the one the page was printed with
+				const minimum = this.state.minQuantity || this.getPrintedMinimum($qtyInputs);
+				// a synced field follows the product page; any other keeps what the customer typed
+				const quantity = $qtyInputs.hasClass('tpt-quote-sync-quantity') ? (parseInt(this.state.quantity, 10) || 0) : (parseInt($qtyInputs.val(), 10) || 0);
+
+				$qtyInputs.attr('min', minimum);
+
+				// never below the minimum
+				if (quantity || minimum > 1) {
+					$qtyInputs.val(Math.max(quantity, minimum));
 				}
 			}
 
@@ -442,12 +485,70 @@ jQuery(document).ready(function ($) {
 
 			const productId = $trigger.data('product-id');
 
+			// the smallest quantity for this product (a variation's own); buttons from older templates have none
+			const minimum = parseInt($trigger.attr('data-min-quantity'), 10);
+
+			form.updateState({ minQuantity: minimum > 0 ? minimum : undefined });
+
 			// Opened from a variation's trigger: make the modal submit that variation.
 			if (productId && String(productId) !== String(form.productId)) {
 				form.updateState({ variationId: productId, parentId: form.productId });
+			} else {
+				// the product's own button (next to Add to cart): the variation chosen in its form right now, read
+				// here because clearing the options sends no price update; none chosen asks for one, as Add to cart does
+				const choice = this.getVariationChoice(form.productId);
+
+				if (choice) {
+					if (!choice.variationId) {
+						const i18n = window.tptQuoteFormConfig.i18n || {};
+
+						window.alert(i18n.chooseOptions || 'Please choose the product options before you request a quote.');
+
+						if (choice.$empty.length) {
+							choice.$empty.first().trigger('focus');
+						}
+
+						return;
+					}
+
+					form.updateState({ variationId: choice.variationId, parentId: form.productId });
+				}
 			}
 
 			form.open();
+		};
+
+		/**
+		 * The add to cart form of a product with options (the classic form, or the block form of block themes): the
+		 * variation chosen in it (0 for none), and the options still empty. Null without options to choose.
+		 */
+		this.getVariationChoice = function (productId) {
+			let $form = $('form.variations_form[data-product_id="' + productId + '"]').first();
+			let block = false;
+
+			if (!$form.length) {
+				$form = $('form.wc-block-add-to-cart-with-options').filter(function () {
+					const $f = $(this);
+
+					return String($f.find('input[name="product_id"]').val() || $f.find('input[name="add-to-cart"]').val()) === String(productId);
+				}).first();
+				block = true;
+			}
+
+			const $options = $form.find('select[name^="attribute_"], input[name^="attribute_"]');
+
+			if (!$form.length || !$options.length || (block && !$form.find('input[name="variation_id"]').length)) {
+				return null;
+			}
+
+			const $empty = $options.filter(function () {
+				return '' === String($(this).val() || '');
+			});
+
+			// the block form keeps the last variation after the options are cleared
+			const variationId = $empty.length ? 0 : (parseInt($form.find('input[name="variation_id"]').val(), 10) || 0);
+
+			return { variationId: variationId, $empty: $empty.filter('select') };
 		};
 
 		this.bindGlobalEvents = function () {

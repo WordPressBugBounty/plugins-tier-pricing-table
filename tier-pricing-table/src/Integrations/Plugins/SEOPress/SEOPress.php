@@ -5,6 +5,14 @@ namespace TierPricingTable\Integrations\Plugins\SEOPress;
 use TierPricingTable\Integrations\Plugins\SeoIntegrationAbstract;
 use WC_Product;
 class SEOPress extends SeoIntegrationAbstract {
+    public function getPluginFolders() : array {
+        return array('wp-seopress');
+    }
+
+    protected function isPluginLoaded() : bool {
+        return defined( 'SEOPRESS_VERSION' ) || function_exists( 'seopress_init' );
+    }
+
     public function getTitle() : string {
         return 'SEOPress';
     }

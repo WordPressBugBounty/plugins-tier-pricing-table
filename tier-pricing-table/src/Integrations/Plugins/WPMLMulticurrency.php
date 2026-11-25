@@ -4,7 +4,15 @@ use TierPricingTable\PricingRule;
 use woocommerce_wpml;
 
 class WPMLMulticurrency extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-multilingual' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return defined( 'WCML_VERSION' );
+	}
+
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by WCML.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {

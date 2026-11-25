@@ -3,7 +3,22 @@
 use TierPricingTable\PricingRule;
 
 class AeliaMulticurrency extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-aelia-currencyswitcher' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'Aelia_WC_CS_RequirementsChecks', false ) || class_exists( '\\Aelia\\WC\\CurrencySwitcher\\WC_Aelia_CurrencySwitcher', false ) || has_action( 'wc_aelia_cs_convert' );
+	}
+
+	/**
+	 * Not checked on a real copy of the plugin: asked once the plugins have started, by what the integration calls.
+	 */
+	protected function getLoadedCheckPriority(): int {
+		return 20;
+	}
+
 	public function run() {
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {
 			

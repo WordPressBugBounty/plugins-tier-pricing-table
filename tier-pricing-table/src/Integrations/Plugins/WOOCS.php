@@ -4,7 +4,15 @@ use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
 
 class WOOCS extends PluginIntegrationAbstract {
-	
+
+	public function getPluginFolders(): array {
+		return array( 'woocommerce-currency-switcher' );
+	}
+
+	protected function isPluginLoaded(): bool {
+		return class_exists( 'WOOCS_STARTER', false );
+	}
+
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by FOX.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {

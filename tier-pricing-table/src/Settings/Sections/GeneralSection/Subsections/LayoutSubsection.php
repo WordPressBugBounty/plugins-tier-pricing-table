@@ -390,6 +390,13 @@ class LayoutSubsection extends SubsectionAbstract {
 				'desc'    => __( 'Show the tier with a regular product price. This is the first pricing tier where no discount is offered.',
 					'tier-pricing-table' ),
 			),
+			array(
+				'title'   => __( 'Highlight the chosen tier', 'tier-pricing-table' ),
+				'id'      => Settings::SETTINGS_PREFIX . 'plain_text_highlight_active',
+				'type'    => TPTSwitchOption::FIELD_TYPE,
+				'default' => 'yes',
+				'desc'    => __( 'In the Default design: bold, on a band of the active tier colour.', 'tier-pricing-table' ),
+			),
 			
 			array(
 				'title'        => __( 'First tier pricing string template', 'tier-pricing-table' ),
