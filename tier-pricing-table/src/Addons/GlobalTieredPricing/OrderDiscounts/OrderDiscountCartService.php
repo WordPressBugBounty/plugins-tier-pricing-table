@@ -35,9 +35,18 @@ class OrderDiscountCartService {
 	 */
 	protected $synced = false;
 
+	/**
+	 * The order rules work in this request (the pricing rules module is on), so their minimums block the checkout.
+	 *
+	 * @var bool
+	 */
+	protected static $active = false;
+
 	public function __construct( ?OrderDiscountResolver $resolver = null, ?OrderDiscountCoupon $coupon = null ) {
 		$this->resolver = $resolver ? $resolver : new OrderDiscountResolver();
 		$this->coupon   = $coupon ? $coupon : new OrderDiscountCoupon();
+
+		self::$active = true;
 
 		// after the tiered prices (priority 99999), so the tiers count what the customer actually pays
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'applyToCart' ), 100000 );
@@ -52,6 +61,13 @@ class OrderDiscountCartService {
 		add_action( 'woocommerce_cart_totals_after_order_total', array( $this, 'renderNudgeRow' ) );
 		add_action( 'woocommerce_review_order_after_order_total', array( $this, 'renderNudgeRow' ) );
 		add_action( 'woocommerce_widget_shopping_cart_before_buttons', array( $this, 'renderNudgeNotice' ) );
+	}
+
+	/**
+	 * Whether the order rules work in this request: the minimum order of a rule is checked in the cart.
+	 */
+	public static function isActive(): bool {
+		return self::$active;
 	}
 
 	/**

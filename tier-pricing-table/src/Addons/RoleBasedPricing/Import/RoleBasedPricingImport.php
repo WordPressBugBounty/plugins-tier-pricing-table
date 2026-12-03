@@ -28,9 +28,7 @@ class RoleBasedPricingImport {
 			
 			$cells = $this->getRoleCells( $WPRole, $data );
 			
-			// A role without its own pricing in the row stays as it is. Exports list every role, so saving those cells
-			// would give each role an empty rule that hides the product's own price breaks from it.
-			if ( ! $this->hasRolePricing( $cells ) ) {
+			if ( empty( $cells ) ) {
 				continue;
 			}
 			
@@ -38,8 +36,25 @@ class RoleBasedPricingImport {
 			$roleBasedRule = $product->get_id() ? RoleBasedPricingRule::build( $product->get_id(), $WPRole,
 				'edit' ) : new RoleBasedPricingRule( 0, $WPRole );
 			
+			$hadPricing = $this->hasPricing( $roleBasedRule );
+			
+			// A role without its own pricing in the row stays as it is. Exports list every role, so saving those cells
+			// would give each role an empty rule that hides the product's own price breaks from it. Empty cells only
+			// clear prices the role has.
+			if ( ! $this->hasRolePricing( $cells ) && ! $hadPricing ) {
+				continue;
+			}
+			
 			foreach ( $cells as $column => $value ) {
 				$this->applyCell( $roleBasedRule, $column, $value );
+			}
+			
+			// The row cleared the role's last price: remove the role from the product, as the product editor does. An
+			// empty entry would still replace the product's own price breaks for that role.
+			if ( $hadPricing && ! $this->hasPricing( $roleBasedRule ) && ! $this->hasOtherRoleData( $product, $roleBasedRule ) ) {
+				$this->removeRole( $product, $WPRole );
+				
+				continue;
 			}
 			
 			// Saved with the product, so new products from the file get their role prices too.
@@ -107,6 +122,61 @@ class RoleBasedPricingImport {
 		}
 		
 		return false;
+	}
+	
+	/**
+	 * Whether the role's entry sets a price: a regular or sale price, a discount, a minimum or price breaks.
+	 */
+	protected function hasPricing( RoleBasedPricingRule $rule ): bool {
+		return null !== $rule->getRegularPrice()
+			|| null !== $rule->getSalePrice()
+			|| null !== $rule->getDiscount()
+			|| null !== $rule->getMinimumOrderQuantity()
+			|| ! empty( $rule->getFixedTieredPricingRules() )
+			|| ! empty( $rule->getPercentageTieredPricingRules() )
+			|| ! empty( $rule->getAmountTieredPricingRules() );
+	}
+	
+	/**
+	 * Whether the role's entry holds settings the file does not carry: taxes, or what other modules keep in it
+	 * (a maximum quantity, a quantity step).
+	 */
+	protected function hasOtherRoleData( WC_Product $product, RoleBasedPricingRule $rule ): bool {
+		
+		if ( '' !== $rule->getTaxStatus() || '' !== $rule->getTaxClass() ) {
+			return true;
+		}
+		
+		$own = array( '_tiered_price_rules_type', '_tiered_price_pricing_type' );
+		
+		$keys = apply_filters( 'tiered_pricing_table/role_based_rules/rule_exists_meta', $own, $rule->getRole() );
+		
+		// the filter gets key endings ("_{role}" goes in front), though some modules give whole keys
+		foreach ( array_diff( (array) $keys, $own ) as $metaKey ) {
+			foreach ( array( '_' . $rule->getRole() . $metaKey, (string) $metaKey ) as $key ) {
+				$value = get_post_meta( $product->get_id(), $key, true );
+				
+				if ( '' !== $value && null !== $value && false !== $value && array() !== $value ) {
+					return true;
+				}
+			}
+		}
+		
+		return false;
+	}
+	
+	/**
+	 * Takes the role off the product: its meta on the product being imported, then what other modules keep for it.
+	 */
+	protected function removeRole( WC_Product $product, string $role ) {
+		
+		$rule = new RoleBasedPricingRule( $product->get_id(), $role );
+		
+		foreach ( array_keys( $rule->getMetaData() ) as $metaKey ) {
+			$product->delete_meta_data( $metaKey );
+		}
+		
+		RoleBasedPriceManager::deleteAllDataForRole( $product->get_id(), $role );
 	}
 	
 	/**

@@ -222,7 +222,7 @@ msgstr "から"
 msgid "Text displayed before the lowest price (e.g., <b>From $10.00</b>)."
 msgstr "最安値の前に表示されるテキスト (例: <b>$10.00 から</b>)。"
 
-#: src/Addons/CatalogPrices/CatalogPricesSubsection.php:89 src/Addons/LayoutConfigurator/LayoutConfigurator.php:869 src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:523
+#: src/Addons/CatalogPrices/CatalogPricesSubsection.php:89 src/Addons/LayoutConfigurator/LayoutConfigurator.php:869 src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:593
 msgid "Lowest price"
 msgstr "最安値"
 
@@ -318,7 +318,7 @@ msgstr "カスタム列はプレミアム バージョンでのみ使用でき�
 msgid "Upgrade you plan"
 msgstr "計画のアップグレード"
 
-#: src/Addons/CustomColumns/CustomColumnsAddon.php:17 src/TierPricingTablePlugin.php:260 src/Addons/LayoutConfigurator/build/index.js:124
+#: src/Addons/CustomColumns/CustomColumnsAddon.php:17 src/TierPricingTablePlugin.php:264 src/Addons/LayoutConfigurator/build/index.js:124
 msgid "Custom table columns"
 msgstr "カスタムテーブル列"
 
@@ -346,7 +346,7 @@ msgstr "合計行価格"
 msgid "Saving per item"
 msgstr "アイテムごとの節約"
 
-#: src/Addons/CustomColumns/Schema.php:23 src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:205 src/Addons/LayoutConfigurator/LayoutConfigurator.php:388 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:397 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:791 src/Addons/QuickOrder/QuickOrderCustomizer.php:252 src/Addons/QuickOrder/QuickOrderSettingsSection.php:272 src/Integrations/Plugins/Elementor/ElementorWidget.php:602 src/Integrations/Plugins/Elementor/ElementorWidget.php:672 src/PricingTable.php:491 src/Settings/CustomOptions/TPTTextTemplate.php:212 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:276 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:278 views/admin/components/tiered-pricing-rules-form.php:60 src/Addons/CustomColumns/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:1 src/Addons/TierLabels/build/index.js:2
+#: src/Addons/CustomColumns/Schema.php:23 src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:205 src/Addons/LayoutConfigurator/LayoutConfigurator.php:388 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:397 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:791 src/Addons/QuickOrder/QuickOrderCustomizer.php:440 src/Addons/QuickOrder/QuickOrderSettingsSection.php:389 src/Addons/RequestAQuote/views/admin/request-items.php:65 src/Integrations/Plugins/Elementor/ElementorWidget.php:602 src/Integrations/Plugins/Elementor/ElementorWidget.php:672 src/PricingTable.php:491 src/Settings/CustomOptions/TPTTextTemplate.php:212 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:276 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:278 views/admin/components/tiered-pricing-rules-form.php:60 src/Addons/CustomColumns/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:1 src/Addons/TierLabels/build/index.js:2
 msgid "Price"
 msgstr "価格"
 
@@ -392,7 +392,7 @@ msgstr[0] "%d 件の価格設定ルールを有効化しました。"
 msgid "Duplicate this rule"
 msgstr "このルールを複製します"
 
-#: src/Addons/GlobalTieredPricing/CPT/Actions/DuplicateAction.php:35 src/Addons/RequestAQuote/build/index.js:4 src/Addons/TierLabels/build/index.js:2
+#: src/Addons/GlobalTieredPricing/CPT/Actions/DuplicateAction.php:35 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:4 src/Addons/TierLabels/build/index.js:2
 msgid "Duplicate"
 msgstr "重複"
 
@@ -412,11 +412,11 @@ msgstr "ルールの複製に失敗しました。"
 msgid "Reactivate"
 msgstr "再アクティブ化"
 
-#: src/Addons/GlobalTieredPricing/CPT/Actions/ReactivateAction.php:54 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:596
+#: src/Addons/GlobalTieredPricing/CPT/Actions/ReactivateAction.php:54 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:600
 msgid "The rule reactivated successfully."
 msgstr "ルールを再度有効化しました。"
 
-#: src/Addons/GlobalTieredPricing/CPT/Actions/SuspendAction.php:55 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:593
+#: src/Addons/GlobalTieredPricing/CPT/Actions/SuspendAction.php:55 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:597
 msgid "The rule suspended successfully."
 msgstr "ルールは正常に一時停止されました。"
 
@@ -424,7 +424,7 @@ msgstr "ルールは正常に一時停止されました。"
 msgid "Applies to"
 msgstr "適用対象"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:44 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:14 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:33 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:172 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:67 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:779 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:44 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:14 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:33 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:172 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:119 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:687 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:27 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:44 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
 msgid "Products"
 msgstr "製品"
 
@@ -432,7 +432,7 @@ msgstr "製品"
 msgid "Categories and subcategories"
 msgstr "カテゴリーとサブカテゴリー"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:45 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:57 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:198 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:45 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:57 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:198 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:129 src/Addons/QuickOrder/QuickOrderCustomizer.php:471 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:13
 msgid "Categories"
 msgstr "カテゴリー"
 
@@ -466,30 +466,36 @@ msgstr "%sのすべての商品"
 msgid "The whole cart"
 msgstr "カート全体"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:66 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:66 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:113 src/Addons/QuickOrder/QuickOrderCustomizer.php:470 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12
 msgid "All products"
 msgstr "すべての商品"
 
 #. translators: %s: list of names
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:124 src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:140
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:124 src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:146
 #, php-format
 msgid "except %s"
 msgstr "%s を除く"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:129 src/Addons/NonLoggedInUsers/Visibility/Admin/CategoryVisibilityFields.php:32 src/Addons/NonLoggedInUsers/Visibility/Admin/RoleChecklist.php:23 src/Addons/NonLoggedInUsers/Visibility/Admin/RoleChecklist.php:27 src/Admin/ProductPage/RoleCustomerPricingUI.php:87 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#. translators: %s: role key
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:131 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:51
+#, php-format
+msgid "%s (deleted role)"
+msgstr "%s（削除された役割）"
+
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:135 src/Addons/NonLoggedInUsers/Visibility/Admin/CategoryVisibilityFields.php:32 src/Addons/NonLoggedInUsers/Visibility/Admin/RoleChecklist.php:23 src/Addons/NonLoggedInUsers/Visibility/Admin/RoleChecklist.php:27 src/Admin/ProductPage/RoleCustomerPricingUI.php:87 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Roles"
 msgstr "役割"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:130 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:63 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:111 src/Admin/ProductPage/RoleCustomerPricingUI.php:88
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:136 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:79 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:127 src/Admin/ProductPage/RoleCustomerPricingUI.php:88
 msgid "Customers"
 msgstr "お客様"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:133
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:139
 msgid "All customers"
 msgstr "すべての顧客"
 
 #. translators: %d: number of further items
-#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:158
+#: src/Addons/GlobalTieredPricing/CPT/Columns/AppliesTo.php:164
 #, php-format
 msgid "+%d more"
 msgstr "+%d 件"
@@ -593,7 +599,7 @@ msgstr "通常価格"
 msgid "Base price"
 msgstr "基本価格"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:160 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:153 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:168 src/Integrations/Plugins/WPAllImport.php:182 views/admin/components/regular-pricing-form.php:146 views/admin/components/regular-pricing-form.php:156
+#: src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:160 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:153 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:238 src/Integrations/Plugins/WPAllImport.php:182 views/admin/components/regular-pricing-form.php:146 views/admin/components/regular-pricing-form.php:156
 msgid "Regular price"
 msgstr "通常価格"
 
@@ -633,7 +639,7 @@ msgstr "個別"
 msgid "mix & match"
 msgstr "ミックス & マッチ"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:204 src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:248 src/Addons/LayoutConfigurator/LayoutConfigurator.php:386 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:383 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:787 src/Addons/QuickOrder/QuickOrderSettingsSection.php:271 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:263 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:287 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:327 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:366 src/Integrations/Plugins/Elementor/ElementorWidget.php:585 src/PricingTable.php:489 src/Settings/CustomOptions/TPTTextTemplate.php:148 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:266 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:268 views/addons/category-tiers/add-free.php:24 views/addons/category-tiers/add.php:51 views/addons/category-tiers/edit-free.php:34 views/addons/category-tiers/edit.php:59 views/addons/category-tiers/edit.php:82 views/admin/components/tiered-pricing-rules-form.php:73 src/Addons/CustomColumns/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13 src/Addons/TierLabels/build/index.js:1 src/Addons/TierLabels/build/index.js:2 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
+#: src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:204 src/Addons/GlobalTieredPricing/CPT/Columns/Pricing.php:248 src/Addons/LayoutConfigurator/LayoutConfigurator.php:386 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:383 src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:787 src/Addons/QuickOrder/QuickOrderSettingsSection.php:388 src/Addons/RequestAQuote/views/emails/quote-details.php:34 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:190 src/Integrations/Plugins/Elementor/ElementorWidget.php:585 src/PricingTable.php:489 src/Settings/CustomOptions/TPTTextTemplate.php:148 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:266 src/Settings/Sections/GeneralSection/Subsections/LayoutSubsection.php:268 views/addons/category-tiers/add-free.php:24 views/addons/category-tiers/add.php:51 views/addons/category-tiers/edit-free.php:34 views/addons/category-tiers/edit.php:59 views/addons/category-tiers/edit.php:82 views/admin/components/tiered-pricing-rules-form.php:73 src/Addons/CustomColumns/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13 src/Addons/TierLabels/build/index.js:1 src/Addons/TierLabels/build/index.js:2 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
 msgid "Quantity"
 msgstr "量"
 
@@ -659,11 +665,11 @@ msgstr "ルール"
 msgid "Priority %d"
 msgstr "優先順位 %d"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/Rule.php:34 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:97 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:488
+#: src/Addons/GlobalTieredPricing/CPT/Columns/Rule.php:34 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:97 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:493
 msgid "Cart rule"
 msgstr "カートルール"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/Rule.php:35 src/Addons/GlobalTieredPricing/CPT/KindFilter.php:43 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:97 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:484
+#: src/Addons/GlobalTieredPricing/CPT/Columns/Rule.php:35 src/Addons/GlobalTieredPricing/CPT/KindFilter.php:43 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:97 src/Addons/GlobalTieredPricing/CPT/StatusBox.php:489
 msgid "Product prices"
 msgstr "製品価格"
 
@@ -696,7 +702,7 @@ msgstr[0] "%d 件のルールにより上書き"
 msgid "%s is currently editing"
 msgstr "%s が現在編集中です"
 
-#: src/Addons/GlobalTieredPricing/CPT/Columns/Settings.php:13 src/Settings/CustomOptions/TPTIntegrationOption.php:222 src/TierPricingTablePlugin.php:152 views/admin/welcome-page/welcome-page.php:222 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/GlobalTieredPricing/CPT/Columns/Settings.php:13 src/Settings/CustomOptions/TPTIntegrationOption.php:222 src/TierPricingTablePlugin.php:155 views/admin/welcome-page/welcome-page.php:236 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
 msgid "Settings"
 msgstr "設定"
 
@@ -958,7 +964,7 @@ msgstr "基本価格"
 msgid "Override the default regular product prices."
 msgstr "デフォルトの通常製品価格を上書きします。"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/Pricing.php:42 src/Addons/ImportExport/WoocommerceImportService.php:26 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:164 src/Admin/ProductPage/TieredPricingTab.php:35 src/Integrations/Plugins/WPAllImport.php:366 src/Settings/Settings.php:330
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/Pricing.php:42 src/Addons/ImportExport/WoocommerceImportService.php:26 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:234 src/Admin/ProductPage/TieredPricingTab.php:35 src/Integrations/Plugins/WPAllImport.php:366 src/Settings/Settings.php:332
 msgid "Tiered Pricing"
 msgstr "段階的な価格設定"
 
@@ -1034,7 +1040,7 @@ msgstr "属性を検索&hellip;"
 msgid "Only products and variations with these values get the rule. Values of the same attribute match any of them; values of different attributes must all match."
 msgstr "これらの値を持つ商品とバリエーションにのみルールが適用されます。同じ属性の値はいずれかに一致すれば対象となり、異なる属性の値はすべてに一致する必要があります。"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:164 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:87
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/ProductAndCategories.php:164 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:103
 msgid "Exclusions"
 msgstr "除外事項"
 
@@ -1206,27 +1212,39 @@ msgstr "ユーザーに適用されます"
 msgid "The discount is given to these customers; leave roles and customers empty for everyone, except those in the Exclusions section. When several cart rules match a customer, the one with the higher priority applies, one discount per cart."
 msgstr "割引はこれらのお客様に適用されます。全員を対象にするには、役割とお客様を空のままにしてください (除外セクションの対象を除く)。複数のカートルールがお客様に該当する場合は、優先順位の高いルールが適用され、カートごとに割引は 1 つだけです。"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:29
+#. translators: %s: role keys
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:33
+#, php-format
+msgid "The rule is limited to roles the store no longer has: %s. It applies to nobody until you choose roles or customers. Remove the deleted roles to apply it to all customers."
+msgstr "このルールは、ストアに存在しない役割 (%s) に限定されているため、誰にも適用されません。役割またはお客様を選択するまで適用されません。削除された役割を外すと、すべてのお客様に適用されます。"
+
+#. translators: %s: role keys
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:35
+#, php-format
+msgid "The store no longer has the roles %s: no customer gets the rule through them."
+msgstr "ストアに存在しない役割 (%s) があります。これらの役割を通じてルールが適用されるお客様はいません。"
+
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:37
 msgid "Leave these empty to apply the rule to all customers, except the exclusions."
 msgstr "空のままにすると、除外対象を除くすべての顧客にルールが適用されます。"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:34 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:95
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:42 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:111
 msgid "User roles"
 msgstr "ユーザーの役割"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:36 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:97 src/Addons/GlobalTieredPricing/Formatter.php:27 src/Addons/NonLoggedInUsers/Roles.php:15 src/Addons/RoleBasedPricing/RoleBasedPriceManager.php:25 src/Addons/Tools/PricingTest/RuleTester.php:281
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:44 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:113 src/Addons/GlobalTieredPricing/Formatter.php:27 src/Addons/NonLoggedInUsers/Roles.php:15 src/Addons/RoleBasedPricing/RoleBasedPriceManager.php:25 src/Addons/Tools/PricingTest/RuleTester.php:294
 msgid "Guests (not logged in)"
 msgstr "ゲスト (未ログイン)"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:41 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:105
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:57 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:121
 msgid "Select for a user role"
 msgstr "ユーザーの役割を選択します"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:55
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:71
 msgid "Manage user roles"
 msgstr "ユーザーの役割を管理する"
 
-#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:77 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:125
+#: src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:93 src/Addons/GlobalTieredPricing/CPT/Form/Tabs/UsersAndRoles.php:141
 msgid "Select for a customer"
 msgstr "顧客向けに選択する"
 
@@ -1250,55 +1268,55 @@ msgstr "プランをアップグレードする"
 msgid "Cart rules settings"
 msgstr "カートルール設定"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:605
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:609
 msgid "The end date was before the start date, so it was cleared."
 msgstr "終了日が開始日より前だったため、クリアされました。"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:637
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:641
 msgid "Create your first pricing rule"
 msgstr "最初の価格設定ルールを作成"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:642
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:646
 msgid "A pricing rule gives many products one set of tiers, prices or quantity limits at once: by category, tag, brand or customer role. A cart rule works on the cart as a whole instead: an amount off from a subtotal or item count, free shipping, and a minimum order."
 msgstr "価格設定ルールを使うと、カテゴリー、タグ、ブランド、お客様の役割ごとに、多くの製品へ 1 組の階層、価格、数量制限をまとめて設定できます。カートルールはカート全体に働きます。小計または商品数に応じた割引、送料無料、最低注文を設定できます。"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:650
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:654
 msgid "Create a pricing rule"
 msgstr "価格設定ルールを作成"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:743 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:744
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:747 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:748
 msgid "Pricing rule"
 msgstr "価格設定ルール"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:745 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:746
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:749 src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:750
 msgid "Add Pricing Rule"
 msgstr "価格設定ルールの追加"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:747
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:751
 msgid "Edit Pricing Rule"
 msgstr "価格設定ルールの編集"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:748
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:752
 msgid "New Pricing Rule"
 msgstr "新しい価格設定ルール"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:749
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:753
 msgid "View Pricing Rule"
 msgstr "価格設定ルールを表示する"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:750
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:754
 msgid "Find Pricing Rule"
 msgstr "価格設定ルールの検索"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:751
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:755
 msgid "No pricing rules ware found"
 msgstr "価格設定ルールウェアが見つかりません"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:752
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:756
 msgid "No pricing rule in trash"
 msgstr "価格設定ルールはゴミ箱にありません"
 
-#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:754 src/Addons/GlobalTieredPricing/GlobalTieredPricingAddon.php:18 src/Settings/Sections/Advanced/AdvancedSection.php:82
+#: src/Addons/GlobalTieredPricing/CPT/GlobalTieredPricingCPT.php:758 src/Addons/GlobalTieredPricing/GlobalTieredPricingAddon.php:18 src/Settings/Sections/Advanced/AdvancedSection.php:82
 msgid "Pricing rules"
 msgstr "価格設定ルール"
 
@@ -1306,7 +1324,7 @@ msgstr "価格設定ルール"
 msgid "All rule types"
 msgstr "すべてのルールタイプ"
 
-#: src/Addons/GlobalTieredPricing/CPT/KindFilter.php:44 src/Admin/WelcomePage/WelcomePage.php:240 src/Addons/Tools/build/index.js:8
+#: src/Addons/GlobalTieredPricing/CPT/KindFilter.php:44 src/Admin/WelcomePage/WelcomePage.php:303 src/Addons/Tools/build/index.js:8
 msgid "Cart rules"
 msgstr "カートルール"
 
@@ -1430,7 +1448,7 @@ msgstr "一時停止中"
 msgid "The rule is saved but does not apply until you reactivate it."
 msgstr "このルールは保存されていますが、再度有効化するまで適用されません。"
 
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:430 src/Addons/GlobalTieredPricing/CPT/StatusViews.php:27 src/Addons/Tools/build/index.js:1
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:430 src/Addons/GlobalTieredPricing/CPT/StatusViews.php:27 src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:158 src/Addons/Tools/build/index.js:1
 msgid "Expired"
 msgstr "期限切れ"
 
@@ -1468,67 +1486,73 @@ msgstr "現在適用中です (%s まで)。"
 msgid "Applies now."
 msgstr "現在適用中です。"
 
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:473
+#. translators: %s: role keys
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:469
+#, php-format
+msgid "The rule is limited to roles the store no longer has (%s), so it applies to nobody. Choose roles or customers on the Users & Roles tab."
+msgstr "このルールは、ストアに存在しない役割 (%s) に限定されているため、誰にも適用されずスキップされます。ユーザーと役割タブで役割またはお客様を選択してください。"
+
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:478
 msgid "The rule changes neither prices nor quantity limits, so the storefront skips it. Set a price, tiers or a limit on the tabs on the left."
 msgstr "このルールは価格も数量制限も変更しないため、ストアでは無視されます。左のタブで価格、階層、または制限を設定してください。"
 
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:485
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:490
 msgid "Tiers and base prices per product."
 msgstr "製品ごとの階層と基本価格です。"
 
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:489
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:494
 msgid "A discount, free shipping or a minimum order, based on the cart subtotal or item count."
 msgstr "カートの小計または商品数に基づく、割引、送料無料、最低注文です。"
 
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:499
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:504
 msgid "Always"
 msgstr "常に"
 
 #. translators: 1: start date, 2: end date
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:508
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:513
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s 〜 %2$s"
 
 #. translators: %s: start date
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:513 src/Addons/RequestAQuote/build/index.js:1
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:518 src/Addons/RequestAQuote/build/index.js:1
 #, php-format, js-format
 msgid "From %s"
 msgstr "%s から"
 
 #. translators: %s: end date
-#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:517
+#: src/Addons/GlobalTieredPricing/CPT/StatusBox.php:522
 #, php-format
 msgid "Until %s"
 msgstr "%s まで"
 
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:903
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:912
 msgid "The rule has no discount tiers, no free shipping threshold and no minimum order, so the storefront skips it. Add them on the Discount, Free shipping and Minimum order tabs."
 msgstr "このルールには割引階層、送料無料の基準額、最低注文がないため、ストアフロントでは適用されません。割引、送料無料、最低注文の各タブで追加してください。"
 
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:907
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:916
 msgid "The rule gives a percentage discount, which the premium version applies, so the storefront skips it. Switch to a fixed amount off, or upgrade."
 msgstr "このルールは割合割引を設定しており、これはプレミアム版で適用されるため、ストアフロントでは適用されません。定額割引に切り替えるか、アップグレードしてください。"
 
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:911
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:920
 msgid "The rule only sets a minimum order, which the premium version applies, so the storefront skips it."
 msgstr "このルールは最低注文のみを設定しており、これはプレミアム版で適用されるため、ストアフロントでは適用されません。"
 
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:942
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:951
 msgid "The rule gives a percentage discount, which the premium version applies, so the storefront skips it. Set flat prices instead, or upgrade."
 msgstr "このルールは割引率による割引を設定していますが、これはプレミアム版で適用されるため、ストアフロントでは無視されます。代わりに固定価格を設定するか、アップグレードしてください。"
 
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:947
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:956
 msgid "The pricing rule does not affect either prices or product quantity. The rule will be skipped."
 msgstr "価格設定ルールは、価格や製品数量には影響しません。ルールはスキップされます。"
 
 #. translators: %d: rule ID
-#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:1294
+#: src/Addons/GlobalTieredPricing/GlobalPricingRule.php:1323
 #, php-format
 msgid "Rule #%d"
 msgstr "ルール #%d"
 
-#: src/Addons/GlobalTieredPricing/GlobalTieredPricingAddon.php:100
+#: src/Addons/GlobalTieredPricing/GlobalTieredPricingAddon.php:132
 msgid "Price whole categories, tags or brands at once, by role or customer, plus cart rules for order discounts and free shipping. Under WooCommerce → Pricing rules."
 msgstr "カテゴリー、タグ、ブランド全体の価格を、役割または顧客別に一括で設定できます。注文割引や送料無料のカートルールも含まれます。WooCommerce → 価格設定ルールにあります。"
 
@@ -1616,23 +1640,23 @@ msgstr "CSVインポートとエクスポート"
 msgid "Tiered pricing columns in WooCommerce's product CSV importer and exporter, with one set of columns per role."
 msgstr "WooCommerceの商品CSVインポーターとエクスポーターに段階的な価格設定の列を追加します。役割ごとに1組の列が付きます。"
 
-#: src/Addons/ImportExport/WoocommerceExportService.php:43 src/Addons/ImportExport/WoocommerceImportService.php:29 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:159 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:178
+#: src/Addons/ImportExport/WoocommerceExportService.php:43 src/Addons/ImportExport/WoocommerceImportService.php:29 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:159 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:248
 msgid "Fixed pricing rules"
 msgstr "固定価格ルール"
 
-#: src/Addons/ImportExport/WoocommerceExportService.php:44 src/Addons/ImportExport/WoocommerceImportService.php:31 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:163 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:182
+#: src/Addons/ImportExport/WoocommerceExportService.php:44 src/Addons/ImportExport/WoocommerceImportService.php:31 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:163 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:252
 msgid "Amount pricing rules"
 msgstr "金額価格設定ルール"
 
-#: src/Addons/ImportExport/WoocommerceExportService.php:45 src/Addons/ImportExport/WoocommerceImportService.php:28 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:165 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:174 src/Integrations/Plugins/WPAllImport.php:138 src/Integrations/Plugins/WPAllImport.php:252 views/admin/components/tiered-pricing-rules-form.php:106
+#: src/Addons/ImportExport/WoocommerceExportService.php:45 src/Addons/ImportExport/WoocommerceImportService.php:28 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:165 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:244 src/Integrations/Plugins/WPAllImport.php:138 src/Integrations/Plugins/WPAllImport.php:252 views/admin/components/tiered-pricing-rules-form.php:106
 msgid "Tiered pricing type"
 msgstr "段階的な価格設定タイプ"
 
-#: src/Addons/ImportExport/WoocommerceExportService.php:48 src/Addons/ImportExport/WoocommerceImportService.php:30 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:161 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:180
+#: src/Addons/ImportExport/WoocommerceExportService.php:48 src/Addons/ImportExport/WoocommerceImportService.php:30 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:161 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:250
 msgid "Percentage pricing rules"
 msgstr "パーセンテージ価格設定ルール"
 
-#: src/Addons/ImportExport/WoocommerceExportService.php:50 src/Addons/ImportExport/WoocommerceImportService.php:32 src/Addons/MinQuantity/MinQuantity.php:13 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:167 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:176 views/admin/components/minimum-order-quantity-form.php:25
+#: src/Addons/ImportExport/WoocommerceExportService.php:50 src/Addons/ImportExport/WoocommerceImportService.php:32 src/Addons/MinQuantity/MinQuantity.php:13 src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:167 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:246 views/admin/components/minimum-order-quantity-form.php:25
 msgid "Minimum order quantity"
 msgstr "最低注文数量"
 
@@ -1925,6 +1949,10 @@ msgstr "配送方法がまだ設定されていません。WooCommerce → 設�
 msgid "Who may use each shipping method of each zone, for example free shipping for retail customers only. Leave a method empty to keep it available to everyone."
 msgstr "各配送地域の各配送方法を利用できるユーザー。例: 送料無料は小売顧客のみ。方法を空欄にすると全員が利用できます。"
 
+#: src/Addons/NonLoggedInUsers/GuestLoginLink.php:342
+msgid "Log in to buy"
+msgstr "ログインして購入"
+
 #: src/Addons/NonLoggedInUsers/NonLoggedInUsersAddon.php:32
 msgid "Wholesale and guests"
 msgstr "卸売とゲスト"
@@ -1934,80 +1962,132 @@ msgid "Wholesale sign-up with approval, a private store, hidden prices or produc
 msgstr "承認制の卸売登録、非公開ストア、ゲスト向けの価格や商品の非表示、役割別の支払い方法と配送方法に対応します。設定は卸売タブで行います。"
 
 #. translators: %s: link to the settings
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersAddon.php:117
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersAddon.php:119
 #, php-format
 msgid "Wholesale registration is switched off. Enable it under %s. Only shop managers see this note."
 msgstr "卸売登録はオフになっています。%s で有効にしてください。この注意はショップマネージャーにのみ表示されます。"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersAddon.php:118
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersAddon.php:120
 msgid "Tiered Pricing → Wholesale"
 msgstr "段階的価格設定 → 卸売"
 
 #. translators: %s: account page link
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:178
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:354
 #, php-format
 msgid "Please enter %s to make a purchase"
 msgstr "購入するには %s と入力してください"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:180 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:52
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:356 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:64
 msgid "your account"
 msgstr "あなたのアカウント"
 
 #. translators: %s: login page url
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:191 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:70
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:372 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:82
 #, php-format
 msgid "%s to see prices"
 msgstr "%sして価格を表示"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:193 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:72 src/Addons/NonLoggedInUsers/Wholesale/views/frontend/registration-form.php:159 views/frontend/quick-order/denied.php:18
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:374 src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:84 src/Addons/NonLoggedInUsers/Wholesale/views/frontend/registration-form.php:159 views/frontend/quick-order/denied.php:18
 msgid "Log in"
 msgstr "ログイン"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:11
-msgid "Guest Users"
-msgstr "ゲストユーザー"
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersService.php:380
+msgid "Prices are available to wholesale customers only."
+msgstr "価格は卸売のお客様のみご覧いただけます。"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:15
-msgid "Manage pricing visibility and purchasing rules for guest (non-logged-in) users."
-msgstr "ゲスト (非ログイン) ユーザー向けの価格設定の可視性と購入ルールを管理します。"
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:12
+msgid "Prices and purchasing"
+msgstr "価格と購入"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:26
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:16
+msgid "Hide prices from guests or from customers without a chosen role, and require guests to log in to buy."
+msgstr "ゲスト、または選択した役割を持たない顧客に価格を非表示にし、ゲストには購入時にログインを求めます。"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:28
 msgid "Require login to purchase"
 msgstr "購入するにはログインが必要です"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:34
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:36
+msgid "Login link instead of the buy button"
+msgstr "購入ボタンの代わりにログインリンク"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:40
+msgid "Guests see a link to the login page instead of the quantity box and the add to cart button. After logging in, they come back to the product."
+msgstr "ゲストには数量欄と「カートに追加」ボタンの代わりにログインページへのリンクが表示されます。ログイン後は商品ページに戻ります。"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:46
 msgid "Guest add-to-cart label"
 msgstr "ゲストのカートに追加するラベル"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:38
-msgid "Change the default \"Add to cart\" button text for guest users."
-msgstr "ゲスト ユーザーのデフォルトの「カートに追加」ボタンのテキストを変更します。"
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:50
+msgid "The text of the add to cart button, or of the login link, for guests."
+msgstr "ゲスト向けの「カートに追加」ボタンまたはログインリンクのテキスト。"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:40
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:52
 msgid "Leave empty to keep default"
 msgstr "デフォルトのままにする場合は空のままにしてください"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:45
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:57
 msgid "Guest purchase error message"
 msgstr "ゲスト購入エラー メッセージ"
 
 #. translators: %s: login page url
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:50
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:62
 #, php-format
 msgid "Please enter %s to make a purchase."
 msgstr "購入するには %s と入力してください。"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:56
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:68
 msgid "Hide prices for guests"
 msgstr "ゲスト向けの料金を非表示にする"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:63
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:75
 msgid "Guest price message"
 msgstr "ゲスト価格メッセージ"
 
-#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:66
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:78
 msgid "This message will be displayed instead of the price for non-logged-in users."
 msgstr "ログインしていないユーザーの場合、価格の代わりにこのメッセージが表示されます。"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:88
+msgid "Show prices only for"
+msgstr "価格を表示する対象"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:93
+msgid "Everyone who is logged in"
+msgstr "ログインしているすべてのユーザー"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:95
+msgid "Logged-in customers with other roles see the message below instead of the prices and cannot buy those products. Shop managers always see prices."
+msgstr "その他の役割のログイン中の顧客には、価格の代わりに下のメッセージが表示され、これらの商品は購入できません。ショップマネージャーには常に価格が表示されます。"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:100
+msgid "Message for other customers"
+msgstr "その他の顧客へのメッセージ"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:108
+msgid "Apply to"
+msgstr "適用対象"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:114
+msgid "Chosen products and categories"
+msgstr "選択した商品とカテゴリー"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:116
+msgid "Which products the options above apply to."
+msgstr "上記のオプションを適用する商品。"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:125
+msgid "Search for a product…"
+msgstr "商品を検索…"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:134
+msgid "Search for a category…"
+msgstr "カテゴリーを検索…"
+
+#: src/Addons/NonLoggedInUsers/NonLoggedInUsersSubsection.php:136
+msgid "A category includes its subcategories. With nothing chosen, no product is affected."
+msgstr "カテゴリーにはそのサブカテゴリーも含まれます。何も選択しない場合、どの商品にも適用されません。"
 
 #: src/Addons/NonLoggedInUsers/Visibility/Admin/CategoryListColumn.php:26 src/Addons/NonLoggedInUsers/Visibility/Admin/CategoryListColumn.php:33 src/Addons/NonLoggedInUsers/Visibility/Admin/ProductListColumn.php:28 src/Addons/NonLoggedInUsers/Visibility/Admin/ProductListColumn.php:33 src/Addons/NonLoggedInUsers/Visibility/Admin/ProductListFilter.php:51
 msgid "Who can see"
@@ -2022,7 +2102,7 @@ msgid "Hidden categories and their products leave the shop, search and menus. Sh
 msgstr "非表示のカテゴリーとその商品は、ショップ、検索、メニューから除外されます。ショップマネージャーには常にすべて表示されます。"
 
 #. translators: %s: list of roles
-#: src/Addons/NonLoggedInUsers/Visibility/Admin/ProductListFilter.php:25 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:20 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:22 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:51 src/Addons/NonLoggedInUsers/Visibility/VisibilityMeta.php:142 src/Addons/QuickOrder/QuickOrderCustomizer.php:230 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/NonLoggedInUsers/Visibility/Admin/ProductListFilter.php:25 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:20 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:22 src/Addons/NonLoggedInUsers/Visibility/Admin/RuleText.php:51 src/Addons/NonLoggedInUsers/Visibility/VisibilityMeta.php:142 src/Addons/QuickOrder/QuickOrderCustomizer.php:414 src/Addons/RequestAQuote/build/index.js:13
 msgid "Everyone"
 msgstr "全員"
 
@@ -2065,7 +2145,7 @@ msgstr "誰も閲覧できません"
 msgid "Everyone except %s"
 msgstr "%s 以外の全員"
 
-#: src/Addons/NonLoggedInUsers/Visibility/ClosedStoreService.php:157
+#: src/Addons/NonLoggedInUsers/Visibility/ClosedStoreService.php:161
 msgid "Please log in to browse the store."
 msgstr "ストアを閲覧するにはログインしてください。"
 
@@ -2113,15 +2193,21 @@ msgstr "非表示の商品とカテゴリー"
 msgid "Send a visitor who opens a hidden product or category to the login page. Off: everyone who may not see it gets a not-found page."
 msgstr "非表示の商品やカテゴリーを開いた訪問者をログインページに移動します。オフ: 閲覧権限のない全員に「見つかりません」ページを表示します。"
 
-#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:398
+#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:409
 msgid "This product is not available to you."
 msgstr "この商品はご利用いただけません。"
 
-#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:416
+#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:427
 msgid "An item that is no longer available to you was removed from your cart."
 msgstr "ご利用いただけなくなった商品がカートから削除されました。"
 
-#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:498
+#. translators: %s: product ID
+#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:549
+#, php-format
+msgid "Product with ID \"%s\" was not found and cannot be added to the cart."
+msgstr "IDが「%s」の商品が見つからなかったため、お買い物カゴに追加できません。"
+
+#: src/Addons/NonLoggedInUsers/Visibility/ProductVisibilityService.php:589
 msgid "Invalid product ID."
 msgstr "無効な商品 ID です。"
 
@@ -2149,7 +2235,7 @@ msgstr "会社名"
 msgid "Contact"
 msgstr "連絡先"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:42 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:781 src/Addons/RequestAQuote/build/index.js:1
+#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:42 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:689 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:28 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:45 src/Addons/RequestAQuote/build/index.js:1
 msgid "Status"
 msgstr "状態"
 
@@ -2177,11 +2263,11 @@ msgstr "却下する"
 msgid "automatic"
 msgstr "自動"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:129
+#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:129 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:62
 msgid "View"
 msgstr "表示"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:213 src/Admin/WelcomePage/WelcomePage.php:59
+#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationAdmin.php:213 src/Admin/WelcomePage/WelcomePage.php:72 src/Admin/WelcomePage/WelcomePage.php:113
 msgid "You are not allowed to do this."
 msgstr "この操作を行う権限がありません。"
 
@@ -2303,7 +2389,7 @@ msgstr "却下済み"
 
 #. translators: %s: number of applications
 #. translators: %s: number of requests.
-#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationCPT.php:127 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:162
+#: src/Addons/NonLoggedInUsers/Wholesale/CPT/ApplicationCPT.php:127 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:223
 #, php-format
 msgid "Rejected <span class=\"count\">(%s)</span>"
 msgid_plural "Rejected <span class=\"count\">(%s)</span>"
@@ -2324,13 +2410,14 @@ msgstr "有効化/無効化"
 msgid "Enable this email notification"
 msgstr "このメール通知を有効にする"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/Emails/AbstractApplicationEmail.php:84 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:119
+#: src/Addons/NonLoggedInUsers/Wholesale/Emails/AbstractApplicationEmail.php:84 src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:69 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:119 src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:131
 msgid "Recipient(s)"
 msgstr "受信者）"
 
 #. translators: %s: admin e-mail
+#. translators: %s: the site's admin e-mail
 #. translators: %s: Admin email.
-#: src/Addons/NonLoggedInUsers/Wholesale/Emails/AbstractApplicationEmail.php:87 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:122
+#: src/Addons/NonLoggedInUsers/Wholesale/Emails/AbstractApplicationEmail.php:87 src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:72 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:122 src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:134
 #, php-format
 msgid "Enter recipients (comma separated) for this email. Defaults to %s."
 msgstr "この電子メールの受信者を (カンマ区切りで) 入力します。デフォルトは %s です。"
@@ -2447,11 +2534,11 @@ msgstr "保留中"
 msgid "Approved"
 msgstr "承認済み"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/Models/WholesaleApplication.php:112 src/Addons/NonLoggedInUsers/Wholesale/Settings/WholesaleSettingsSection.php:220 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:443 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:860
+#: src/Addons/NonLoggedInUsers/Wholesale/Models/WholesaleApplication.php:112 src/Addons/NonLoggedInUsers/Wholesale/Settings/WholesaleSettingsSection.php:220
 msgid "Rejected"
 msgstr "拒否されました"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/Models/WholesaleApplication.php:278 src/Addons/QuickOrder/QuickOrderCustomizer.php:250 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/NonLoggedInUsers/Wholesale/Models/WholesaleApplication.php:278 src/Addons/QuickOrder/QuickOrderCustomizer.php:438 src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:95 src/Addons/RequestAQuote/Quotes/QuoteService.php:566 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13
 msgid "Name"
 msgstr "名前"
 
@@ -2551,7 +2638,7 @@ msgstr "続行するには利用規約に同意してください。"
 msgid "Paragraph"
 msgstr "段落"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/Settings/FormFields.php:23 src/TierPricingTablePlugin.php:331 src/Addons/RequestAQuote/build/index.js:6 src/Blocks/build/index.js:760 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:23 src/Blocks/build/index.js:501
+#: src/Addons/NonLoggedInUsers/Wholesale/Settings/FormFields.php:23 src/TierPricingTablePlugin.php:335 src/Addons/RequestAQuote/build/index.js:6 src/Blocks/build/index.js:760 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:23 src/Blocks/build/index.js:501
 msgid "Dropdown"
 msgstr "落ちる"
 
@@ -2905,7 +2992,7 @@ msgstr "パスワード"
 msgid "Applying as %1$s (%2$s)."
 msgstr "%1$s (%2$s) として申請します。"
 
-#: src/Addons/NonLoggedInUsers/Wholesale/views/frontend/registration-form.php:112 views/admin/welcome-page/welcome-page.php:151
+#: src/Addons/NonLoggedInUsers/Wholesale/views/frontend/registration-form.php:112 src/Addons/RequestAQuote/views/frontend/quotes/po-number-field.php:22 views/admin/welcome-page/welcome-page.php:165
 msgid "optional"
 msgstr "任意"
 
@@ -2941,7 +3028,7 @@ msgstr "ビデオを見る"
 msgid "Hide this tip"
 msgstr "このヒントを非表示にする"
 
-#: src/Addons/PluginsRecommendations/CancellationSurveysPlugin.php:54 src/Addons/PluginsRecommendations/U2CodeProductAddonsPlugin.php:88 src/Settings/CustomOptions/TPTIntegrationOption.php:225 src/Settings/Sections/PluginPairingSectionAbstract.php:309
+#: src/Addons/PluginsRecommendations/CancellationSurveysPlugin.php:54 src/Addons/PluginsRecommendations/U2CodeProductAddonsPlugin.php:88 src/Settings/CustomOptions/TPTIntegrationOption.php:225 src/Settings/Sections/PluginPairingSectionAbstract.php:309 views/admin/tips/multicurrency-hint.php:57
 msgid "Learn more"
 msgstr "もっと詳しく知る"
 
@@ -2956,6 +3043,10 @@ msgstr "アドオンに条件ロジックを提供したいと考えています
 #: src/Addons/PluginsRecommendations/ConditionalLogicForProductAddons.php:55
 msgid "Check out this page."
 msgstr "このページをチェックしてください。"
+
+#: src/Addons/PluginsRecommendations/MulticurrencyHint.php:78 src/Settings/Sections/Multicurrency/MulticurrencySection.php:68
+msgid "Per-currency price rules"
+msgstr "通貨ごとの価格ルール"
 
 #: src/Addons/PluginsRecommendations/PluginsRecommendationsAddon.php:8
 msgid "Plugin tips"
@@ -3073,31 +3164,31 @@ msgstr "ショップグリッドの階層"
 msgid "Shows the tiers and a \"Save up to\" badge in product cards on shop, category and search pages."
 msgstr "ショップ、カテゴリー、検索ページの商品カードに、階層と「最大〜お得」バッジを表示します。"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:518
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:588
 msgid "Biggest discount"
 msgstr "最大割引"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:519
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:589
 msgid "{tp_max_discount} - the biggest percentage discount the product's tiers give."
 msgstr "{tp_max_discount} - 商品の階層が提供する最大の割引率。"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:524
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:594
 msgid "{tp_lowest_price} - the lowest tier price."
 msgstr "{tp_lowest_price} - 最低階層価格。"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:528
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:598
 msgid "Lowest price quantity"
 msgstr "最低価格の数量"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:529
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:599
 msgid "{tp_lowest_quantity} - the quantity the lowest tier price starts at."
 msgstr "{tp_lowest_quantity} - 最低階層価格が始まる数量。"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:533
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:603
 msgid "Biggest saving"
 msgstr "最大節約額"
 
-#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:534
+#: src/Addons/ProductCatalogLoop/ProductCatalogLoop.php:604
 msgid "{tp_max_saving} - the saving per item at the lowest tier price."
 msgstr "{tp_max_saving} - 最低階層価格での 1 個あたりの節約額。"
 
@@ -3214,8 +3305,8 @@ msgid "Badge color"
 msgstr "バッジの色"
 
 #: src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:147
-msgid "Leave empty to use the active tier color."
-msgstr "空欄にするとアクティブな階層の色を使用します。"
+msgid "Leave empty to match the theme: block themes draw the badge like their own Sale badge, classic themes use the active tier color."
+msgstr "空欄にするとテーマに合わせます。ブロックテーマではテーマ自身の「セール」バッジと同じスタイルで表示し、クラシックテーマではアクティブな階層の色を使用します。"
 
 #: src/Addons/ProductCatalogLoop/Settings/ProductCatalogLoopSettingsSection.php:150
 msgid "Add quantity selector to grids"
@@ -3513,7 +3604,7 @@ msgstr "左上"
 msgid "Top right"
 msgstr "右上"
 
-#: src/Addons/QuickOrder/QuickOrderAddon.php:18 src/Blocks/quick-order/index.js:21
+#: src/Addons/QuickOrder/QuickOrderAddon.php:18 src/Blocks/quick-order/index.js:58
 msgid "Quick Order Form"
 msgstr "クイック注文フォーム"
 
@@ -3521,373 +3612,476 @@ msgstr "クイック注文フォーム"
 msgid "A one-page order form for bulk and repeat buyers: search by name or SKU, paste a list or upload a CSV, see the tier price of every line, and add it all to the cart at once."
 msgstr "まとめ買いやリピート購入のお客様向けの1ページ注文フォームです。名前またはSKUで検索し、リストの貼り付けやCSVのアップロードができ、各行の階層価格を確認して、まとめてカートに追加できます。"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:120 src/Addons/QuickOrder/QuickOrderSettings.php:103 src/Addons/QuickOrder/QuickOrderSettingsSection.php:195
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:185 src/Addons/QuickOrder/QuickOrderSettings.php:124 src/Addons/QuickOrder/QuickOrderSettingsSection.php:296 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Quick order"
 msgstr "クイック注文"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:230
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:414
 msgid "Guests too"
 msgstr "ゲストも含む"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:231
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:415
 msgid "Logged-in customers"
 msgstr "ログイン中の顧客"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:231
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:415
 msgid "Any account"
 msgstr "すべてのアカウント"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:232
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:416
 msgid "Chosen roles"
 msgstr "指定した役割"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:232
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:416
 msgid "Wholesale accounts, for example"
 msgstr "たとえば卸売アカウント"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:235
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:419 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
 msgid "A search box"
 msgstr "検索ボックス"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:235
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:419
 msgid "Buyers add the products they need"
 msgstr "買い物客が必要な商品を追加します"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:236
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:420 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
 msgid "An order sheet"
 msgstr "注文シート"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:236
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:420
 msgid "Every product listed, buyers fill in quantities"
 msgstr "すべての商品を一覧表示し、買い物客が数量を入力します"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:239
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:423
+msgid "A list"
+msgstr "リスト"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:423
+msgid "Compact lines, quick to fill in"
+msgstr "コンパクトな行表示で、すばやく入力できます"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:424 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Product cards"
+msgstr "商品カード"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:424
+msgid "Large images, for picking designs"
+msgstr "大きな画像で、デザイン選びに向いています"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:427
 msgid "Image"
 msgstr "画像"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:240 src/Addons/QuickOrder/QuickOrderCustomizer.php:251
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:428 src/Addons/QuickOrder/QuickOrderCustomizer.php:439
 msgid "SKU"
 msgstr "SKU"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:241
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:429
 msgid "Stock"
 msgstr "在庫"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:244
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:432
 msgid "Stay on the form"
 msgstr "フォームにとどまる"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:244
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:432
 msgid "A message with links to the cart and checkout"
 msgstr "カートとチェックアウトへのリンク付きメッセージ"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:245
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:433
 msgid "Open the cart"
 msgstr "カートを開く"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:245
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:433
 msgid "Buyers check the cart before paying"
 msgstr "買い物客は支払い前にカートを確認します"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:246
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:434
 msgid "Go to checkout"
 msgstr "チェックアウトへ進む"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:246
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:434
 msgid "The fastest way to place the order"
 msgstr "最も早く注文できる方法"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:249
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:437
 msgid "Shop order"
 msgstr "ストアの並び順"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:265 src/Addons/QuickOrder/QuickOrderSettingsSection.php:307
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:457 src/Addons/QuickOrder/QuickOrderSettingsSection.php:424
 msgid "Log in to use the quick order form."
 msgstr "クイック注文フォームを利用するにはログインしてください。"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:266 src/Addons/QuickOrder/QuickOrderSettingsSection.php:310
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:458 src/Addons/QuickOrder/QuickOrderSettingsSection.php:427
 msgid "The quick order form is available to business accounts."
 msgstr "クイック注文フォームは法人アカウントでご利用いただけます。"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:336
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:470
+msgid "Everything this customer may buy"
+msgstr "このお客様が購入できるすべての商品"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:471
+msgid "Your trade range, for example"
+msgstr "例: 取扱商品の一覧"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:472
+msgid "Chosen products"
+msgstr "選択した商品"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:472
+msgid "A short list buyers reorder"
+msgstr "再注文されやすい少数の商品リスト"
+
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:577
 msgid "Loading the quick order form settings…"
 msgstr "クイック注文フォームの設定を読み込んでいます…"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:411 src/Addons/QuickOrder/QuickOrderCustomizer.php:601
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:656 src/Addons/QuickOrder/QuickOrderCustomizer.php:856
 msgid "This is a preview: nothing is added to the cart or the quote list."
 msgstr "これはプレビューです。カートや見積もりリストには何も追加されません。"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:412
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:657
 msgid "This is a preview: nothing is added. After adding, buyers go to the cart."
 msgstr "これはプレビューです。何も追加されません。追加後、買い物客はカートに移動します。"
 
-#: src/Addons/QuickOrder/QuickOrderCustomizer.php:413
+#: src/Addons/QuickOrder/QuickOrderCustomizer.php:658
 msgid "This is a preview: nothing is added. After adding, buyers go to checkout."
 msgstr "これはプレビューです。何も追加されません。追加後、買い物客はチェックアウトに移動します。"
 
 #. translators: %s: link to the Quick Order settings
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:114
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:163
+#, php-format
+msgid "This quick order form no longer exists, so shoppers see nothing here. Choose another form in the block settings, or change the shortcode. %s (only store managers see this note)."
+msgstr "このクイック注文フォームは存在しないため、買い物客にはここに何も表示されません。ブロックの設定で別のフォームを選択するか、ショートコードを変更してください。%s（このメモはストア管理者にのみ表示されます）。"
+
+#. translators: %s: link to the Quick Order settings
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:165
+#, php-format
+msgid "The shortcode names a quick order form that does not exist, so shoppers see nothing here. Use form=\"main\" or a form's number. %s (only store managers see this note)."
+msgstr "このショートコードで指定されたクイック注文フォームは存在しないため、買い物客にはここに何も表示されません。form=\"main\" またはフォームの番号を使用してください。%s（このメモはストア管理者にのみ表示されます）。"
+
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:166 src/Blocks/quick-order/index.js:67
+msgid "Quick Order settings"
+msgstr "クイック注文設定"
+
+#. translators: %s: link to the Quick Order settings
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:189
 #, php-format
 msgid "The quick order form is switched off, so shoppers do not see it. %s (only store managers see this note)."
 msgstr "クイック注文フォームがオフになっているため、買い物客には表示されません。%s（このメモはストア管理者にのみ表示されます）。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:115
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:190
 msgid "Switch it on"
 msgstr "オンにする"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:178 src/Addons/RequestAQuote/build/index.js:4
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:266 src/Addons/RequestAQuote/build/index.js:4
 msgid "Searching…"
 msgstr "検索中…"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:179
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:267
 msgid "No products match your search."
 msgstr "検索条件に一致する商品がありません。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:180
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:268
 msgid "Choose an option"
 msgstr "オプションを選択"
 
 #. translators: %s: product name
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:182
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:270
 #, php-format
 msgid "Options for %s"
 msgstr "%sのオプション"
 
 #. translators: %s: product SKU
 #. translators: %s: SKU
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:184 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:184
-#, php-format
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:272 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:184 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:3 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:12
+#, php-format, js-format
 msgid "SKU: %s"
 msgstr "SKU：%s"
 
 #. translators: %s: product name
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:186 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:176
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:274 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:176 src/Addons/RequestAQuote/views/admin/request-items.php:77
 #, php-format
 msgid "Quantity of %s"
 msgstr "%sの数量"
 
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:275 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:177
+msgid "Decrease quantity"
+msgstr "数量を減らす"
+
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:276 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:178
+msgid "Increase quantity"
+msgstr "数量を増やす"
+
 #. translators: %s: product name
 #. translators: %s: id of a product or category that no longer exists
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:188 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:174 src/Addons/RequestAQuote/build/index.js:6 src/Addons/RequestAQuote/build/index.js:12
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:278 src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:174 src/Addons/RequestAQuote/build/index.js:6 src/Addons/RequestAQuote/build/index.js:12
 #, php-format, js-format
 msgid "Remove %s"
 msgstr "%sを削除"
 
 #. translators: %d: number of items
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:190
-#, php-format
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:280 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:5
+#, php-format, js-format
 msgid "%d items"
 msgstr "%d個"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:191
+#. translators: %d: number of items
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:281 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:5
 msgid "1 item"
 msgstr "1個"
 
 #. translators: 1: quantity to add, 2: unit price at the next tier
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:193
-#, php-format
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:283 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:10
+#, php-format, js-format
 msgid "Add %1$d more for %2$s each"
 msgstr "あと%1$d個で、1個あたり%2$s"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:194 src/Addons/RequestAQuote/build/index.js:3
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:284 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:10 src/Addons/RequestAQuote/build/index.js:3
 msgid "Best price reached"
 msgstr "最安価格に到達しました"
 
 #. translators: %d: quantity in the cart
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:196
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:286
 #, php-format
 msgid "%d already in your cart"
 msgstr "カートにすでに%d個あります"
 
 #. translators: %d: minimum quantity
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:198
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:288
 #, php-format
 msgid "Minimum %d"
 msgstr "最小%d"
 
 #. translators: %d: pack size
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:200
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:290
 #, php-format
 msgid "In packs of %d"
 msgstr "%d個入りパック"
 
+#. translators: %d: minimum quantity of a product, counted over all its options
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:292
+#, php-format
+msgid "Minimum %d in any mix of options"
+msgstr "オプションの組み合わせを問わず最低 %d 個"
+
+#. translators: 1: quantity still to add, 2: minimum quantity
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:294 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:7
+#, php-format, js-format
+msgid "Add %1$d more to reach the minimum of %2$d."
+msgstr "最低数量 %2$d に達するには、あと %1$d 個追加してください。"
+
+#. translators: 1: quantity still to add, 2: minimum quantity, 3: product name
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:296
+#, php-format
+msgid "Add %1$d more of %3$s to reach its minimum of %2$d."
+msgstr "%3$s の最低数量 %2$d に達するには、あと %1$d 個追加してください。"
+
+#. translators: %d: minimum quantity
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:298 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:7
+#, php-format, js-format
+msgid "Minimum of %d reached."
+msgstr "最低数量 %d に達しました。"
+
+#. translators: %s: unit price
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:300
+#, php-format
+msgid "%s each"
+msgstr "1 個あたり %s"
+
 #. translators: %d: maximum quantity
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:202
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:302
 #, php-format
 msgid "Up to %d"
 msgstr "最大%d"
 
 #. translators: %d: the quantity the line was changed to
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:204
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:304
 #, php-format
 msgid "Changed to %d to match the order rules"
 msgstr "注文ルールに合わせて%dに変更しました"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:205
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:305
 msgid "Adding to cart…"
 msgstr "カートに追加中…"
 
 #. translators: %d: number of products
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:207
-#, php-format
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:307 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+#, php-format, js-format
 msgid "%d products added to your cart."
 msgstr "%d個の商品をカートに追加しました。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:208
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:308
 msgid "1 product added to your cart."
 msgstr "1個の商品をカートに追加しました。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:209
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:309
 msgid "Some products were not added. See the messages in the order."
 msgstr "追加されなかった商品があります。注文内のメッセージをご確認ください。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:210 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:310 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1
 msgid "View cart"
 msgstr "カートを見る"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:211 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:311 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1
 msgid "Checkout"
 msgstr "チェックアウト"
 
 #. translators: %s: list of SKUs
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:213
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:313
 #, php-format
 msgid "Not found: %s"
 msgstr "見つかりません：%s"
 
 #. translators: %d: number of products
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:215
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:315
 #, php-format
 msgid "%d products added to the order."
 msgstr "%d個の商品を注文に追加しました。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:216
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:316
 msgid "Paste at least one line: a SKU, then a quantity."
 msgstr "少なくとも1行貼り付けてください。SKU、数量の順に入力します。"
 
 #. translators: %s: the SKUs of the lines without a quantity.
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:218
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:318
 #, php-format
 msgid "No quantity on the line, 1 added: %s"
 msgstr "数量の入力がない行は 1 点として追加しました: %s"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:219
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:319
 msgid "Something went wrong. Try again."
 msgstr "問題が発生しました。もう一度お試しください。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:220 views/frontend/quick-order/form.php:100
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:320 views/frontend/quick-order/form.php:100
 msgid "Loading products…"
 msgstr "商品を読み込み中…"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:221
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:321
 msgid "There are no products to order here yet."
 msgstr "注文できる商品がまだありません。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:222
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:322
 msgid "Your unfinished order was restored."
 msgstr "未完了の注文を復元しました。"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:223
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:323
 msgid "Clear"
 msgstr "クリア"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:224
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:324
 msgid "Added to your cart. Opening the cart…"
 msgstr "カートに追加しました。カートを開いています…"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:225
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:325
 msgid "Added to your cart. Opening checkout…"
 msgstr "カートに追加しました。チェックアウトを開いています…"
 
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:286 src/Addons/RequestAQuote/build/index.js:6
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:370 src/Addons/RequestAQuote/build/index.js:6
 msgid "(no title)"
 msgstr "（タイトルなし）"
 
 #. translators: %s: title of the My Account tab
-#: src/Addons/QuickOrder/QuickOrderDisplay.php:295
+#: src/Addons/QuickOrder/QuickOrderDisplay.php:379
 #, php-format
 msgid "My Account: %s"
 msgstr "マイアカウント: %s"
 
-#: src/Addons/QuickOrder/QuickOrderEndpoints.php:76
+#: src/Addons/QuickOrder/QuickOrderEndpoints.php:81
 msgid "Add a quantity to at least one product."
 msgstr "少なくとも1つの商品に数量を入力してください。"
 
-#: src/Addons/QuickOrder/QuickOrderEndpoints.php:85
+#: src/Addons/QuickOrder/QuickOrderEndpoints.php:90 src/Addons/QuickOrder/QuickOrderForms.php:277
 msgid "The quick order form is not available."
 msgstr "クイック注文フォームは利用できません。"
 
-#: src/Addons/QuickOrder/QuickOrderEndpoints.php:98 src/Addons/RequestAQuote/QuoteList/QuoteListEndpoints.php:58
+#: src/Addons/QuickOrder/QuickOrderEndpoints.php:103 src/Addons/RequestAQuote/QuoteList/QuoteListEndpoints.php:58
 msgid "Your session has expired. Reload the page and try again."
 msgstr "セッションの有効期限が切れました。ページを再読み込みして、もう一度お試しください。"
 
-#: src/Addons/QuickOrder/QuickOrderService.php:556
+#: src/Addons/QuickOrder/QuickOrderForms.php:149 src/Addons/QuickOrder/QuickOrderSettingsSection.php:80 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Blocks/quick-order/index.js:50
+msgid "Quick order form"
+msgstr "クイック注文フォーム"
+
+#. translators: %d: form number
+#: src/Addons/QuickOrder/QuickOrderForms.php:159 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, php-format, js-format
+msgid "Quick order form %d"
+msgstr "クイック注文フォーム %d"
+
+#. translators: 1: form name, 2: form number
+#: src/Addons/QuickOrder/QuickOrderForms.php:409
+#, php-format
+msgid "%1$s (form %2$d)"
+msgstr "%1$s（フォーム %2$d）"
+
+#: src/Addons/QuickOrder/QuickOrderService.php:670
 msgid "This product is not available."
 msgstr "この商品は利用できません。"
 
-#: src/Addons/QuickOrder/QuickOrderService.php:570
+#: src/Addons/QuickOrder/QuickOrderService.php:684
 msgid "Choose the options of this product on its page."
 msgstr "この商品のオプションは商品ページで選択してください。"
 
-#: src/Addons/QuickOrder/QuickOrderService.php:586
+#: src/Addons/QuickOrder/QuickOrderService.php:700
 msgid "This product could not be added to the cart."
 msgstr "この商品をカートに追加できませんでした。"
 
-#: src/Addons/QuickOrder/QuickOrderSettings.php:75
+#: src/Addons/QuickOrder/QuickOrderSettings.php:86
+msgid "Your settings were saved, but the form for the page was not found."
+msgstr "設定は保存されましたが、このページ用のフォームが見つかりませんでした。"
+
+#: src/Addons/QuickOrder/QuickOrderSettings.php:92
 msgid "Your settings were saved, but you are not allowed to create pages."
 msgstr "設定は保存されましたが、ページを作成する権限がありません。"
 
 #. translators: %s: page title
-#: src/Addons/QuickOrder/QuickOrderSettings.php:84
+#: src/Addons/QuickOrder/QuickOrderSettings.php:101
 #, php-format
 msgid "Page \"%s\" created."
 msgstr "ページ「%s」を作成しました。"
 
-#: src/Addons/QuickOrder/QuickOrderSettings.php:86 src/Addons/RequestAQuote/QuoteList/QuoteListEndpoints.php:183 src/Addons/RequestAQuote/build/index.js:4 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/QuickOrder/QuickOrderSettings.php:103 src/Addons/RequestAQuote/QuoteList/QuoteListEndpoints.php:183 src/Addons/RequestAQuote/build/index.js:4 src/Addons/RequestAQuote/build/index.js:13
 msgid "The page could not be created."
 msgstr "ページを作成できませんでした。"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:45
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:66
 msgid "Quick Order"
 msgstr "クイック注文"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:55
-msgid "Quick order form"
-msgstr "クイック注文フォーム"
-
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:56
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:81
 msgid "A one-page order form for bulk and repeat buyers. Every line shows the price the customer gets at that quantity, with their role and customer prices, quantity steps and limits applied."
 msgstr "まとめ買いやリピート購入のお客様向けの1ページ注文フォームです。各行には、その数量で顧客に適用される価格が表示され、役割価格、顧客価格、数量ステップ、制限が反映されます。"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:62
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:87
 msgid "Enable the quick order form"
 msgstr "クイック注文フォームを有効にする"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:66
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:91
 msgid "Shows the form where you place it (a block, the shortcode or a page) and runs its product search and add to cart. Switch it on to see and set up the options below; nothing goes live until you save."
 msgstr "配置した場所（ブロック、ショートコード、ページ）にフォームを表示し、商品検索とカートへの追加を実行します。オンにすると下のオプションを確認、設定できます。保存するまで公開されません。"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:71 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:102 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Form settings"
 msgstr "フォーム設定"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:267 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:384 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
 msgid "Add to cart"
 msgstr "カートに追加"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:268
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:385 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Search by product name or SKU"
 msgstr "商品名またはSKUで検索"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:269
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:386
 msgid "Search for a product above, or paste a list, to start your order."
 msgstr "上で商品を検索するか、リストを貼り付けて、注文を始めてください。"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:270 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:67 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:262 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:326 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:64 src/Addons/RequestAQuote/views/emails/customer-quote-request.php:60 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:44 src/Addons/RequestAQuote/views/emails/plain/customer-quote-request.php:40 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:387 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:64 src/Addons/RequestAQuote/views/emails/customer-quote-request.php:60 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:44 src/Addons/RequestAQuote/views/emails/plain/customer-quote-request.php:40 src/Addons/RequestAQuote/views/emails/quote-details.php:33 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:189 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
 msgid "Product"
 msgstr "製品"
 
-#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:273 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:265 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:329 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:385 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:92 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:106 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:59 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:68 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:3
+#: src/Addons/QuickOrder/QuickOrderSettingsSection.php:390 src/Addons/RequestAQuote/views/admin/request-items.php:28 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:92 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:106 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:59 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:68 src/Addons/RequestAQuote/views/emails/quote-details.php:36 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:29 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:56 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:192 src/Addons/LayoutConfigurator/build/index.js:1 src/Addons/LayoutConfigurator/build/index.js:124 src/Addons/LayoutConfigurator/build/order-rules-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:3
 msgid "Total"
 msgstr "合計"
 
@@ -3897,306 +4091,436 @@ msgstr "合計"
 msgid "Quote form %d"
 msgstr "見積もりフォーム %d"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:56
-msgid "Create a WooCommerce order from this request? Unsaved changes to quantities and prices are saved first."
-msgstr "このリクエストからWooCommerceの注文を作成しますか？数量と価格の未保存の変更は、先に保存されます。"
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:59
+msgid "Create a quote from this request? Unsaved changes to quantities and prices are saved first."
+msgstr "このリクエストから見積もりを作成しますか？数量と価格の未保存の変更は先に保存されます。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:64
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:67
 msgid "Customer Request"
 msgstr "お客様のご要望"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:70 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:778 views/addons/user-based-pricing/user.php:41 src/Addons/RequestAQuote/build/index.js:1 src/Addons/Tools/build/index.js:8
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:70
+msgid "Requested items"
+msgstr "リクエストされた商品"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:70
+msgid "Requested item"
+msgstr "リクエストされた商品"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:73 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:686 views/addons/user-based-pricing/user.php:41 src/Addons/RequestAQuote/build/index.js:1 src/Addons/Tools/build/index.js:8
 msgid "Customer"
 msgstr "お客様"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:73 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:142
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:76 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:193
 msgid "Notes"
 msgstr "メモ"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:76
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:79
 msgid "Quote Actions"
 msgstr "見積もりアクション"
 
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:82
+msgid "History"
+msgstr "履歴"
+
+#. translators: 1: date, 2: time
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:99
+#, php-format
+msgid "Received on %1$s at %2$s."
+msgstr "%1$s %2$s に受信しました。"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:146
+msgid "Opened by the store."
+msgstr "ストアがリクエストを開きました。"
+
 #. translators: %s: request number
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:119 src/Addons/RequestAQuote/build/index.js:1
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:170 src/Addons/RequestAQuote/views/admin/quote-order-box.php:34 src/Addons/RequestAQuote/build/index.js:1
 #, php-format, js-format
 msgid "Request #%s"
 msgstr "リクエスト #%s"
 
 #. translators: 1: date, 2: time
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:129
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:180
 #, php-format
 msgid "received %1$s at %2$s"
 msgstr "%1$s %2$sに受信"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:144
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:195
 msgid "For you and your team: what was agreed, when to follow up."
 msgstr "ご自身とチーム向けのメモです。合意した内容や、フォローアップの時期などを記録します。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:145
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:196
 msgid "The customer never sees these notes."
 msgstr "このメモは顧客には表示されません。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:154
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:205
 msgid "Open"
 msgstr "開く"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:254 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:360
-msgid "Product not found."
-msgstr "製品が見つかりません。"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:264 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:295 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:328 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:373 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:102 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:67
-msgid "Unit Price"
-msgstr "単価"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:279 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:356 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:50 src/Addons/RequestAQuote/views/emails/customer-quote-request.php:50
-msgid "SKU:"
-msgstr "SKU:"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:405
-msgid "Converted to Order:"
-msgstr "注文に変換:"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:416 src/Addons/RequestAQuote/build/index.js:1
-msgid "Convert to Order"
-msgstr "注文に変換"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:430
-msgid "Status:"
-msgstr "状態："
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:434 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:857
-msgid "Unread"
-msgstr "未読"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:435 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:858
-msgid "Read"
-msgstr "読む"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:440 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:859
-msgid "Converted"
-msgstr "変換された"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:454
-msgid "Submitted via Form:"
-msgstr "フォーム経由で送信:"
-
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:460 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:293 src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:12 src/Addons/RequestAQuote/build/index.js:13
 msgid "Unnamed Form"
 msgstr "名前のないフォーム"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:478
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:299
+msgid "Started by the store on the order screen"
+msgstr "ストアが注文画面から開始"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:301
+msgid "Sent from the quote list"
+msgstr "見積もりリストから送信"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:301
+msgid "Sent for one product"
+msgstr "1つの商品について送信"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:339
+msgid "Unknown product"
+msgstr "不明な商品"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:355
+msgid "Product not found."
+msgstr "製品が見つかりません。"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:386
+#, php-format
+msgid "Quote prepared as order #%s, not sent yet. Check the prices, shipping and tax there, then send it."
+msgstr "見積もりを注文 #%s として準備しました。まだ送信していません。注文画面で価格、配送料、税を確認してから送信してください。"
+
+#. translators: 1: quote number, 2: total, 3: date
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:393
+#, php-format
+msgid "Quote #%1$s sent: %2$s, valid until %3$s."
+msgstr "見積もり #%1$s を送信しました: %2$s、有効期限 %3$s。"
+
+#. translators: 1: quote number, 2: total
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:395
+#, php-format
+msgid "Quote #%1$s sent: %2$s, no end date."
+msgstr "見積もり #%1$s を送信しました: %2$s、有効期限なし。"
+
+#. translators: 1: order number, 2: order status, 3: total
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:400
+#, php-format
+msgid "Order #%1$s: %2$s, %3$s."
+msgstr "注文 #%1$s: %2$s、%3$s。"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:405
+msgid "View the quote as the customer sees it"
+msgstr "お客様に表示される見積もりを見る"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:409 src/Addons/RequestAQuote/views/emails/admin-quote-declined.php:39
+msgid "Open the quote"
+msgstr "見積もりを開く"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:409 src/Addons/RequestAQuote/build/index.js:1
+msgid "Open the order"
+msgstr "注文を開く"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:415
+#, php-format
+msgid "Order #%s no longer exists."
+msgstr "注文 #%s は存在しなくなりました。"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:420
+msgid "Creates the quote as a WooCommerce order in the Quote status. Change products, prices, shipping and tax there, then send it to the customer to accept and pay."
+msgstr "WooCommerce の注文として、ステータス「見積もり」で見積もりを作成します。商品、価格、配送料、税は注文画面で変更し、その後お客様に送信して承認とお支払いをしていただきます。"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:423
+msgid "Create quote"
+msgstr "見積もりを作成"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:458
+msgid "Status:"
+msgstr "状態："
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:466
+msgid "Rejected cancels the quote, so the customer can no longer accept it."
+msgstr "「却下済み」にすると見積もりが取り消され、お客様は承認できなくなります。"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:479
 msgid "Save Quote"
 msgstr "見積書の保存"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:512
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:513
 msgid "Guest"
 msgstr "ゲスト"
 
 #. translators: %s: request number
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:541
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:542
 #, php-format
 msgid "Your quote request #%s"
 msgstr "お客様の見積もりリクエスト #%s"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:545
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:546
 msgid "Reply by e-mail"
 msgstr "メールで返信"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:552
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:553
 msgid "View Profile"
 msgstr "プロフィールを見る"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:558
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:559
 msgid "Guest User"
 msgstr "ゲストユーザー"
 
-#. translators: %s: link to the quote request
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:708
+#. translators: 1: old status, 2: new status
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:642 src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:882
 #, php-format
-msgid "Created from quote request %s."
-msgstr "見積もりリクエスト%sから作成されました。"
+msgid "Status changed from %1$s to %2$s."
+msgstr "ステータスを %1$s から %2$s に変更しました。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:777 src/Addons/RequestAQuote/build/index.js:1
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:685 src/Addons/RequestAQuote/build/index.js:1
 msgid "Request"
 msgstr "リクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:780
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:688
 msgid "Value"
 msgstr "値"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:782
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:690
 msgid "Received"
 msgstr "受信日時"
 
 #. translators: %d: number of other products.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:833
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:741
 #, php-format
 msgid "+ %d more product"
 msgid_plural "+ %d more products"
 msgstr[0] "+ 他%d個の商品"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:882
+#. translators: %s: date
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:759 src/Addons/RequestAQuote/views/frontend/quotes/pay-page-panel.php:33
+#, php-format
+msgid "valid until %s"
+msgstr "有効期限 %s"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:799
 msgid "Filter by product"
 msgstr "製品でフィルタリングする"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:884
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:801
 msgid "Show all products"
 msgstr "すべての製品を表示"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:933
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:850
 msgid "Mark as Unread"
 msgstr "未読としてマークする"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:934
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:851
 msgid "Mark as Read"
 msgstr "既読としてマーク"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:935
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:852
 msgid "Mark as Rejected"
 msgstr "拒否済みとしてマークする"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:982
-msgid "Enter a unit price, then click Convert to Order again. Your other changes are saved."
-msgstr "単価を入力してから、もう一度「注文に変換」をクリックしてください。その他の変更は保存されています。"
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:915 src/Addons/RequestAQuote/Quotes/QuoteService.php:73
+msgid "Enter a unit price for every product, then click Create quote again. Your other changes are saved."
+msgstr "すべての商品に単価を入力してから、もう一度「見積もりを作成」をクリックしてください。その他の変更は保存されています。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:984
-msgid "The product in this quote no longer exists, so it cannot be converted to an order."
-msgstr "この見積もりの商品は存在しなくなったため、注文に変換できません。"
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:917 src/Addons/RequestAQuote/Quotes/QuoteService.php:69 src/Addons/RequestAQuote/Quotes/QuoteService.php:80
+msgid "A product in this request no longer exists, so no quote can be made from it."
+msgstr "このリクエストに含まれる商品が存在しなくなったため、見積もりを作成できません。"
 
 #. translators: %s: number of quotes.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:999
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:932
 #, php-format
 msgid "%s quote marked as unread."
 msgid_plural "%s quotes marked as unread."
 msgstr[0] "%s 件の見積もりを未読にしました。"
 
 #. translators: %s: number of quotes.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:1003
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:936
 #, php-format
 msgid "%s quote marked as read."
 msgid_plural "%s quotes marked as read."
 msgstr[0] "%s 件の見積もりを既読にしました。"
 
 #. translators: %s: number of quotes.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:1007
+#: src/Addons/RequestAQuote/CPT/QuoteRequestAdmin.php:940
 #, php-format
 msgid "%s quote marked as rejected."
 msgid_plural "%s quotes marked as rejected."
 msgstr[0] "%s 件の見積もりを却下済みにしました。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:38
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:85
 msgctxt "post type general name"
 msgid "Quote Requests"
 msgstr "見積もりリクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:39
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:86
 msgctxt "post type singular name"
 msgid "Quote Request"
 msgstr "見積依頼"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:40
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:87
 msgctxt "admin menu"
 msgid "Quote Requests"
 msgstr "見積もりリクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:41
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:88
 msgctxt "add new on admin bar"
 msgid "Quote Request"
 msgstr "見積依頼"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:42
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:89
 msgctxt "quote request"
 msgid "Add New"
 msgstr "新規追加"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:43
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:90
 msgid "Add New Quote Request"
 msgstr "新しい見積リクエストを追加"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:44 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:87
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:91 src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:87
 msgid "New Quote Request"
 msgstr "新規見積リクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:45
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:92
 msgid "Edit Quote Request"
 msgstr "見積依頼の編集"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:46
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:93
 msgid "View Quote Request"
 msgstr "見積依頼を見る"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:47
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:94
 msgid "All Quote Requests"
 msgstr "すべての見積もりリクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:48
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:95
 msgid "Search Quote Requests"
 msgstr "見積もりリクエストの検索"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:49
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:96
 msgid "No quote requests found."
 msgstr "見積もりリクエストが見つかりませんでした。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:50
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:97
 msgid "No quote requests found in Trash."
 msgstr "ゴミ箱に見積もりリクエストが見つかりません。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:55
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:102
 msgid "Quote Requests."
 msgstr "見積もりリクエスト。"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:82 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:169 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:178 src/Addons/RequestAQuote/build/index.js:1
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:129 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:242 src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:251 src/Addons/RequestAQuote/build/index.js:1
 msgid "Quote Requests"
 msgstr "見積もりリクエスト"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:126 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:191 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3
 msgctxt "quote request status"
 msgid "Unread"
 msgstr "未読"
 
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:192 src/Addons/RequestAQuote/build/index.js:1
+msgctxt "quote request status"
+msgid "Read"
+msgstr "読む"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:193
+msgctxt "quote request status"
+msgid "Quote sent"
+msgstr "見積もり送信済み"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:194
+msgctxt "quote request status"
+msgid "Accepted"
+msgstr "承認済み"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:195
+msgctxt "quote request status"
+msgid "Ordered"
+msgstr "注文済み"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:196
+msgctxt "quote request status"
+msgid "Declined"
+msgstr "辞退済み"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:197
+msgctxt "quote request status"
+msgid "Expired"
+msgstr "期限切れ"
+
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:198
+msgctxt "quote request status"
+msgid "Rejected"
+msgstr "拒否されました"
+
 #. translators: %s: number of requests.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:132
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:209
 #, php-format
 msgid "Unread <span class=\"count\">(%s)</span>"
 msgid_plural "Unread <span class=\"count\">(%s)</span>"
 msgstr[0] "未読 <span class=\"count\">(%s)</span>"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:136 src/Addons/RequestAQuote/build/index.js:1
-msgctxt "quote request status"
-msgid "Read"
-msgstr "読む"
-
 #. translators: %s: number of requests.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:142
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:211
 #, php-format
 msgid "Read <span class=\"count\">(%s)</span>"
 msgid_plural "Read <span class=\"count\">(%s)</span>"
 msgstr[0] "既読 <span class=\"count\">(%s)</span>"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:146 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3
-msgctxt "quote request status"
-msgid "Converted"
-msgstr "変換された"
+#. translators: %s: number of requests.
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:213
+#, php-format
+msgid "Quote sent <span class=\"count\">(%s)</span>"
+msgid_plural "Quote sent <span class=\"count\">(%s)</span>"
+msgstr[0] "見積もり送信済み <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of requests.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:152
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:215
 #, php-format
-msgid "Converted <span class=\"count\">(%s)</span>"
-msgid_plural "Converted <span class=\"count\">(%s)</span>"
-msgstr[0] "成約済み <span class=\"count\">(%s)</span>"
+msgid "Accepted <span class=\"count\">(%s)</span>"
+msgid_plural "Accepted <span class=\"count\">(%s)</span>"
+msgstr[0] "承認済み <span class=\"count\">(%s)</span>"
 
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:156
-msgctxt "quote request status"
-msgid "Rejected"
-msgstr "拒否されました"
+#. translators: %s: number of requests.
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:217
+#, php-format
+msgid "Ordered <span class=\"count\">(%s)</span>"
+msgid_plural "Ordered <span class=\"count\">(%s)</span>"
+msgstr[0] "注文済み <span class=\"count\">(%s)</span>"
+
+#. translators: %s: number of requests.
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:219
+#, php-format
+msgid "Declined <span class=\"count\">(%s)</span>"
+msgid_plural "Declined <span class=\"count\">(%s)</span>"
+msgstr[0] "辞退済み <span class=\"count\">(%s)</span>"
+
+#. translators: %s: number of requests.
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:221
+#, php-format
+msgid "Expired <span class=\"count\">(%s)</span>"
+msgid_plural "Expired <span class=\"count\">(%s)</span>"
+msgstr[0] "期限切れ <span class=\"count\">(%s)</span>"
 
 #. translators: %s: number of unread requests.
-#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:173
+#: src/Addons/RequestAQuote/CPT/QuoteRequestCPT.php:246
 #, php-format
 msgid "%s unread request"
 msgid_plural "%s unread requests"
 msgstr[0] "未読のリクエスト %s 件"
+
+#: src/Addons/RequestAQuote/Emails/AbstractQuoteOrderEmail.php:99
+msgid "Sample reason: we found a better price elsewhere."
+msgstr "サンプルの理由: 他店でより安い価格が見つかったため。"
+
+#: src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:14 src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:61
+msgid "Quote declined"
+msgstr "見積もりの辞退"
+
+#: src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:15
+msgid "Sent to the store when a customer declines a quote, with the reason they gave."
+msgstr "お客様が見積もりを辞退したときに、その理由を添えてストアに送信されます。"
+
+#: src/Addons/RequestAQuote/Emails/AdminQuoteDeclinedEmail.php:57
+msgid "[{site_title}] {customer_name} declined quote #{quote_number}"
+msgstr "[{site_title}] {customer_name} 様が見積もり #{quote_number} を辞退しました"
 
 #: src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:15
 msgid "Quote Request (Admin)"
@@ -4222,7 +4546,7 @@ msgstr "これは電子メールの件名を制御します。デフォルトの
 msgid "This controls the main heading contained within the email notification. Leave blank to use the default heading: "
 msgstr "これは、電子メール通知に含まれる主要な見出しを制御します。デフォルトの見出しを使用するには、空白のままにします。"
 
-#: src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:159 src/Addons/RequestAQuote/Emails/CustomerQuoteEmail.php:142
+#: src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:159 src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:102 src/Addons/RequestAQuote/Emails/CustomerQuoteEmail.php:142
 msgid "Sample Product"
 msgstr "サンプル品"
 
@@ -4233,6 +4557,22 @@ msgstr "サンプル名"
 #: src/Addons/RequestAQuote/Emails/AdminQuoteEmail.php:187 src/Addons/RequestAQuote/Emails/CustomerQuoteEmail.php:170
 msgid "Sample Email"
 msgstr "サンプルメール"
+
+#: src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:17
+msgid "Quote request waiting"
+msgstr "見積もりリクエスト待機中"
+
+#: src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:18
+msgid "Sent to the store when a quote request has had no quote for a while. Set the number of hours in the Request a Quote settings."
+msgstr "見積もりリクエストに対してしばらく見積もりが送られていない場合にストアへ送信されます。時間数は「見積もりを依頼する」の設定で指定します。"
+
+#: src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:119
+msgid "[{site_title}] Quote request #{quote_number} is waiting for a reply"
+msgstr "[{site_title}] 見積もりリクエスト #{quote_number} が返信待ちです"
+
+#: src/Addons/RequestAQuote/Emails/AdminRequestWaitingEmail.php:123
+msgid "A quote request is waiting"
+msgstr "見積もりリクエストが待機中です"
 
 #: src/Addons/RequestAQuote/Emails/CustomerQuoteEmail.php:14
 msgid "Quote Request (Customer)"
@@ -4249,6 +4589,62 @@ msgstr "[{site_title}] お客様の見積もりリクエスト #{quote_number}�
 #: src/Addons/RequestAQuote/Emails/CustomerQuoteEmail.php:80
 msgid "Quote Request Received"
 msgstr "見積依頼を受け取りました"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteExpiredEmail.php:14
+msgid "Quote expired"
+msgstr "見積もりの期限切れ"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteExpiredEmail.php:15
+msgid "Sent to the customer when their quote expires without being accepted."
+msgstr "お客様の見積もりが承認されないまま期限切れになったときに、お客様へ送信されます。"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteExpiredEmail.php:26
+msgid "[{site_title}] Your quote #{quote_number} has expired"
+msgstr "[{site_title}] お客様の見積もり #{quote_number} は期限切れです"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteExpiredEmail.php:30
+msgid "Your quote has expired"
+msgstr "お客様の見積もりは期限切れです"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteExpiredEmail.php:34
+msgid "Still interested? Reply to this e-mail and we will send you a new quote."
+msgstr "まだご検討中ですか？このメールに返信していただければ、新しい見積もりをお送りします。"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteReminderEmail.php:14
+msgid "Quote reminder"
+msgstr "見積もりのリマインダー"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteReminderEmail.php:15
+msgid "Sent to the customer a few days before their quote expires, if they have not answered yet. Set the number of days in the Request a Quote settings."
+msgstr "見積もりの期限が切れる数日前に、まだ返答がない場合にお客様へ送信されます。日数は「見積もりを依頼する」の設定で指定します。"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteReminderEmail.php:26
+msgid "[{site_title}] Your quote #{quote_number} is valid until {valid_until}"
+msgstr "[{site_title}] お客様の見積もり #{quote_number} の有効期限は {valid_until} です"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteReminderEmail.php:30
+msgid "A reminder about your quote"
+msgstr "見積もりに関するリマインダー"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteReminderEmail.php:34 src/Addons/RequestAQuote/Emails/CustomerQuoteSentEmail.php:34
+msgid "Questions about the quote? Just reply to this e-mail."
+msgstr "見積もりについてご不明な点があれば、このメールに返信してください。"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteSentEmail.php:14
+msgid "Quote sent"
+msgstr "見積もり送信"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteSentEmail.php:15
+msgid "Sent to the customer with their quote: the products, prices, end date and the buttons to accept and pay or decline it."
+msgstr "見積もりとともにお客様へ送信されます。商品、価格、有効期限、承認とお支払い、または辞退のボタンが含まれます。"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteSentEmail.php:26
+msgid "[{site_title}] Your quote #{quote_number} is ready"
+msgstr "[{site_title}] お客様の見積もり #{quote_number} をお送りします"
+
+#: src/Addons/RequestAQuote/Emails/CustomerQuoteSentEmail.php:30
+msgid "Your quote is ready"
+msgstr "見積もりのご用意ができました"
 
 #: src/Addons/RequestAQuote/Frontend/Adapters/AddToCartAdapter.php:82
 msgid "This product is available on request only. Please request a quote for it on the product page."
@@ -4309,7 +4705,7 @@ msgid "Your quote request has been submitted successfully!"
 msgstr "見積もりリクエストは正常に送信されました。"
 
 #. translators: 1: the first product's name, 2: how many other products.
-#: src/Addons/RequestAQuote/Frontend/API/SubmitQuoteEndpoint.php:386 src/Addons/RequestAQuote/Models/QuoteRequest.php:372
+#: src/Addons/RequestAQuote/Frontend/API/SubmitQuoteEndpoint.php:386 src/Addons/RequestAQuote/Models/QuoteRequest.php:388
 #, php-format
 msgid "%1$s and %2$d more product"
 msgid_plural "%1$s and %2$d more products"
@@ -4418,7 +4814,7 @@ msgstr "エラーが発生しました。"
 msgid "Your request could not be sent. Check your connection and try again."
 msgstr "リクエストを送信できませんでした。接続を確認して、もう一度お試しください。"
 
-#: src/Addons/RequestAQuote/Frontend/QuoteFormDisplay.php:442 src/Addons/RequestAQuote/views/frontend/quote-list-drawer.php:24 src/Addons/RequestAQuote/views/frontend/quote-modal.php:34
+#: src/Addons/RequestAQuote/Frontend/QuoteFormDisplay.php:442 src/Addons/RequestAQuote/views/frontend/quote-list-drawer.php:24 src/Addons/RequestAQuote/views/frontend/quote-modal.php:34 views/admin/tips/multicurrency-hint.php:32
 msgid "Close"
 msgstr "閉じる"
 
@@ -4566,11 +4962,11 @@ msgstr "フォーム: %s"
 msgid "Form: none"
 msgstr "フォーム: なし"
 
-#: src/Addons/RequestAQuote/Models/QuoteRequest.php:125
+#: src/Addons/RequestAQuote/Models/QuoteRequest.php:127 src/Addons/RequestAQuote/Quotes/QuoteService.php:560
 msgid "Quote Request"
 msgstr "見積依頼"
 
-#: src/Addons/RequestAQuote/Models/RequestQuoteForm.php:47 src/Addons/RequestAQuote/RequestAQuoteAddon.php:8 src/Admin/WelcomePage/WelcomePage.php:245 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13
+#: src/Addons/RequestAQuote/Models/RequestQuoteForm.php:47 src/Addons/RequestAQuote/RequestAQuoteAddon.php:8 src/Admin/WelcomePage/WelcomePage.php:308 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13
 msgid "Request a quote"
 msgstr "見積もりを依頼する"
 
@@ -4619,15 +5015,8 @@ msgstr "数量を更新しました。"
 msgid "Removed from your quote list."
 msgstr "見積もりリストから削除しました。"
 
-#: src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:177
-msgid "Decrease quantity"
-msgstr "数量を減らす"
-
-#: src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:178
-msgid "Increase quantity"
-msgstr "数量を増やす"
-
-#: src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:179 src/Addons/RequestAQuote/build/index.js:2
+#. translators: shown after a price per piece, as in "$9.00 each"
+#: src/Addons/RequestAQuote/QuoteList/QuoteListDisplay.php:179 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:9 src/Addons/RequestAQuote/build/index.js:2
 msgid "each"
 msgstr "1個あたり"
 
@@ -4731,9 +5120,327 @@ msgstr "見積もりリスト内の商品が利用できなくなりました。
 msgid "The smallest quantity for %1$s is %2$d. Please change it in your quote list."
 msgstr "%1$s の最小数量は %2$d です。見積もりリストで数量を変更してください。"
 
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:39
+msgid "Quotes"
+msgstr "見積もり"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:153 src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:160
+msgid "Waiting for our quote"
+msgstr "見積もり待ち"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:154
+msgid "Ready to accept"
+msgstr "承認可能"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:155
+msgid "Waiting for payment"
+msgstr "支払い待ち"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:156
+msgid "Ordered"
+msgstr "注文済み"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:157
+msgid "Declined"
+msgstr "辞退済み"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:159
+msgid "Closed"
+msgstr "終了"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:168 src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:93 src/Addons/RequestAQuote/views/emails/quote-details.php:79 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:239
+msgid "Accept and pay"
+msgstr "承認して支払う"
+
+#: src/Addons/RequestAQuote/Quotes/MyAccountQuotes.php:171
+msgid "Pay"
+msgstr "支払う"
+
+#: src/Addons/RequestAQuote/Quotes/OrderAdmin.php:36 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:25 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:36
+msgid "Quote"
+msgstr "見積もり"
+
+#: src/Addons/RequestAQuote/Quotes/OrderAdmin.php:143
+msgid "Send quote to customer again"
+msgstr "お客様に見積もりを再送信"
+
+#: src/Addons/RequestAQuote/Quotes/OrderAdmin.php:143
+msgid "Send quote to customer"
+msgstr "お客様に見積もりを送信"
+
+#. translators: %s: date
+#: src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:203
+#, php-format
+msgid "This quote expired on %s and can no longer be accepted. Please contact us for a new one."
+msgstr "この見積もりは %s に期限切れとなり、承認できなくなりました。新しい見積もりについてはお問い合わせください。"
+
+#: src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:205
+msgid "Please enter your purchase order number."
+msgstr "発注書番号を入力してください。"
+
+#: src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:269 src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:299 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:234
+msgid "Purchase order number:"
+msgstr "発注書番号:"
+
+#: src/Addons/RequestAQuote/Quotes/OrderPayIntegration.php:283 src/Addons/RequestAQuote/views/frontend/quotes/po-number-field.php:18 src/Addons/RequestAQuote/build/index.js:13
+msgid "Purchase order number"
+msgstr "発注書番号"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteOrderStatus.php:46 src/Addons/RequestAQuote/Quotes/QuoteOrderStatus.php:69 src/Addons/RequestAQuote/Quotes/QuoteOrderStatus.php:74
+msgctxt "order status"
+msgid "Quote"
+msgstr "見積もり"
+
+#. translators: %s: number of orders
+#: src/Addons/RequestAQuote/Quotes/QuoteOrderStatus.php:52
+#, php-format
+msgid "Quote <span class=\"count\">(%s)</span>"
+msgid_plural "Quotes <span class=\"count\">(%s)</span>"
+msgstr[0] "見積もり <span class=\"count\">(%s)</span>"
+
+#. translators: %s: link to the quote request
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:119
+#, php-format
+msgid "Quote made from request %s."
+msgstr "見積もりリクエスト %s から見積もりを作成しました。"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:128
+#, php-format
+msgid "Quote prepared as order #%s."
+msgstr "見積もりを注文 #%s として準備しました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:148
+msgid "The quote was not sent: the order has no billing e-mail address. Add one, then send it again."
+msgstr "見積もりを送信できませんでした: 注文に請求先メールアドレスがありません。追加してから、もう一度送信してください。"
+
+#. translators: %s: order status
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:154
+#, php-format
+msgid "The quote was not sent: an order in the \"%s\" status cannot become a quote again."
+msgstr "見積もりを送信できませんでした: 「%s」ステータスの注文を見積もりに戻すことはできません。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:160
+msgid "The quote was not sent: choose a \"Valid until\" date from today on, or leave it empty for no end date."
+msgstr "見積もりを送信できませんでした: 「有効期限」には今日以降の日付を選択するか、空欄にして期限なしにしてください。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:164
+msgid "The quote was not sent: it has no products."
+msgstr "見積もりを送信できませんでした: 商品がありません。"
+
+#. translators: 1: e-mail address, 2: date
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:182
+#, php-format
+msgid "Quote sent to %1$s, valid until %2$s."
+msgstr "見積もりを %1$s に送信しました。有効期限 %2$s。"
+
+#. translators: %s: e-mail address
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:184
+#, php-format
+msgid "Quote sent to %s, with no end date."
+msgstr "見積もりを %s に送信しました。有効期限なし。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:216
+msgid "Quote accepted by the customer."
+msgstr "お客様が見積もりを承認しました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:225
+msgid "The customer accepted the quote and went on to pay."
+msgstr "お客様が見積もりを承認し、お支払いに進みました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:239
+msgid "This quote can no longer be declined."
+msgstr "この見積もりはもう辞退できません。"
+
+#. translators: %s: the customer's reason
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:245
+#, php-format
+msgid "The customer declined the quote: \"%s\""
+msgstr "お客様が見積もりを辞退しました: 「%s」"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:246
+msgid "The customer declined the quote without giving a reason."
+msgstr "お客様は理由を記入せずに見積もりを辞退しました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:295
+msgid "Quote expired."
+msgstr "見積もりが期限切れになりました。"
+
+#. translators: %s: date
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:305
+#, php-format
+msgid "The quote expired (valid until %s)."
+msgstr "見積もりが期限切れになりました（有効期限 %s）。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:332
+msgid "Reminder sent to the customer."
+msgstr "お客様にリマインダーを送信しました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:357
+msgid "Reminder sent to the store: no quote yet."
+msgstr "ストアにリマインダーを送信しました: 見積もりがまだありません。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:377
+msgid "Request received."
+msgstr "リクエストを受信しました。"
+
+#. translators: 1: order number, 2: order status
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:418
+#, php-format
+msgid "Order #%1$s is %2$s."
+msgstr "注文 #%1$s は%2$sです。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:431
+msgid "Quote order set to Pending payment."
+msgstr "見積もり注文を「支払い待ち」にしました。"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:445
+#, php-format
+msgid "Quote order #%s cancelled."
+msgstr "見積もり注文 #%s をキャンセルしました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:462
+msgid "Quote withdrawn: the request was rejected."
+msgstr "見積もりを取り下げました: リクエストが却下されました。"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:495
+#, php-format
+msgid "Order #%s was deleted."
+msgstr "注文 #%s を削除しました。"
+
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:571 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:6 src/Addons/RequestAQuote/build/index.js:13
+msgid "Email"
+msgstr "電子メール"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/Quotes/QuoteService.php:583
+#, php-format
+msgid "Quote started on the order screen (order #%s)."
+msgstr "注文画面で見積もりを開始しました（注文 #%s）。"
+
 #: src/Addons/RequestAQuote/RequestAQuoteAddon.php:12
 msgid "Quote forms on the product page. Requests arrive under WooCommerce → Quote Requests and convert to orders."
 msgstr "商品ページの見積もりフォームです。リクエストは WooCommerce → 見積もりリクエストに届き、注文に変換できます。"
+
+#. translators: 1: date, 2: time
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:48
+#, php-format
+msgid "Sent on %1$s at %2$s."
+msgstr "%1$s %2$s に送信しました。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:51
+msgid "Expired."
+msgstr "期限切れです。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:58 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:130
+msgid "Valid until"
+msgstr "有効期限"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:60
+msgid "Empty: no end date."
+msgstr "空欄: 期限なし。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:63
+msgid "Message to the customer"
+msgstr "お客様へのメッセージ"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:64
+msgid "For example: delivery time, payment terms, what the price includes."
+msgstr "例: 納期、支払い条件、価格に含まれるもの。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:68
+msgid "Save and send again"
+msgstr "保存して再送信"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:68
+msgid "Save and send quote"
+msgstr "保存して見積もりを送信"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:70 src/Addons/RequestAQuote/build/index.js:13 src/Addons/TierLabels/build/index.js:2
+msgid "Preview"
+msgstr "プレビュー"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:73
+msgid "Sending sets the order status back to Quote."
+msgstr "送信すると、注文ステータスが「見積もり」に戻ります。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:75
+msgid "Change products, prices, shipping and fees in the order on the left. The customer gets an e-mail to accept and pay, or decline."
+msgstr "左側の注文で商品、価格、配送料、手数料を変更してください。お客様には、承認してお支払いするか辞退するためのメールが届きます。"
+
+#: src/Addons/RequestAQuote/views/admin/quote-order-box.php:78
+msgid "View the quote page"
+msgstr "見積もりページを見る"
+
+#: src/Addons/RequestAQuote/views/admin/request-answers.php:35
+msgid "The customer sent no other details."
+msgstr "お客様から他の詳細は送信されていません。"
+
+#: src/Addons/RequestAQuote/views/admin/request-answers.php:45
+msgid "Form:"
+msgstr "フォーム:"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:25
+msgid "Item"
+msgstr "商品"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:26 src/Addons/RequestAQuote/views/emails/quote-details.php:35 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:191
+msgid "Unit price"
+msgstr "単価"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:27 src/Addons/RequestAQuote/build/index.js:3
+msgid "Qty"
+msgstr "数量"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:48 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:50 src/Addons/RequestAQuote/views/emails/customer-quote-request.php:50 src/Addons/RequestAQuote/views/emails/quote-details.php:51 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:208
+msgid "SKU:"
+msgstr "SKU:"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:54
+msgid "This product no longer exists."
+msgstr "この商品は存在しなくなりました。"
+
+#. translators: %s: product name
+#: src/Addons/RequestAQuote/views/admin/request-items.php:66
+#, php-format
+msgid "Unit price of %s"
+msgstr "%s の単価"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:92
+msgid "Requested subtotal:"
+msgstr "リクエスト小計:"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:92
+msgid "Items subtotal:"
+msgstr "商品小計:"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:99
+msgid "What the customer asked for. The quote itself is changed in its order."
+msgstr "お客様が希望した内容です。見積もり自体は注文で変更します。"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:101
+msgid "Set a unit price on every line to see the subtotal. Tax and shipping are added in the quote."
+msgstr "すべての行に単価を設定すると小計が表示されます。税と配送料は見積もりで加算されます。"
+
+#: src/Addons/RequestAQuote/views/admin/request-items.php:103
+msgid "The customer's prices when they asked, before tax and shipping."
+msgstr "お客様がリクエストした時点の価格です（税・配送料別）。"
+
+#. translators: 1: customer name, 2: quote number
+#: src/Addons/RequestAQuote/views/emails/admin-quote-declined.php:30 src/Addons/RequestAQuote/views/emails/plain/admin-quote-declined.php:30
+#, php-format
+msgid "%1$s declined quote #%2$s."
+msgstr "%1$s 様が見積もり #%2$s を辞退しました。"
+
+#: src/Addons/RequestAQuote/views/emails/admin-quote-declined.php:34 src/Addons/RequestAQuote/views/emails/plain/admin-quote-declined.php:33
+msgid "Their reason:"
+msgstr "理由:"
+
+#: src/Addons/RequestAQuote/views/emails/admin-quote-declined.php:37 src/Addons/RequestAQuote/views/emails/plain/admin-quote-declined.php:35
+msgid "They did not give a reason."
+msgstr "理由は記入されていません。"
 
 #: src/Addons/RequestAQuote/views/emails/admin-quote-request.php:24 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:21
 msgid "A new quote request has been submitted on your store."
@@ -4753,9 +5460,35 @@ msgstr "見積依頼の詳細"
 msgid "Unknown"
 msgstr "未知"
 
+#: src/Addons/RequestAQuote/views/emails/admin-quote-request.php:102 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:67
+msgid "Unit Price"
+msgstr "単価"
+
 #: src/Addons/RequestAQuote/views/emails/admin-quote-request.php:117 src/Addons/RequestAQuote/views/emails/admin-quote-request.php:121 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:74 src/Addons/RequestAQuote/views/emails/plain/admin-quote-request.php:76
 msgid "View Request in Dashboard"
 msgstr "ダッシュボードでリクエストを表示"
+
+#. translators: 1: request number, 2: customer name, 3: date
+#: src/Addons/RequestAQuote/views/emails/admin-request-waiting.php:26 src/Addons/RequestAQuote/views/emails/plain/admin-request-waiting.php:25
+#, php-format
+msgid "Quote request #%1$s from %2$s, received on %3$s, has no quote yet."
+msgstr "%2$s 様からの見積もりリクエスト #%1$s（%3$s 受信）には、まだ見積もりがありません。"
+
+#: src/Addons/RequestAQuote/views/emails/admin-request-waiting.php:36
+msgid "Open the request"
+msgstr "リクエストを開く"
+
+#. translators: 1: quote number, 2: date
+#: src/Addons/RequestAQuote/views/emails/customer-quote-expired.php:30 src/Addons/RequestAQuote/views/emails/plain/customer-quote-expired.php:30
+#, php-format
+msgid "Your quote #%1$s expired on %2$s, so it can no longer be accepted. For your records, this is what it included:"
+msgstr "お客様の見積もり #%1$s は %2$s に期限切れとなり、承認できなくなりました。記録用に、見積もりの内容を以下に記載します。"
+
+#. translators: 1: quote number, 2: date
+#: src/Addons/RequestAQuote/views/emails/customer-quote-reminder.php:30 src/Addons/RequestAQuote/views/emails/plain/customer-quote-reminder.php:30
+#, php-format
+msgid "Just a reminder: your quote #%1$s is valid until %2$s."
+msgstr "リマインダーです。お客様の見積もり #%1$s の有効期限は %2$s です。"
 
 #: src/Addons/RequestAQuote/views/emails/customer-quote-request.php:24 src/Addons/RequestAQuote/views/emails/plain/customer-quote-request.php:21
 msgid "Thank you for your quote request. We have received it and will process it shortly. Here are the details of your request:"
@@ -4764,6 +5497,34 @@ msgstr "お見積りのご依頼ありがとうございます。受け取りま
 #: src/Addons/RequestAQuote/views/emails/customer-quote-request.php:79 src/Addons/RequestAQuote/views/emails/plain/customer-quote-request.php:52
 msgid "We will be in touch soon!"
 msgstr "すぐにご連絡させていただきます。"
+
+#. translators: 1: quote number, 2: date
+#: src/Addons/RequestAQuote/views/emails/customer-quote-sent.php:31 src/Addons/RequestAQuote/views/emails/plain/customer-quote-sent.php:31
+#, php-format
+msgid "Here is your quote #%1$s. It is valid until %2$s."
+msgstr "見積もり #%1$s をお送りします。有効期限は %2$s です。"
+
+#. translators: %s: quote number
+#: src/Addons/RequestAQuote/views/emails/customer-quote-sent.php:34 src/Addons/RequestAQuote/views/emails/plain/customer-quote-sent.php:34
+#, php-format
+msgid "Here is your quote #%s."
+msgstr "見積もり #%s をお送りします。"
+
+#: src/Addons/RequestAQuote/views/emails/customer-quote-sent.php:38
+msgid "To order at these prices, click \"Accept and pay\". You can also view the quote online, print it or let us know if it is not right for you."
+msgstr "この価格で注文するには、「承認して支払う」をクリックしてください。見積もりをオンラインで確認・印刷したり、ご希望に沿わない場合はお知らせいただくこともできます。"
+
+#: src/Addons/RequestAQuote/views/emails/plain/quote-details.php:41
+msgid "Accept and pay:"
+msgstr "承認して支払う:"
+
+#: src/Addons/RequestAQuote/views/emails/plain/quote-details.php:42
+msgid "View, print or decline the quote:"
+msgstr "見積もりの確認、印刷、辞退:"
+
+#: src/Addons/RequestAQuote/views/emails/quote-details.php:82 src/Addons/RequestAQuote/views/frontend/quotes/pay-page-panel.php:44
+msgid "View, print or decline the quote"
+msgstr "見積もりの確認、印刷、辞退"
 
 #: src/Addons/RequestAQuote/views/frontend/quote-list-cart-button.php:16
 msgid "Request a quote for this cart"
@@ -4815,15 +5576,137 @@ msgstr "フロントエンドでの見積依頼はプレミアム機能です。
 msgid "Upgrade to Premium"
 msgstr "プレミアムにアップグレード"
 
-#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:151 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:166
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:20
+msgid "You have not requested any quotes yet."
+msgstr "まだ見積もりをリクエストしていません。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:26 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:43 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:127 src/Addons/RequestAQuote/build/index.js:6
+msgid "Date"
+msgstr "日付"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:30 src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:57 src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:1
+msgid "Actions"
+msgstr "アクション"
+
+#. translators: %s: date
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:51
+#, php-format
+msgid "until %s"
+msgstr "%s まで"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:65
+msgid "View order"
+msgstr "注文を表示"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:76
+msgid "Previous"
+msgstr "前へ"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/my-account-quotes.php:79
+msgid "Next"
+msgstr "次へ"
+
+#. translators: %s: quote number
+#: src/Addons/RequestAQuote/views/frontend/quotes/pay-page-panel.php:26 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:30
+#, php-format
+msgid "Quote #%s"
+msgstr "見積もり #%s"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/pay-page-panel.php:42
+msgid "Choose how to pay, then click \"Accept and pay\" to place the order at these prices."
+msgstr "お支払い方法を選択し、「承認して支払う」をクリックすると、この価格で注文が確定します。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/po-number-field.php:20
+msgid "required"
+msgstr "必須"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:31 src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:106
+msgid "Quote not found"
+msgstr "見積もりが見つかりません"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:107
+msgid "This quote link is not valid. Please use the link in your quote e-mail, or sign in to your account to see your quotes."
+msgstr "この見積もりのリンクは無効です。見積もりのメールに記載されたリンクを使用するか、アカウントにログインして見積もりを確認してください。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:131
+msgid "no end date"
+msgstr "期限なし"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:139
+msgid "Prepared for"
+msgstr "宛先"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:145
+msgid "Ship to"
+msgstr "お届け先"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:152
+msgid "Preview: this quote has not been sent yet. Only you can see this page."
+msgstr "プレビュー: この見積もりはまだ送信されていません。このページはあなただけが見られます。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:154
+msgid "You are viewing the quote as the store. The customer also sees buttons to accept and pay or decline it."
+msgstr "ストアとして見積もりを表示しています。お客様には、承認してお支払いするボタンと辞退するボタンも表示されます。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:156
+msgid "You accepted this quote. The order is waiting for payment."
+msgstr "この見積もりを承認しました。注文はお支払い待ちです。"
+
+#. translators: %s: order number
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:161
+#, php-format
+msgid "Thank you! This quote is now order #%s."
+msgstr "ありがとうございます！この見積もりは注文 #%s になりました。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:166
+msgid "You declined this quote. Thank you for letting us know."
+msgstr "この見積もりを辞退しました。お知らせいただきありがとうございます。"
+
+#. translators: %s: date
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:175
+#, php-format
+msgid "This quote expired on %s. Please contact us if you would like a new one."
+msgstr "この見積もりは %s に期限切れとなりました。新しい見積もりをご希望の場合はお問い合わせください。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:179
+msgid "This quote is no longer available. Please contact us if you have any questions."
+msgstr "この見積もりはご利用いただけません。ご不明な点があればお問い合わせください。"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:241
+msgid "Pay for this order"
+msgstr "この注文を支払う"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:243
+msgid "Print or save as PDF"
+msgstr "印刷またはPDFで保存"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:248
+msgid "Decline this quote"
+msgstr "この見積もりを辞退する"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:251
+msgid "Would you tell us why? (optional)"
+msgstr "よろしければ理由をお聞かせください（任意）"
+
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:253
+msgid "Decline quote"
+msgstr "見積もりを辞退"
+
+#. translators: %s: the store's e-mail address
+#: src/Addons/RequestAQuote/views/frontend/quotes/quote-page.php:262
+#, php-format
+msgid "Questions about this quote? Reply to the quote e-mail or write to %s."
+msgstr "この見積もりについてご質問がある場合は、見積もりのメールに返信するか、%s までご連絡ください。"
+
+#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:151 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:236
 msgid "Regular pricing type"
 msgstr "通常価格タイプ"
 
-#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:155 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:170 src/Integrations/Plugins/WPAllImport.php:191 views/admin/components/regular-pricing-form.php:132 views/admin/components/regular-pricing-form.php:175
+#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:155 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:240 src/Integrations/Plugins/WPAllImport.php:191 views/admin/components/regular-pricing-form.php:132 views/admin/components/regular-pricing-form.php:175
 msgid "Sale price"
 msgstr "販売価格"
 
-#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:157 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:172 src/Settings/CustomOptions/TPTTextTemplate.php:155 src/Settings/CustomOptions/TPTTextTemplate.php:208 views/addons/category-tiers/add-free.php:28 views/addons/category-tiers/add.php:57 views/addons/category-tiers/edit-free.php:37 views/addons/category-tiers/edit.php:67 views/addons/category-tiers/edit.php:88 views/admin/components/regular-pricing-form.php:47 views/admin/components/regular-pricing-form.php:76
+#: src/Addons/RoleBasedPricing/Export/RoleBasedPricingExport.php:157 src/Addons/RoleBasedPricing/Import/RoleBasedPricingImport.php:242 src/Settings/CustomOptions/TPTTextTemplate.php:155 src/Settings/CustomOptions/TPTTextTemplate.php:208 views/addons/category-tiers/add-free.php:28 views/addons/category-tiers/add.php:57 views/addons/category-tiers/edit-free.php:37 views/addons/category-tiers/edit.php:67 views/addons/category-tiers/edit.php:88 views/admin/components/regular-pricing-form.php:47 views/admin/components/regular-pricing-form.php:76
 msgid "Percentage discount"
 msgstr "割引率"
 
@@ -4843,7 +5726,7 @@ msgstr "商品の役割別価格"
 msgid "Give a role, such as Wholesale, its own price, tiers and quantity limits on a product's Tiered Pricing tab."
 msgstr "卸売などの役割に、商品の「段階的な価格設定」タブで独自の価格、階層、数量制限を設定します。"
 
-#: src/Addons/RoleCustomerPricing/RoleCustomerPricingAddon.php:40 src/TierPricingTablePlugin.php:256
+#: src/Addons/RoleCustomerPricing/RoleCustomerPricingAddon.php:40 src/TierPricingTablePlugin.php:260
 msgid "Role and customer prices"
 msgstr "役割と顧客の価格"
 
@@ -5063,12 +5946,12 @@ msgstr "先に商品を選択してください。"
 msgid "The customer could not be loaded."
 msgstr "顧客を読み込めませんでした。"
 
-#: src/Addons/Tools/API/ToolsEndpoints.php:539
+#: src/Addons/Tools/API/ToolsEndpoints.php:542
 msgid "The Administrator role cannot be changed here."
 msgstr "管理者の役割はここでは変更できません。"
 
 #. translators: %s: capability names, for example "manage_options, edit_users"
-#: src/Addons/Tools/API/ToolsEndpoints.php:550
+#: src/Addons/Tools/API/ToolsEndpoints.php:553
 #, php-format
 msgid "Not saved: you have this role, and without %s you could no longer manage the store or this screen. Keep those capabilities, or change the role from another administrator account."
 msgstr "保存されませんでした。あなたはこの役割を持っており、%sがないとストアやこの画面を管理できなくなります。これらの権限は維持するか、別の管理者アカウントから役割を変更してください。"
@@ -5232,12 +6115,12 @@ msgstr "この商品は除外されたブランドに属しています: %s。"
 msgid "The product has an excluded attribute value: %s."
 msgstr "商品に除外された属性値があります：%s。"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:57 src/Addons/Tools/PricingTest/RuleTester.php:186
+#: src/Addons/Tools/PricingTest/RuleTester.php:57 src/Addons/Tools/PricingTest/RuleTester.php:190
 msgid "The customer is listed under the excluded customers."
 msgstr "この顧客は除外顧客に含まれています。"
 
 #. translators: %s: role names
-#: src/Addons/Tools/PricingTest/RuleTester.php:61 src/Addons/Tools/PricingTest/RuleTester.php:191
+#: src/Addons/Tools/PricingTest/RuleTester.php:61 src/Addons/Tools/PricingTest/RuleTester.php:195
 #, php-format
 msgid "The customer has an excluded role: %s."
 msgstr "この顧客は除外された役割を持っています: %s。"
@@ -5325,87 +6208,93 @@ msgstr "このバリエーションは「任意の%s」に設定されており�
 msgid "The product has the rule's attribute values: %s."
 msgstr "商品にルールの属性値があります：%s。"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:141 src/Addons/Tools/PricingTest/RuleTester.php:201
+#: src/Addons/Tools/PricingTest/RuleTester.php:145 src/Addons/Tools/PricingTest/RuleTester.php:209
 msgid "The rule applies to every customer (no roles or customers selected)."
 msgstr "このルールはすべての顧客に適用されます (役割や顧客が選択されていません)。"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:147 src/Addons/Tools/PricingTest/RuleTester.php:204
+#: src/Addons/Tools/PricingTest/RuleTester.php:151 src/Addons/Tools/PricingTest/RuleTester.php:212
 msgid "The customer is listed under the rule's customers."
 msgstr "この顧客はルールの顧客に含まれています。"
 
 #. translators: %s: role names
-#: src/Addons/Tools/PricingTest/RuleTester.php:154 src/Addons/Tools/PricingTest/RuleTester.php:209
+#: src/Addons/Tools/PricingTest/RuleTester.php:158 src/Addons/Tools/PricingTest/RuleTester.php:217
 #, php-format
 msgid "The customer has the rule's role: %s."
 msgstr "この顧客はルールの役割を持っています: %s。"
 
 #. translators: %s: role names
-#: src/Addons/Tools/PricingTest/RuleTester.php:160 src/Addons/Tools/PricingTest/RuleTester.php:214
+#: src/Addons/Tools/PricingTest/RuleTester.php:164 src/Addons/Tools/PricingTest/RuleTester.php:222
 #, php-format
 msgid "This customer has the roles %s."
 msgstr "この顧客は役割 %s を持っています。"
 
 #. translators: %s: role names
-#: src/Addons/Tools/PricingTest/RuleTester.php:160 src/Addons/Tools/PricingTest/RuleTester.php:214
+#: src/Addons/Tools/PricingTest/RuleTester.php:164 src/Addons/Tools/PricingTest/RuleTester.php:222
 msgid "This customer has no role."
 msgstr "この顧客には役割がありません。"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:161 src/Addons/Tools/PricingTest/RuleTester.php:215
+#: src/Addons/Tools/PricingTest/RuleTester.php:165 src/Addons/Tools/PricingTest/RuleTester.php:223
 msgid "A visitor who is not logged in only matches rules that include \"Guests (not logged in)\" or have no customer limits."
 msgstr "ログインしていない訪問者は、「ゲスト (未ログイン)」を含むルール、または顧客の制限がないルールにのみ一致します。"
 
 #. translators: %s: role names
-#: src/Addons/Tools/PricingTest/RuleTester.php:164 src/Addons/Tools/PricingTest/RuleTester.php:219
+#: src/Addons/Tools/PricingTest/RuleTester.php:168 src/Addons/Tools/PricingTest/RuleTester.php:227
 #, php-format
 msgid "roles %s"
 msgstr "役割 %s"
 
 #. translators: %d: number of customers
-#: src/Addons/Tools/PricingTest/RuleTester.php:167 src/Addons/Tools/PricingTest/RuleTester.php:223
+#: src/Addons/Tools/PricingTest/RuleTester.php:171 src/Addons/Tools/PricingTest/RuleTester.php:231
 #, php-format
 msgid "%d selected customer"
 msgid_plural "%d selected customers"
 msgstr[0] "選択した顧客 %d 名"
 
 #. translators: %s: the limits, e.g. "roles Wholesale and 2 selected customers"
-#: src/Addons/Tools/PricingTest/RuleTester.php:172 src/Addons/Tools/PricingTest/RuleTester.php:229
+#: src/Addons/Tools/PricingTest/RuleTester.php:176 src/Addons/Tools/PricingTest/RuleTester.php:237
 #, php-format
 msgid "The rule is limited to %s."
 msgstr "このルールは %s に限定されています。"
 
 #. translators: %s: the limits, e.g. "roles Wholesale and 2 selected customers"
-#: src/Addons/Tools/PricingTest/RuleTester.php:172 src/Addons/Tools/PricingTest/RuleTester.php:229
+#: src/Addons/Tools/PricingTest/RuleTester.php:176 src/Addons/Tools/PricingTest/RuleTester.php:237
 msgid "and"
 msgstr "と"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:296
+#. translators: %s: role keys
+#: src/Addons/Tools/PricingTest/RuleTester.php:286
+#, php-format
+msgid "The rule is limited to roles the store no longer has (%s), so it applies to nobody."
+msgstr "このルールは、ストアに存在しない役割 (%s) に限定されているため、誰にも適用されません。"
+
+#: src/Addons/Tools/PricingTest/RuleTester.php:309
 msgid "a role price on the product"
 msgstr "商品の役割別価格"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:298
+#: src/Addons/Tools/PricingTest/RuleTester.php:311
 msgid "a customer price on the product"
 msgstr "商品の顧客別価格"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:300 views/admin/notifications/activation-notification.php:44
+#: src/Addons/Tools/PricingTest/RuleTester.php:313 views/admin/notifications/activation-notification.php:44
 msgid "a global pricing rule"
 msgstr "グローバル価格設定ルール"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:302 src/Addons/Tools/PricingTest/RuleTester.php:306
+#: src/Addons/Tools/PricingTest/RuleTester.php:315 src/Addons/Tools/PricingTest/RuleTester.php:319
 msgid "the product's own pricing"
 msgstr "商品自体の価格設定"
 
-#: src/Addons/Tools/PricingTest/RuleTester.php:304
+#: src/Addons/Tools/PricingTest/RuleTester.php:317
 msgid "the category's tiered pricing"
 msgstr "カテゴリの段階価格"
 
 #. translators: %s: where the tiers come from, e.g. "a role price on the product"
-#: src/Addons/Tools/PricingTest/RuleTester.php:351
+#: src/Addons/Tools/PricingTest/RuleTester.php:364
 #, php-format
 msgid "a global pricing rule for the base price and %s for the tiers"
 msgstr "基本価格にはグローバル価格ルール、段階価格には%s"
 
 #. translators: %s: where the base price comes from, e.g. "a role price on the product"
-#: src/Addons/Tools/PricingTest/RuleTester.php:353
+#: src/Addons/Tools/PricingTest/RuleTester.php:366
 #, php-format
 msgid "a global pricing rule for the tiers and %s for the base price"
 msgstr "段階価格にはグローバル価格ルール、基本価格には%s"
@@ -5718,119 +6607,119 @@ msgstr "たとえば、<strong> 3 つのバリエーション</strong> がある
 msgid "Find more in the settings"
 msgstr "設定で詳細を確認してください"
 
-#: src/Admin/WelcomePage/WelcomePage.php:31 views/admin/welcome-page/welcome-page.php:107
+#: src/Admin/WelcomePage/WelcomePage.php:43 views/admin/welcome-page/welcome-page.php:111
 msgid "Getting started with Tiered Pricing Table"
 msgstr "Tiered Pricing Table の使い方"
 
-#: src/Admin/WelcomePage/WelcomePage.php:32 src/TierPricingTablePlugin.php:149 views/admin/notifications/activation-notification.php:55
+#: src/Admin/WelcomePage/WelcomePage.php:44 src/TierPricingTablePlugin.php:152 views/admin/notifications/activation-notification.php:55
 msgid "Getting started"
 msgstr "はじめに"
 
-#: src/Admin/WelcomePage/WelcomePage.php:185
+#: src/Admin/WelcomePage/WelcomePage.php:248
 msgid "Choose how tiers look"
 msgstr "階層の見た目を選ぶ"
 
-#: src/Admin/WelcomePage/WelcomePage.php:186
+#: src/Admin/WelcomePage/WelcomePage.php:249
 msgid "Pick a layout, the colours and the texts in the live preview. The choice applies to every product."
 msgstr "ライブプレビューでレイアウト、色、テキストを選びます。選んだ内容はすべての商品に適用されます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:187
+#: src/Admin/WelcomePage/WelcomePage.php:250
 msgid "Open the configurator"
 msgstr "コンフィギュレーターを開く"
 
-#: src/Admin/WelcomePage/WelcomePage.php:193
+#: src/Admin/WelcomePage/WelcomePage.php:256
 msgid "Add tiers to a product"
 msgstr "商品に階層を追加する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:194
+#: src/Admin/WelcomePage/WelcomePage.php:257
 msgid "On the General tab of a product, under the price: a tiered pricing type and the quantities with their prices or discounts."
 msgstr "商品の「一般」タブ、価格欄の下に、段階的な価格設定のタイプと、数量ごとの価格または割引額を設定します。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:195
+#: src/Admin/WelcomePage/WelcomePage.php:258
 msgid "Edit a product with tiers"
 msgstr "階層を設定した商品を編集する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:195
+#: src/Admin/WelcomePage/WelcomePage.php:258
 msgid "Open your products"
 msgstr "商品一覧を開く"
 
-#: src/Admin/WelcomePage/WelcomePage.php:201
+#: src/Admin/WelcomePage/WelcomePage.php:264
 msgid "See it in your store"
 msgstr "ストアで確認する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:202
+#: src/Admin/WelcomePage/WelcomePage.php:265
 msgid "The pricing table shows above the add-to-cart button, and the price follows the quantity the customer enters."
 msgstr "価格表はカートに入れるボタンの上に表示され、価格は顧客が入力した数量に応じて変わります。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:203
+#: src/Admin/WelcomePage/WelcomePage.php:266
 msgid "View the product"
 msgstr "商品を表示する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:206
+#: src/Admin/WelcomePage/WelcomePage.php:269
 msgid "Available once a product has tiers."
 msgstr "商品に階層を設定すると利用できます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:210
+#: src/Admin/WelcomePage/WelcomePage.php:273
 msgid "Price many products at once"
 msgstr "複数の商品を一括で価格設定する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:211
+#: src/Admin/WelcomePage/WelcomePage.php:274
 msgid "A global pricing rule gives categories, tags, brands or customer roles one set of tiers, or takes an amount off the whole order and ships it free from a subtotal."
 msgstr "グローバル価格設定ルールを使うと、カテゴリー、タグ、ブランド、お客様の役割に 1 組の階層を設定できるほか、注文全体から一定額を割引し、小計に応じて送料無料にすることもできます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:212
+#: src/Admin/WelcomePage/WelcomePage.php:275
 msgid "Open the pricing rules"
 msgstr "価格設定ルールを開く"
 
-#: src/Admin/WelcomePage/WelcomePage.php:212 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
+#: src/Admin/WelcomePage/WelcomePage.php:275 src/Addons/Tools/build/index.js:3 src/Addons/Tools/build/index.js:8
 msgid "Add a pricing rule"
 msgstr "価格設定ルールを追加"
 
-#: src/Admin/WelcomePage/WelcomePage.php:219
+#: src/Admin/WelcomePage/WelcomePage.php:282
 msgid "Sell to wholesale customers"
 msgstr "卸売顧客に販売する"
 
-#: src/Admin/WelcomePage/WelcomePage.php:220
+#: src/Admin/WelcomePage/WelcomePage.php:283
 msgid "Let trade customers apply for an account, keep the catalog private, and give the Wholesale role its own prices."
 msgstr "法人のお客様にアカウントを申請してもらい、カタログを非公開にして、卸売の役割に専用の価格を設定できます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:221
+#: src/Admin/WelcomePage/WelcomePage.php:284
 msgid "Open the wholesale settings"
 msgstr "卸売設定を開く"
 
-#: src/Admin/WelcomePage/WelcomePage.php:235
+#: src/Admin/WelcomePage/WelcomePage.php:298
 msgid "Import and export"
 msgstr "インポートとエクスポート"
 
-#: src/Admin/WelcomePage/WelcomePage.php:236
+#: src/Admin/WelcomePage/WelcomePage.php:299
 msgid "Tiers travel with the WooCommerce CSV importer and exporter."
 msgstr "階層は WooCommerce の CSV インポーターとエクスポーターでそのまま引き継がれます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:241
+#: src/Admin/WelcomePage/WelcomePage.php:304
 msgid "A discount, free shipping with a progress bar and a minimum order on the whole cart, per role, products and dates."
 msgstr "カート全体に対する割引、進捗バー付きの送料無料、最低注文を、役割、製品、期間ごとに設定できます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:246
+#: src/Admin/WelcomePage/WelcomePage.php:309
 msgid "A quote form for customers who want a price on a large order."
 msgstr "大口注文の見積もりを希望する顧客向けの見積もりフォームです。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:250
+#: src/Admin/WelcomePage/WelcomePage.php:313
 msgid "Pricing labels"
 msgstr "価格ラベル"
 
-#: src/Admin/WelcomePage/WelcomePage.php:251
+#: src/Admin/WelcomePage/WelcomePage.php:314
 msgid "Mark a tier as the best value or the most popular, with an icon and a colour."
 msgstr "アイコンと色を使って、階層を「お買い得」や「一番人気」としてマークできます。"
 
-#: src/Admin/WelcomePage/WelcomePage.php:255 src/Settings/Sections/Advanced/AdvancedSection.php:33
+#: src/Admin/WelcomePage/WelcomePage.php:318 src/Settings/Sections/Advanced/AdvancedSection.php:33
 msgid "Modules"
 msgstr "モジュール"
 
-#: src/Admin/WelcomePage/WelcomePage.php:256
+#: src/Admin/WelcomePage/WelcomePage.php:319
 msgid "Switch off the features you do not use under Advanced."
 msgstr "使用しない機能は「高度な設定」でオフにできます。"
 
-#: src/Core/Cache.php:91
+#: src/Core/Cache.php:97
 msgid "Cache has been purged successfully"
 msgstr "キャッシュが正常に消去されました"
 
@@ -5858,7 +6747,7 @@ msgstr "Discount Rules のルールが商品を割引している間、その商
 msgid "An Elementor widget with the tiered pricing of a product: its layout, design, tiers, texts, behaviour and style."
 msgstr "商品の段階的な価格を表示する Elementor ウィジェットです。レイアウト、デザイン、階層、テキスト、動作、スタイルを設定できます。"
 
-#: src/Integrations/Plugins/Elementor/ElementorWidget.php:27 src/Services/SystemStatusReportService.php:28 views/admin/banners/premium-thanking-banner.php:18 views/admin/banners/upgrade-banner.php:20 views/admin/notifications/activation-notification.php:26 views/admin/notifications/feedback-discount.php:45
+#: src/Integrations/Plugins/Elementor/ElementorWidget.php:27 views/admin/banners/premium-thanking-banner.php:18 views/admin/banners/upgrade-banner.php:20 views/admin/notifications/activation-notification.php:26 views/admin/notifications/feedback-discount.php:45
 msgid "Tiered Pricing Table"
 msgstr "段階的な価格表"
 
@@ -6098,7 +6987,7 @@ msgstr "右"
 msgid "Space below"
 msgstr "下の余白"
 
-#: src/Integrations/Plugins/Elementor/ElementorWidget.php:450 src/TierPricingTablePlugin.php:328 src/Blocks/build/index.js:751 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:11 src/Blocks/build/index.js:489
+#: src/Integrations/Plugins/Elementor/ElementorWidget.php:450 src/TierPricingTablePlugin.php:332 src/Blocks/build/index.js:751 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:11 src/Blocks/build/index.js:489
 msgid "Table"
 msgstr "テーブル"
 
@@ -6126,7 +7015,7 @@ msgstr "セルの枠線"
 msgid "Corner radius"
 msgstr "角の丸み"
 
-#: src/Integrations/Plugins/Elementor/ElementorWidget.php:543 src/TierPricingTablePlugin.php:329 src/Blocks/build/index.js:754 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:15 src/Blocks/build/index.js:493
+#: src/Integrations/Plugins/Elementor/ElementorWidget.php:543 src/TierPricingTablePlugin.php:333 src/Blocks/build/index.js:754 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:15 src/Blocks/build/index.js:493
 msgid "Blocks"
 msgstr "ブロック"
 
@@ -6138,7 +7027,7 @@ msgstr "ブロック間の余白"
 msgid "Padding"
 msgstr "パディング"
 
-#: src/Integrations/Plugins/Elementor/ElementorWidget.php:623 src/TierPricingTablePlugin.php:330 src/Addons/LayoutConfigurator/build/index.js:1 src/Blocks/build/index.js:757 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:19 src/Blocks/build/index.js:497
+#: src/Integrations/Plugins/Elementor/ElementorWidget.php:623 src/TierPricingTablePlugin.php:334 src/Addons/LayoutConfigurator/build/index.js:1 src/Blocks/build/index.js:757 src/Blocks/src/panels/MainOptionsPanel/DisplayTypePanel.js:19 src/Blocks/build/index.js:497
 msgid "Options"
 msgstr "オプション"
 
@@ -6166,115 +7055,119 @@ msgstr "商品ページのApple Pay、Google Pay、Linkの支払いシートに�
 msgid "Products visitors cannot buy can be left out, and a minimum quantity can show its total."
 msgstr "訪問者が購入できない商品を除外でき、最小数量の合計金額を表示することもできます。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:79 src/Integrations/Plugins/Feeds/FeedsSettings.php:89 src/Settings/Sections/Integrations/IntegrationSection.php:42
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:86 src/Integrations/Plugins/Feeds/FeedsSettings.php:96 src/Settings/Sections/Integrations/IntegrationSection.php:42
 msgid "Product feeds"
 msgstr "商品フィード"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:101
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:108
 msgid "Price of one item"
 msgstr "1個あたりの価格"
 
 #. translators: %s: example price
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:104
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:111
 #, php-format
 msgid "e.g. %s for a cap sold in 50s"
 msgstr "例: 50個単位で販売する帽子の場合は %s"
 
 #. translators: %s: example price
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:106
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:113
 #, php-format
 msgid "e.g. %s for 50 caps, Google's rule"
 msgstr "例: 帽子50個で %s(Google の規則)"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:107
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:114
 msgid "Only products sold one at a time"
 msgstr "1個ずつ販売する商品のみ"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:111
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:118
 msgid "Total of the minimum quantity"
 msgstr "最小数量の合計金額"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:116
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:123
 msgid "Leave out of feeds"
 msgstr "フィードから除外"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:119
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:126
 msgid "Google asks for the total price of the smallest quantity a shopper can buy: the minimum quantity, rounded up to the \"Group of\" step. With the total, the product page shows a \"Minimum order\" line with the same total, and its structured data carries it too."
 msgstr "Google は、購入者が買える最小数量(最小数量を「グループ数量」の単位に切り上げた数量)の合計価格を求めています。合計金額を使うと、商品ページに同じ合計金額の「最小注文」行が表示され、構造化データにも反映されます。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:120
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:127
 msgid "The smallest quantity a shopper can buy is the minimum quantity, rounded up to the \"Group of\" step."
 msgstr "購入者が買える最小数量は、最小数量を「グループ数量」の単位に切り上げた数量です。"
 
 #. translators: %s: names of feed plugins
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:125
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:132
 #, php-format
 msgid "With the total, %s still send the price of one item."
 msgstr "合計金額を使う場合でも、%sは1個あたりの価格を送信します。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:131
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:138
 msgid "Products with a minimum quantity"
 msgstr "最小数量のある商品"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:142
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:149
 msgid "Products a logged-out visitor cannot see or buy are left out of product feeds and catalogs: hidden prices, quote-only products, products hidden from visitors and a closed store. Shoppers who click them cannot buy, and Google rejects them."
 msgstr "ログアウト中の訪問者が見ることも購入することもできない商品は、商品フィードとカタログから除外されます。対象は、価格非表示、見積もり専用の商品、訪問者に非表示の商品、クローズドストアです。クリックした購入者は購入できず、Google もこれらを却下します。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:146
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:153
 msgid "Meta keeps products it already has: remove them in Meta Commerce Manager."
 msgstr "Meta はすでに登録済みの商品を保持します。Meta Commerce Manager で削除してください。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:150
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:157
 msgid "Leave out products visitors cannot buy"
 msgstr "訪問者が購入できない商品を除外する"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:162
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:169
 msgid "Checks"
 msgstr "チェック"
 
 #. translators: %s: the names of the active feed plugins
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:182
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:189
 #, php-format
 msgid "Feeds and catalogs from %s get the price a logged-out visitor pays, whoever builds them: role prices, customer prices and rules for some roles stay out of them."
 msgstr "%sのフィードとカタログには、誰が作成しても、ログアウト中の訪問者が支払う価格が使われます。ロール価格、顧客価格、特定ロール向けのルールは反映されません。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:202
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:209
 msgid "Some products have a minimum quantity or a \"Group of\" step, and feeds send the price of one item, which shoppers cannot buy. Choose the total of the minimum quantity above, or leave these products out."
 msgstr "最小数量または「グループ数量」の単位が設定された商品があり、フィードは1個あたりの価格を送信しますが、購入者はその数量では買えません。上の「最小数量の合計金額」を選ぶか、これらの商品を除外してください。"
 
 #. translators: %s: link to the setting
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:211
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:218
 #, php-format
 msgid "The product page shows the lowest tier price (\"From …\") as its main price, which differs from the price in feeds. Set %s to \"Actual price for selected quantity\"."
 msgstr "商品ページはメインの価格として最安の段階価格(「…から」)を表示しており、フィードの価格と異なります。%sを「選択した数量の実際の価格」に設定してください。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:212 src/Settings/Sections/GeneralSection/Subsections/ProductPagePriceSubsection.php:31
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:219 src/Settings/Sections/GeneralSection/Subsections/ProductPagePriceSubsection.php:31
 msgid "Price display format"
 msgstr "価格の表示形式"
 
 #. translators: %s: names of SEO plugins
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:229
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:236
 #, php-format
 msgid "\"Enhance product schema\" is on for %s: it gives Google the lowest tier price and a price range, which Google Shopping does not accept. Turn it off in the settings of that integration."
 msgstr "%sで「商品スキーマを強化」が有効です。Google に最安の段階価格と価格帯が渡されますが、Google ショッピングでは受け付けられません。その連携の設定でオフにしてください。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:243
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:248
 msgid "Logged-out visitors cannot see prices or buy (hidden prices, no purchasing or a closed store), so Google rejects every product in the feed and catalog shoppers cannot buy. Turn on \"Leave out products visitors cannot buy\"."
 msgstr "ログアウト中の訪問者は価格を見ることも購入することもできないため(価格非表示、購入不可、クローズドストア)、Google はフィード内のすべての商品を却下し、カタログの購入者は購入できません。「訪問者が購入できない商品を除外する」をオンにしてください。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:258
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:253
+msgid "Logged-out visitors cannot see the prices of, or buy, the products chosen under Prices and purchasing, so Google rejects those products in the feed. Turn on \"Leave out products visitors cannot buy\"."
+msgstr "ログアウト中の訪問者は「価格と購入」で選択した商品の価格を見ることも購入することもできないため、Google はフィード内のこれらの商品を却下します。「訪問者が購入できない商品を除外する」をオンにしてください。"
+
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:268
 msgid "Nothing found that gets your feed prices rejected."
 msgstr "フィード価格が却下される原因は見つかりませんでした。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:277
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:287
 msgid "Store settings that can get feed prices rejected."
 msgstr "フィード価格が却下される可能性のあるストア設定です。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:312
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:333
 msgid "reads WooCommerce's own prices by default, so role prices and pricing rules do not reach its feeds yet."
 msgstr "は標準で WooCommerce 自体の価格を読み取るため、ロール価格や価格ルールはまだそのフィードに反映されません。"
 
-#: src/Integrations/Plugins/Feeds/FeedsSettings.php:316
+#: src/Integrations/Plugins/Feeds/FeedsSettings.php:337
 msgid "reads prices straight from the database, so role prices and pricing rules cannot reach its product sync."
 msgstr "はデータベースから直接価格を読み取るため、ロール価格や価格ルールは商品同期に反映できません。"
 
@@ -6509,18 +7402,6 @@ msgstr[0] "+%d 階層"
 msgid "Minimum order: %1$s for %2$s"
 msgstr "最小注文: %2$s(%1$s個)"
 
-#: src/Services/SystemStatusReportService.php:35
-msgid "Activation date"
-msgstr "アクティベーション日"
-
-#: src/Services/SystemStatusReportService.php:54
-msgid "Seen notifications"
-msgstr "見た通知"
-
-#: src/Services/SystemStatusReportService.php:67
-msgid "Tips hidden"
-msgstr "ヒントが隠されています"
-
 #: src/Settings/CustomOptions/TPTFeatureFlagOption.php:61
 msgid "Save changes to apply"
 msgstr "変更を保存して適用"
@@ -6533,11 +7414,11 @@ msgstr "無効"
 msgid "Not installed"
 msgstr "未インストール"
 
-#: src/Settings/CustomOptions/TPTIntegrationOption.php:254 views/admin/welcome-page/welcome-page.php:179
+#: src/Settings/CustomOptions/TPTIntegrationOption.php:254 views/admin/welcome-page/welcome-page.php:193
 msgid "Previous plugins"
 msgstr "前のプラグイン"
 
-#: src/Settings/CustomOptions/TPTIntegrationOption.php:257 views/admin/welcome-page/welcome-page.php:182
+#: src/Settings/CustomOptions/TPTIntegrationOption.php:257 views/admin/welcome-page/welcome-page.php:196
 msgid "Next plugins"
 msgstr "次のプラグイン"
 
@@ -7083,66 +7964,62 @@ msgstr "カスタム製品タイプ"
 msgid "Integrations"
 msgstr "統合"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:11
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:12 views/admin/tips/multicurrency-hint.php:22
 msgid "Multicurrency"
 msgstr "多通貨"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:65
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:66
 msgid "Automatic exchange rates"
 msgstr "自動為替レート"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:66
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:67
 msgid "Geolocation"
 msgstr "位置情報"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:67
-msgid "Per-currency price rules"
-msgstr "通貨ごとの価格ルール"
-
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:68
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:69
 msgid "Multi-currency checkout"
 msgstr "多通貨でのお支払い"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:93
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:101
 msgid "Tiered pricing works with multi-currency stores"
 msgstr "段階的価格設定は多通貨ストアに対応"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:97
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:105
 msgid "Tier, role and catalog prices and cart discounts follow the shopper's currency."
 msgstr "階層価格、役割価格、カタログ価格、カート割引は、買い物客の通貨に合わせて変換されます。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:101
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:109
 msgid "Made by the Tiered Pricing Table team: tier and role prices convert natively, and you can set prices per currency."
 msgstr "Tiered Pricing Tableチームが開発しました。階層価格と役割価格がネイティブに変換され、通貨ごとに価格を設定することもできます。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:105
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:113
 msgid "U2Code Multicurrency is active."
 msgstr "U2Code Multicurrencyは有効です。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:106
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:114
 msgid "Tier, role and catalog prices convert to the shopper's currency automatically."
 msgstr "階層価格、役割価格、カタログ価格は、買い物客の通貨に自動で変換されます。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:110
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:118
 msgid "The tiered pricing integration is on, so tiered prices convert at the current exchange rate."
 msgstr "段階的な価格設定との連携がオンのため、段階価格は現在の為替レートで変換されます。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:114
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:122
 msgid "The tiered pricing integration is off, so tiered prices may not convert."
 msgstr "段階的な価格設定との連携がオフのため、段階価格が変換されない場合があります。"
 
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:118
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:126
 msgid "Two currency systems are active."
 msgstr "2 つの通貨システムが有効になっています。"
 
 #. translators: %s: competitor plugin name(s)
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:121
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:129
 #, php-format
 msgid "U2Code Multicurrency and %s both convert prices. Deactivate one; U2Code Multicurrency pairs natively with tiered pricing."
 msgstr "U2Code Multicurrencyと%sの両方が価格を変換します。どちらか一方を無効にしてください。U2Code Multicurrencyは段階的な価格設定とネイティブに連携します。"
 
 #. translators: %s: the plugin in use now
-#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:130
+#: src/Settings/Sections/Multicurrency/MulticurrencySection.php:138
 #, php-format
 msgid "Once it is active, deactivate %s so prices are converted only once."
 msgstr "有効にしたら、価格が1回だけ変換されるように%sを無効にしてください。"
@@ -7185,7 +8062,7 @@ msgstr "%s に切り替える"
 msgid "By U2Code"
 msgstr "U2Code 製"
 
-#: src/Settings/Sections/PluginPairingSectionAbstract.php:283 views/admin/banners/upgrade-banner.php:22
+#: src/Settings/Sections/PluginPairingSectionAbstract.php:283 views/admin/banners/upgrade-banner.php:22 views/admin/tips/multicurrency-hint.php:31
 msgid "Free"
 msgstr "無料"
 
@@ -7254,86 +8131,86 @@ msgid "Once it is active, deactivate %s so options are not shown twice."
 msgstr "有効にしたら、オプションが二重に表示されないように%sを無効にしてください。"
 
 #. translators: 1: modules that are on, 2: all modules
-#: src/Settings/Settings.php:111
+#: src/Settings/Settings.php:110
 #, php-format
 msgid "%1$d of %2$d on"
 msgstr "%2$d個中%1$d個がオン"
 
-#: src/Settings/Settings.php:292
+#: src/Settings/Settings.php:294
 msgid "New"
 msgstr "新着"
 
 #. translators: %s: required plugin
-#: src/TierPricingTablePlugin.php:88
+#: src/TierPricingTablePlugin.php:91
 #, php-format
 msgid "<b>Tiered Pricing Table</b> plugin requires %s to be installed and activated."
 msgstr "<b>段階的価格表</b> プラグインを使用するには、%s をインストールしてアクティブ化する必要があります。"
 
-#: src/TierPricingTablePlugin.php:156 views/addons/role-based-pricing/role-pricing-form.php:29 views/addons/user-based-pricing/user-pricing-form.php:31 views/admin/banners/upgrade-banner.php:65 views/admin/components/regular-pricing-form.php:89 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#: src/TierPricingTablePlugin.php:159 views/addons/role-based-pricing/role-pricing-form.php:29 views/addons/user-based-pricing/user-pricing-form.php:31 views/admin/banners/upgrade-banner.php:65 views/admin/components/regular-pricing-form.php:89 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Upgrade to premium"
 msgstr "プレミアムにアップグレード"
 
-#: src/TierPricingTablePlugin.php:169 views/admin/welcome-page/welcome-page.php:126
+#: src/TierPricingTablePlugin.php:172 views/admin/welcome-page/welcome-page.php:140
 msgid "Documentation"
 msgstr "ドキュメント"
 
-#: src/TierPricingTablePlugin.php:172 views/admin/banners/premium-thanking-banner.php:56 views/admin/banners/upgrade-banner.php:70 views/admin/notifications/black-friday.php:96 views/admin/notifications/feedback-discount.php:84 views/admin/welcome-page/welcome-page.php:127
+#: src/TierPricingTablePlugin.php:175 views/admin/banners/premium-thanking-banner.php:56 views/admin/banners/upgrade-banner.php:70 views/admin/notifications/black-friday.php:96 views/admin/notifications/feedback-discount.php:84 views/admin/welcome-page/welcome-page.php:141
 msgid "Contact us"
 msgstr "お問い合わせ"
 
-#: src/TierPricingTablePlugin.php:176 views/admin/banners/premium-thanking-banner.php:52 views/admin/banners/upgrade-banner.php:82
+#: src/TierPricingTablePlugin.php:179 views/admin/banners/premium-thanking-banner.php:52 views/admin/banners/upgrade-banner.php:82
 msgid "Account"
 msgstr "アカウント"
 
-#: src/TierPricingTablePlugin.php:255
+#: src/TierPricingTablePlugin.php:259
 msgid "Percentage discounts by quantity"
 msgstr "数量に応じたパーセンテージ割引"
 
-#: src/TierPricingTablePlugin.php:257
+#: src/TierPricingTablePlugin.php:261
 msgid "Payment and shipping methods by role"
 msgstr "役割ごとの支払い方法と配送方法"
 
-#: src/TierPricingTablePlugin.php:258
+#: src/TierPricingTablePlugin.php:262
 msgid "Tax options by role"
 msgstr "役割別の税金オプション"
 
-#: src/TierPricingTablePlugin.php:259
+#: src/TierPricingTablePlugin.php:263
 msgid "Minimum, maximum and step quantities"
 msgstr "最小・最大・ステップ数量"
 
-#: src/TierPricingTablePlugin.php:261
+#: src/TierPricingTablePlugin.php:265
 msgid "Clickable pricing table"
 msgstr "クリックできる価格表"
 
-#: src/TierPricingTablePlugin.php:262
+#: src/TierPricingTablePlugin.php:266
 msgid "Totals on the product page"
 msgstr "商品ページでの合計表示"
 
-#: src/TierPricingTablePlugin.php:263
+#: src/TierPricingTablePlugin.php:267
 msgid "Cart upsells"
 msgstr "カートのアップセル"
 
-#: src/TierPricingTablePlugin.php:264
+#: src/TierPricingTablePlugin.php:268
 msgid "Hide prices from guests"
 msgstr "ゲストへの価格非表示"
 
-#: src/TierPricingTablePlugin.php:265
+#: src/TierPricingTablePlugin.php:269
 msgid "Lowest price or a price range in the catalog"
 msgstr "カタログの最低価格または価格帯"
 
-#: src/TierPricingTablePlugin.php:266
+#: src/TierPricingTablePlugin.php:270
 msgid "Tiered price shown as a discount in the cart"
 msgstr "カート内で割引として表示される階層価格"
 
-#: src/TierPricingTablePlugin.php:332
+#: src/TierPricingTablePlugin.php:336
 msgid "Horizontal table"
 msgstr "水平テーブル"
 
-#: src/TierPricingTablePlugin.php:333
+#: src/TierPricingTablePlugin.php:337
 msgid "Plain text"
 msgstr "プレーンテキスト"
 
-#: src/TierPricingTablePlugin.php:334
+#: src/TierPricingTablePlugin.php:338
 msgid "Tooltip"
 msgstr "ツールチップ"
 
@@ -7613,50 +8490,78 @@ msgstr "今すぐアップグレード"
 msgid "Remind me later"
 msgstr "後で知らせる"
 
+#: views/admin/quick-order/empty-state.php:14
+msgid "Loading the quick order form…"
+msgstr "クイック注文フォームを読み込んでいます…"
+
+#: views/admin/tips/multicurrency-hint.php:50
+msgid "Multicurrency for WooCommerce is active. Save the product, then add your currencies in its settings."
+msgstr "Multicurrency for WooCommerce が有効です。商品を保存してから、その設定で通貨を追加してください。"
+
+#: views/admin/tips/multicurrency-hint.php:51
+msgid "Open its settings"
+msgstr "設定を開く"
+
+#: views/admin/tips/multicurrency-hint.php:58 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Not now"
+msgstr "後で"
+
 #. translators: %1$d: steps done, %2$d: steps in total, %3$s: "N steps left"
-#: views/admin/welcome-page/welcome-page.php:113
+#: views/admin/welcome-page/welcome-page.php:117
 #, php-format
 msgid "%1$d of %2$d steps done, %3$s"
 msgstr "%2$d ステップ中 %1$d 完了、%3$s"
 
 #. translators: %d: steps not done yet
-#: views/admin/welcome-page/welcome-page.php:117
+#: views/admin/welcome-page/welcome-page.php:121
 #, php-format
 msgid "%d step left"
 msgid_plural "%d steps left"
 msgstr[0] "残り %d ステップ"
 
 #. translators: %d: steps in total
-#: views/admin/welcome-page/welcome-page.php:121
+#: views/admin/welcome-page/welcome-page.php:125
 #, php-format
 msgid "All %d steps done"
 msgstr "全 %d ステップが完了しました"
 
-#: views/admin/welcome-page/welcome-page.php:150
+#: views/admin/welcome-page/welcome-page.php:129
+msgid "Setup marked as done"
+msgstr "セットアップは完了済みとしてマークされています"
+
+#: views/admin/welcome-page/welcome-page.php:130
+msgid "Show the steps again"
+msgstr "ステップを再表示する"
+
+#: views/admin/welcome-page/welcome-page.php:134
+msgid "Mark setup as done"
+msgstr "セットアップを完了済みにする"
+
+#: views/admin/welcome-page/welcome-page.php:164
 msgid "skipped"
 msgstr "スキップ済み"
 
-#: views/admin/welcome-page/welcome-page.php:164
+#: views/admin/welcome-page/welcome-page.php:178
 msgid "Undo skip"
 msgstr "スキップを取り消す"
 
-#: views/admin/welcome-page/welcome-page.php:166
+#: views/admin/welcome-page/welcome-page.php:180
 msgid "Skip this step"
 msgstr "このステップをスキップする"
 
-#: views/admin/welcome-page/welcome-page.php:177
+#: views/admin/welcome-page/welcome-page.php:191
 msgid "Pairs with Tiered Pricing"
 msgstr "Tiered Pricing と連携"
 
-#: views/admin/welcome-page/welcome-page.php:207
+#: views/admin/welcome-page/welcome-page.php:221
 msgid "Good to know"
 msgstr "知っておきたいこと"
 
-#: views/admin/welcome-page/welcome-page.php:223
+#: views/admin/welcome-page/welcome-page.php:237
 msgid "Changelog"
 msgstr "変更履歴"
 
-#: views/admin/welcome-page/welcome-page.php:225
+#: views/admin/welcome-page/welcome-page.php:239
 msgid "Leave a review"
 msgstr "レビューを書く"
 
@@ -7664,7 +8569,7 @@ msgstr "レビューを書く"
 msgid "Search products by name or SKU"
 msgstr "名前またはSKUで商品を検索"
 
-#: views/frontend/quick-order/form.php:54
+#: views/frontend/quick-order/form.php:54 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Paste a list"
 msgstr "リストを貼り付け"
 
@@ -8415,6 +9320,40 @@ msgid "Your rules set their own tiers, thresholds and minimums; the preview uses
 msgstr "実際のルールでは、階層、基準額、最低条件が個別に設定されます。プレビューはサンプルルールを使用しています。実際のページは、テーマによって多少異なる場合があります。"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Search for a product"
+msgstr "商品を検索"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Forms"
+msgstr "フォーム"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Not saved"
+msgstr "未保存"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Shown in the My Account tab"
+msgstr "マイアカウントタブに表示中"
+
+#. translators: %s: form name
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "Actions for \"%s\""
+msgstr "「%s」の操作"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Rename"
+msgstr "名前を変更"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:4 src/Addons/TierLabels/build/index.js:2 src/Addons/Tools/build/index.js:1
+msgid "Delete"
+msgstr "消去"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Add form"
+msgstr "フォームを追加"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Quick order form preview"
 msgstr "クイック注文フォームのプレビュー"
 
@@ -8450,9 +9389,51 @@ msgstr "注文フォーム"
 msgid "Who can use it"
 msgstr "利用できる人"
 
+#. translators: %s: form name
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "%s (copy)"
+msgstr "%s（コピー）"
+
+#. translators: 1: form name, 2: number
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "%1$s (copy %2$d)"
+msgstr "%1$s（コピー %2$d）"
+
+#. translators: %s: form name
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "Settings of \"%s\""
+msgstr "「%s」の設定"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Add another form"
+msgstr "フォームを追加"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "New form, not saved yet."
+msgstr "新しいフォームです。まだ保存されていません。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "It starts with the settings of the form you were on. Change what should differ (who can use it, its products), then save: it gets its own shortcode and you can create a page for it."
+msgstr "このフォームの設定は、現在開いているフォームの設定を引き継いで作成されます。異なる部分（利用できるユーザー、商品など）を変更して保存すると、専用のショートコードが発行され、このフォーム用のページも作成できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Discard this form"
+msgstr "このフォームを破棄"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Shoppers cannot reach this form yet."
+msgstr "買い物客はまだこのフォームを利用できません。"
+
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Shoppers cannot reach the form yet."
 msgstr "買い物客はまだフォームにアクセスできません。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "No page shows this form, and it is not the form of the My Account tab. Add it to a page with the Quick Order Form block or its shortcode, or create a page for it."
+msgstr "このフォームを表示しているページはなく、マイアカウントタブのフォームにもなっていません。クイック注文フォームブロックまたはショートコードでページに追加するか、このフォーム用のページを作成してください。"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "It is switched on, but no page shows it and the My Account tab is off. Add it to a page with the Quick Order Form block or the shortcode, or create a page for it."
@@ -8471,6 +9452,18 @@ msgid "The form starts with"
 msgstr "フォームの開始時の表示"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Show the products as"
+msgstr "商品の表示形式"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Products per row"
+msgstr "1 行あたりの商品数"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "At most. Fewer fit where the page is narrow, such as on phones; set the block to wide width for more."
+msgstr "最大数です。ページ幅が狭い場合（スマートフォンなど）は表示数が減ります。ブロックを広い幅に設定すると、より多く表示できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Products per page"
 msgstr "1ページあたりの商品数"
 
@@ -8487,8 +9480,24 @@ msgid "Shop order follows the order of your products in WooCommerce, then their 
 msgstr "ストアの並び順は、WooCommerce での商品の並び順に従い、次に名前順になります。"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
-msgid "Limit the form to these categories, for example your trade range. Leave empty for every product. A category covers its child categories."
-msgstr "フォームを、これらのカテゴリー（たとえば業務用の商品）に限定します。空のままにするとすべての商品が対象です。カテゴリーには子カテゴリーも含まれます。"
+msgid "The form offers"
+msgstr "フォームの取扱商品"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "A category covers its child categories."
+msgstr "カテゴリーには、その子カテゴリーも含まれます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Variable products come with all their options. The order sheet lists them in the sort order set above."
+msgstr "バリエーション商品は、すべてのオプションとともに表示されます。注文シートでは、上で設定した並び順で一覧表示されます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "No category chosen yet: until you choose one, the form offers every product."
+msgstr "カテゴリーがまだ選択されていません。選択するまで、フォームにはすべての商品が表示されます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Choose at least one product. Until then the form offers none."
+msgstr "商品を 1 つ以上選択してください。選択するまで、フォームには商品が表示されません。"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Order lines"
@@ -8497,6 +9506,30 @@ msgstr "注文行"
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Product details"
 msgstr "商品の詳細"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Plus and minus buttons"
+msgstr "プラス・マイナスボタン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Beside each quantity. A click changes it by one pack, from the minimum to the maximum."
+msgstr "各数量の横に表示されます。クリックするごとに、最小数量から最大数量の範囲で 1 パック分ずつ変わります。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Minimum orders"
+msgstr "最低注文"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "A cart rule's minimum quantity, or a variable product's minimum in any mix of options: the form always shows how many more reach it."
+msgstr "カートルールの最低数量、またはバリエーション商品の最低数量（オプションの組み合わせは問いません）に達するまであといくつ必要かを、フォームが常に表示します。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Wait for the minimum before adding to the cart"
+msgstr "最低条件に達するまでカートへの追加を待つ"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Add to cart stays off until the order reaches the minimum. Off: buyers can add less, and the cart asks for the rest before the checkout."
+msgstr "注文が最低条件に達するまで、「カートに追加」は無効のままです。オフにすると、買い物客は少ない数量でも追加でき、カートでチェックアウト前に不足分を求められます。"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Help for buyers"
@@ -8590,6 +9623,10 @@ msgstr "ゲストを含む全員にフォームが表示されます。アカウ
 msgid "Page"
 msgstr "ページ"
 
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Page of this form"
+msgstr "このフォームのページ"
+
 #. translators: %s: page title
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 #, js-format
@@ -8609,16 +9646,34 @@ msgid "Also on"
 msgstr "ほかの表示場所"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Shown on"
+msgstr "表示場所"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Block and shortcode"
 msgstr "ブロックとショートコード"
+
+#. translators: %s: form name
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "Add the Quick Order Form block to any page and choose \"%s\" in its settings, or use this shortcode:"
+msgstr "任意のページにクイック注文フォームブロックを追加して、ブロックの設定で「%s」を選択するか、次のショートコードを使用してください:"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Add the form to any page with the Quick Order Form block or this shortcode:"
 msgstr "クイック注文フォームブロックまたはこのショートコードで、フォームを任意のページに追加できます:"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Save to get the shortcode of this form. In the Quick Order Form block, you can choose it by its name."
+msgstr "保存すると、このフォームのショートコードが発行されます。クイック注文フォームブロックでは、名前で選択できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "My Account tab"
 msgstr "マイアカウントタブ"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Show this form in a My Account tab"
+msgstr "このフォームをマイアカウントタブに表示する"
 
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "A tab with the form in My Account"
@@ -8628,41 +9683,200 @@ msgstr "マイアカウントのフォームタブ"
 msgid "For the customers who can use the form."
 msgstr "フォームを利用できる顧客が対象です。"
 
+#. translators: %s: form name
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "The tab now shows \"%s\". Turn it on here to show this form instead (there is one tab)."
+msgstr "現在、このタブには「%s」が表示されています。代わりにこのフォームを表示するには、ここでオンにしてください（タブは 1 つです）。"
+
 #: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
 msgid "Tab title"
 msgstr "タブのタイトル"
 
-#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
+#. translators: %d: number of forms
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+#, js-format
+msgid "Unsaved changes in %d forms"
+msgstr "%d 個のフォームに未保存の変更があります"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Several quick order forms"
+msgstr "複数のクイック注文フォーム"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Give each page its own form: a wholesale form with your trade range, a public one for everyone, or one with a few products buyers reorder. Each form has its own customers, products, columns and texts."
+msgstr "ページごとに専用のフォームを用意できます。卸売向けの取扱商品を並べたフォーム、誰でも使える一般向けフォーム、よく再注文される商品だけを載せたフォームなどです。フォームごとに、対象の顧客、商品、列、テキストを設定できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "More forms are a premium feature."
+msgstr "複数のフォームはプレミアム機能です。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Your form keeps working as it is."
+msgstr "このフォームは、今のまま問題なく動作します。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Rename the form"
+msgstr "フォーム名を変更"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:13
+msgid "Form name"
+msgstr "フォーム名"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Another form already has this name."
+msgstr "この名前は別のフォームですでに使われています。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Shown in these settings and in the block's list of forms. A page you create for the form gets this name as its title."
+msgstr "これらの設定と、ブロックのフォーム一覧に表示されます。このフォーム用に作成するページには、この名前がタイトルとして付きます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:13 src/Addons/Tools/build/index.js:1
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. translators: %s: form name
+#. translators: %s: label title
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/TierLabels/build/index.js:2
+#, js-format
+msgid "Delete \"%s\"?"
+msgstr "「%s」を削除しますか?"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Shoppers will see nothing in these places until you choose another form there:"
+msgstr "次の場所で別のフォームを選択するまで、買い物客には何も表示されません:"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "We found no page with this form."
+msgstr "このフォームを使っているページは見つかりませんでした。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "It is not saved yet."
+msgstr "まだ保存されていません。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "It is also in a template, synced pattern or widget, which will show nothing in its place."
+msgstr "テンプレート、同期パターン、ウィジェットにも含まれていますが、その場所には何も表示されません。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "It is the form of the My Account tab: the tab is switched off. Turn it on for another form in \"Where it shows\"."
+msgstr "マイアカウントタブに表示されるフォームです。現在このタブはオフになっています。別のフォームでオンにするには、「表示場所」で設定してください。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "The form is deleted when you save your changes."
+msgstr "変更を保存すると、このフォームは削除されます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Delete form"
+msgstr "フォームを削除"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
 msgid "Printed T-shirt"
 msgstr "プリントTシャツ"
 
-#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
 msgid "Ceramic mug"
 msgstr "セラミックマグカップ"
 
-#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1 src/Addons/TierLabels/build/index.js:2
 msgid "Notebook"
 msgstr "ノート"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Star pin"
+msgstr "スターのピン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Button badge"
+msgstr "缶バッジ"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Woven patch"
+msgstr "織りワッペン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Heart pin"
+msgstr "ハートのピン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Leaf pin"
+msgstr "リーフのピン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Sun pin"
+msgstr "サンのピン"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Animated example of the quick order form: a buyer finds two products by SKU, raises their quantities and sees the tier price of each line drop, then adds both to the cart. Then the same form as an order sheet with every product listed, and as product cards that count towards a minimum order."
+msgstr "クイック注文フォームのアニメーション例です。買い物客が SKU で 2 つの商品を見つけ、数量を増やすと各行の階層価格が下がり、両方をカートに追加します。続いて、同じフォームを全商品が並ぶ注文シートとして、また最低注文数に向けて集計される商品カードとして表示します。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1
+msgid "Your store"
+msgstr "あなたのストア"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/RequestAQuote/build/index.js:1
+msgid "Shop"
+msgstr "ショップ"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1
+msgid "Search for a product to start your order."
+msgstr "注文を始めるには商品を検索してください。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:1 src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13 src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
+msgid "Pause animation"
+msgstr "アニメーションを一時停止"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13 src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
+msgid "Play animation"
+msgstr "アニメーションを再生"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Buyers find products by name or SKU and build the order line by line."
+msgstr "買い物客は名前または SKU で商品を探し、1 行ずつ注文を作成します。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Every product listed with a quantity field: buyers fill it in and order in one go."
+msgstr "全商品が数量欄付きで一覧表示され、買い物客は入力してまとめて注文できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Large images for buyers who pick designs, with a minimum order when you need one."
+msgstr "デザインを選ぶ買い物客向けの大きな画像。必要に応じて最低注文数も設定できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Large images for buyers who pick designs."
+msgstr "デザインを選ぶ買い物客向けの大きな画像。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Let buyers order in bulk from one page"
+msgstr "1 つのページでまとめて注文できるようにしましょう"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "The quick order form shows the tier price of every line as buyers fill it in, then adds everything to the cart at once. Place it on a page with a block or a shortcode, or in My Account."
+msgstr "クイック注文フォームは、買い物客が入力するたびに各行の階層価格を表示し、まとめてカートに追加します。ブロックまたはショートコードでページに配置するか、マイアカウントに表示できます。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "How should the form start?"
+msgstr "フォームの開始方法を選択してください"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13 src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
+msgid "Start with this"
+msgstr "これで始める"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "You set it up next, with a live preview. Nothing goes live until you save."
+msgstr "次にライブプレビューを見ながら設定します。保存するまで公開されません。"
+
+#: src/Addons/LayoutConfigurator/build/quick-order-customizer.js:13
+msgid "Switch it back on with your saved settings"
+msgstr "保存済みの設定でオンに戻す"
 
 #: src/Addons/RequestAQuote/build/index.js:1
 msgid "Animated example: a customer asks for a price for 500 T-shirts from the pricing table and gets a request number, and the request appears under WooCommerce → Quote Requests. Then a customer adds two products to the quote list, sets the quantities at tier prices, sends one request, and the store owner converts it into an order."
 msgstr "アニメーション例: 顧客が価格表からTシャツ500枚の価格を問い合わせると依頼番号が発行され、その依頼が WooCommerce → 見積もりリクエストに表示されます。続いて、顧客が2つの商品を見積もりリストに追加し、段階価格で数量を設定して1件の依頼を送信すると、店舗オーナーがそれを注文に変換します。"
 
-#: src/Addons/RequestAQuote/build/index.js:1
-msgid "Your store"
-msgstr "あなたのストア"
-
-#: src/Addons/RequestAQuote/build/index.js:1
-msgid "Shop"
-msgstr "ショップ"
-
 #: src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:13
 msgid "Need more?"
 msgstr "さらに必要ですか？"
-
-#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:6 src/Addons/RequestAQuote/build/index.js:13
-msgid "Email"
-msgstr "電子メール"
 
 #: src/Addons/RequestAQuote/build/index.js:1
 msgid "Comment"
@@ -8693,30 +9907,23 @@ msgstr "ダッシュボード"
 msgid "Orders"
 msgstr "注文"
 
+#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3
+msgctxt "quote request status"
+msgid "Converted"
+msgstr "変換された"
+
 #: src/Addons/RequestAQuote/build/index.js:1
 #, js-format
 msgid "Order #%s was created from this request."
 msgstr "この依頼から注文 #%s が作成されました。"
 
 #: src/Addons/RequestAQuote/build/index.js:1
-msgid "Open the order"
-msgstr "注文を開く"
-
-#: src/Addons/RequestAQuote/build/index.js:1 src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
-msgid "Pause animation"
-msgstr "アニメーションを一時停止"
+msgid "Convert to Order"
+msgstr "注文に変換"
 
 #: src/Addons/RequestAQuote/build/index.js:3
 msgid "Two-colour print on the front."
 msgstr "前面に2色印刷。"
-
-#: src/Addons/RequestAQuote/build/index.js:3
-msgid "Qty"
-msgstr "数量"
-
-#: src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
-msgid "Play animation"
-msgstr "アニメーションを再生"
 
 #: src/Addons/RequestAQuote/build/index.js:3
 msgid "Let customers ask for a price"
@@ -8737,10 +9944,6 @@ msgstr "1商品ずつ"
 #: src/Addons/RequestAQuote/build/index.js:3
 msgid "A popup form on the product page, filled with the chosen quantity."
 msgstr "商品ページにポップアップフォームが表示され、選択した数量があらかじめ入力されます。"
-
-#: src/Addons/RequestAQuote/build/index.js:3 src/Addons/TierLabels/build/index.js:2
-msgid "Start with this"
-msgstr "これで始める"
 
 #: src/Addons/RequestAQuote/build/index.js:3
 msgid "A list of products"
@@ -8778,10 +9981,6 @@ msgstr "フォーム名"
 msgid "Shows on"
 msgstr "表示先"
 
-#: src/Addons/RequestAQuote/build/index.js:3 src/Addons/Tools/build/index.js:1
-msgid "Actions"
-msgstr "アクション"
-
 #: src/Addons/RequestAQuote/build/index.js:3 src/Addons/RequestAQuote/build/index.js:13
 msgid "Multiple products"
 msgstr "複数の商品"
@@ -8812,10 +10011,6 @@ msgstr "価格レイアウトの内側"
 #: src/Addons/RequestAQuote/build/index.js:4 src/Addons/RequestAQuote/build/index.js:13
 msgid "Next to Add to cart"
 msgstr "カートに追加の横"
-
-#: src/Addons/RequestAQuote/build/index.js:4 src/Addons/TierLabels/build/index.js:2 src/Addons/Tools/build/index.js:1
-msgid "Delete"
-msgstr "消去"
 
 #: src/Addons/RequestAQuote/build/index.js:4 src/Addons/RequestAQuote/build/index.js:13
 msgid "Create the page"
@@ -8881,10 +10076,6 @@ msgstr "長文テキスト"
 #: src/Addons/RequestAQuote/build/index.js:6
 msgid "File upload"
 msgstr "ファイルアップロード"
-
-#: src/Addons/RequestAQuote/build/index.js:6
-msgid "Date"
-msgstr "日付"
 
 #: src/Addons/RequestAQuote/build/index.js:6
 msgid "Radio buttons"
@@ -9337,16 +10528,8 @@ msgid "Enter the full URL (e.g., https://example.com/thank-you)"
 msgstr "完全な URL を入力します (例: https://example.com/thank-you)"
 
 #: src/Addons/RequestAQuote/build/index.js:13
-msgid "Form name"
-msgstr "フォーム名"
-
-#: src/Addons/RequestAQuote/build/index.js:13
 msgid "Add form title"
 msgstr "フォームのタイトルを追加"
-
-#: src/Addons/RequestAQuote/build/index.js:13 src/Addons/TierLabels/build/index.js:2
-msgid "Preview"
-msgstr "プレビュー"
 
 #: src/Addons/RequestAQuote/build/index.js:13
 msgid "Give the form a name to save it. It is how you find the form in the list and on products."
@@ -9437,6 +10620,74 @@ msgid "Copies the cart into the quote list. The cart itself stays as it is."
 msgstr "カートの内容を見積もりリストにコピーします。カート自体はそのままです。"
 
 #: src/Addons/RequestAQuote/build/index.js:13
+msgid "Sending quotes"
+msgstr "見積もりの送信"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Open a request and click \"Create quote\": the quote is a WooCommerce order you can change like any order. Send it from the order screen; the customer accepts and pays online, or declines."
+msgstr "リクエストを開き、「見積もりを作成」をクリックしてください。見積もりは WooCommerce の注文なので、通常の注文と同じように変更できます。注文画面から送信すると、お客様はオンラインで承認してお支払いするか、辞退できます。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Quotes are valid for (days)"
+msgstr "見積もりの有効日数（日）"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "The end date each new quote starts with; you can change it on the quote. 0: no end date."
+msgstr "新しい見積もりの初期の有効期限です。見積もりごとに変更できます。0: 期限なし。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Remind the customer (days before the end date)"
+msgstr "お客様へのリマインダー（有効期限の何日前か）"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Only if they have not answered yet. 0: no reminder."
+msgstr "まだ返答がない場合のみ送信します。0: リマインダーなし。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Remind me about unanswered requests after (hours)"
+msgstr "未回答のリクエストについて通知するまでの時間（時間）"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "An e-mail to the store for a request that still has no quote. 0: never."
+msgstr "まだ見積もりのないリクエストについて、ストアにメールを送信します。0: 送信しない。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Payment methods for quotes"
+msgstr "見積もりで使用する支払い方法"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "No payment methods are enabled in WooCommerce yet."
+msgstr "WooCommerce で有効な支払い方法がまだありません。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "None ticked: the customer can pay a quote with any method your checkout offers. For example, tick only bank transfer to take larger orders on invoice."
+msgstr "何も選択しない場合、お客様はチェックアウトで利用できるどの支払い方法でも見積もりを支払えます。たとえば、銀行振込のみを選択すると、大口の注文を請求書払いで受けられます。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Do not ask"
+msgstr "尋ねない"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Ask, optional"
+msgstr "尋ねる（任意）"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Ask, required"
+msgstr "尋ねる（必須）"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "A field on the payment page of a quote. The number shows on the order and in its e-mails."
+msgstr "見積もりのお支払いページに表示される項目です。番号は注文とそのメールに表示されます。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Quotes page in My Account"
+msgstr "マイアカウントの見積もりページ"
+
+#: src/Addons/RequestAQuote/build/index.js:13
+msgid "Customers with an account see their requests and quotes, and can accept and pay them there."
+msgstr "アカウントをお持ちのお客様は、そこで自分のリクエストと見積もりを確認し、承認してお支払いできます。"
+
+#: src/Addons/RequestAQuote/build/index.js:13
 msgid "Anti-Spam (reCAPTCHA v3)"
 msgstr "スパム対策 (reCAPTCHA v3)"
 
@@ -9459,10 +10710,6 @@ msgstr "受け付ける最低スコア"
 #: src/Addons/RequestAQuote/build/index.js:13
 msgid "Google scores each request from 0.0 (likely a bot) to 1.0 (likely a person). Requests below this score are refused. 0.5 is the default; lower it if real customers are told the spam check failed."
 msgstr "Googleは各リクエストを0.0（ボットの可能性が高い）から1.0（人間の可能性が高い）でスコア付けします。このスコアを下回るリクエストは拒否されます。デフォルトは0.5です。実際の顧客にスパムチェックが失敗したと表示される場合は、下げてください。"
-
-#: src/Addons/RequestAQuote/build/index.js:13 src/Addons/Tools/build/index.js:1
-msgid "Cancel"
-msgstr "キャンセル"
 
 #: src/Addons/RequestAQuote/build/index.js:13
 msgid "Save Settings"
@@ -9828,12 +11075,6 @@ msgstr[0] "「%1$s」を削除しますか? %2$d か所に割り当てられて�
 #: src/Addons/TierLabels/build/index.js:2
 msgid "this label"
 msgstr "このラベル"
-
-#. translators: %s: label title
-#: src/Addons/TierLabels/build/index.js:2
-#, js-format
-msgid "Delete \"%s\"?"
-msgstr "「%s」を削除しますか?"
 
 #: src/Addons/TierLabels/build/index.js:2
 msgid "Labels saved."
@@ -10477,13 +11718,31 @@ msgstr "表示タイプ"
 msgid "Free shipping bar: shows here when a cart rule with the free shipping bar covers the visitor. Switch the bar on under WooCommerce → Pricing rules → the rule → Free shipping."
 msgstr "送料無料バー: 送料無料バーのあるカートルールが訪問者に該当する場合に、ここへ表示されます。WooCommerce → 価格設定ルール → 該当ルール → 送料無料でバーをオンにしてください。"
 
-#: src/Blocks/quick-order/index.js:22
+#: src/Blocks/quick-order/index.js:33
+msgid "Choose a form"
+msgstr "フォームを選択"
+
+#: src/Blocks/quick-order/index.js:37
+msgid "Form"
+msgstr "フォーム"
+
+#. translators: %s: form name
+#: src/Blocks/quick-order/index.js:58
+#, js-format
+msgid "Quick Order Form: %s"
+msgstr "クイック注文フォーム: %s"
+
+#: src/Blocks/quick-order/index.js:59
 msgid "Customers search by name or SKU, paste a list or upload a CSV, see the tier price of every line and add everything to the cart at once. The form shows on the store; who can use it, the products and the columns are set in the Quick Order settings."
 msgstr "顧客は、名前またはSKUで検索し、リストを貼り付けたりCSVをアップロードしたりして、各行の階層価格を確認し、まとめてカートに追加できます。フォームはストアに表示されます。利用できる人、商品、列は、クイック注文設定で設定します。"
 
-#: src/Blocks/quick-order/index.js:27
-msgid "Quick Order settings"
-msgstr "クイック注文設定"
+#: src/Blocks/quick-order/index.js:61
+msgid "This form no longer exists, so shoppers see nothing here. Choose another form."
+msgstr "このフォームは存在しないため、買い物客にはここに何も表示されません。別のフォームを選択してください。"
+
+#: src/Blocks/quick-order/index.js:63
+msgid "Choose the form in the block settings."
+msgstr "ブロックの設定でフォームを選択してください。"
 
 #: src/Blocks/build/block.json src/Blocks/src/block.json
 msgctxt "block title"

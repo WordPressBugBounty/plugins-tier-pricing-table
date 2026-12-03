@@ -18,7 +18,6 @@ use TierPricingTable\Settings\CustomOptions\TPTTextTemplate;
 use TierPricingTable\Settings\Sections\Advanced\AdvancedSection;
 use TierPricingTable\Settings\Sections\GeneralSection\GeneralSection;
 use TierPricingTable\Settings\Sections\Integrations\IntegrationSection;
-use TierPricingTable\Settings\Sections\Multicurrency\MulticurrencySection;
 use TierPricingTable\Settings\Sections\SectionAbstract;
 use TierPricingTable\TierPricingTablePlugin;
 /**
@@ -136,7 +135,6 @@ class Settings {
             'request-a-quote'   => 50,
             'order-rules'       => 60,
             'integrations'      => 70,
-            'multicurrency'     => 80,
             'advanced'          => 120,
         ) );
         // Stable sort: usort() is only guaranteed stable on PHP 8+, so tie-break on the original index.
@@ -154,12 +152,7 @@ class Settings {
      * Init all settings
      */
     public function initSettings() {
-        $this->sections = apply_filters( 'tiered_pricing_table/settings/sections', array(
-            new GeneralSection(),
-            new AdvancedSection(),
-            new MulticurrencySection(),
-            new IntegrationSection()
-        ) );
+        $this->sections = apply_filters( 'tiered_pricing_table/settings/sections', array(new GeneralSection(), new AdvancedSection(), new IntegrationSection()) );
         $this->sections = $this->sortSections( $this->sections );
         // Only on the plugin's own settings tab: other WooCommerce tabs (REST API keys, webhooks, tax,
         // shipping…) use the same "section" parameter and must never see it rewritten.
@@ -168,6 +161,11 @@ class Settings {
             if ( isset( $_GET['section'] ) && 'tools' === $_GET['section'] ) {
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 $_GET['section'] = 'advanced';
+            }
+            // The "Multicurrency" tab is gone (8.4.10): its links open the integrations, where the currency plugins are.
+            if ( isset( $_GET['section'] ) && 'multicurrency' === $_GET['section'] ) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $_GET['section'] = 'integrations';
             }
             // A removed or unknown section in the URL (old links to the "Calculations" tab, for example)
             // opens the default section instead of an empty page. The sections read the request directly.

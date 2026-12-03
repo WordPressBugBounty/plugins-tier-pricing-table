@@ -11,6 +11,53 @@ class QuoteRequestCPT {
 		add_action( 'init', array( $this, 'registerPostType' ) );
 		add_action( 'admin_menu', array( $this, 'addAdminMenu' ), 99 );
 		add_action( 'before_delete_post', array( $this, 'deleteAssociatedFiles' ) );
+
+		// WordPress's edit screen saves posts as "pending" or "draft": a request keeps its own status
+		add_filter( 'wp_insert_post_data', array( $this, 'keepRequestStatus' ), 10, 2 );
+		add_filter( 'wp_untrash_post_status', array( $this, 'restoreUntrashedStatus' ), 10, 3 );
+	}
+
+	/**
+	 * @param  array  $data
+	 * @param  array  $postarr
+	 *
+	 * @return array
+	 */
+	public function keepRequestStatus( $data, $postarr ) {
+		if ( ! is_array( $data ) || self::POST_TYPE !== ( $data['post_type'] ?? '' ) || empty( $postarr['ID'] ) ) {
+			return $data;
+		}
+
+		$statuses = array_keys( self::getStatusLabels() );
+
+		if ( in_array( $data['post_status'] ?? '', array_merge( $statuses, array( 'trash' ) ), true ) ) {
+			return $data;
+		}
+
+		$current = get_post_status( (int) $postarr['ID'] );
+
+		if ( in_array( $current, $statuses, true ) ) {
+			$data['post_status'] = $current;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * A request taken out of the bin gets its status back, not "draft".
+	 *
+	 * @param  string  $status
+	 * @param  int  $postId
+	 * @param  string  $previous
+	 *
+	 * @return string
+	 */
+	public function restoreUntrashedStatus( $status, $postId = 0, $previous = '' ) {
+		if ( self::POST_TYPE === get_post_type( $postId ) && in_array( $previous, array_keys( self::getStatusLabels() ), true ) ) {
+			return $previous;
+		}
+
+		return $status;
 	}
 
 	public function deleteAssociatedFiles( $postId ) {
@@ -121,46 +168,72 @@ class QuoteRequestCPT {
 		return $capabilities;
 	}
 
+	/*
+	 * Request statuses. The first four keep the names they had before quotes could be sent, so requests saved by
+	 * older versions read the same; "converted" now means the request became an order ("Ordered").
+	 */
+	const STATUS_UNREAD   = 'unread';
+	const STATUS_READ     = 'read';
+	const STATUS_SENT     = 'tpt-quote-sent';
+	const STATUS_ACCEPTED = 'tpt-accepted';
+	const STATUS_ORDERED  = 'converted';
+	const STATUS_DECLINED = 'tpt-declined';
+	const STATUS_EXPIRED  = 'tpt-expired';
+	const STATUS_REJECTED = 'rejected';
+
+	/**
+	 * Every request status with its name, in the order a request goes through them.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function getStatusLabels(): array {
+		return array(
+			self::STATUS_UNREAD   => _x( 'Unread', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_READ     => _x( 'Read', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_SENT     => _x( 'Quote sent', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_ACCEPTED => _x( 'Accepted', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_ORDERED  => _x( 'Ordered', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_DECLINED => _x( 'Declined', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_EXPIRED  => _x( 'Expired', 'quote request status', 'tier-pricing-table' ),
+			self::STATUS_REJECTED => _x( 'Rejected', 'quote request status', 'tier-pricing-table' ),
+		);
+	}
+
+	public static function getStatusLabel( string $status ): string {
+		return self::getStatusLabels()[ $status ] ?? $status;
+	}
+
 	private function registerPostStatuses() {
-		register_post_status( 'unread', array(
-			'label'                     => _x( 'Unread', 'quote request status', 'tier-pricing-table' ),
-			'public'                    => true,
-			'exclude_from_search'       => false,
-			'show_in_admin_all_list'    => true,
-			'show_in_admin_status_list' => true,
+		$counts = array(
 			// translators: %s: number of requests.
-			'label_count'               => _n_noop( 'Unread <span class="count">(%s)</span>', 'Unread <span class="count">(%s)</span>', 'tier-pricing-table' ),
-		) );
+			self::STATUS_UNREAD   => _n_noop( 'Unread <span class="count">(%s)</span>', 'Unread <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_READ     => _n_noop( 'Read <span class="count">(%s)</span>', 'Read <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_SENT     => _n_noop( 'Quote sent <span class="count">(%s)</span>', 'Quote sent <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_ACCEPTED => _n_noop( 'Accepted <span class="count">(%s)</span>', 'Accepted <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_ORDERED  => _n_noop( 'Ordered <span class="count">(%s)</span>', 'Ordered <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_DECLINED => _n_noop( 'Declined <span class="count">(%s)</span>', 'Declined <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_EXPIRED  => _n_noop( 'Expired <span class="count">(%s)</span>', 'Expired <span class="count">(%s)</span>', 'tier-pricing-table' ),
+			// translators: %s: number of requests.
+			self::STATUS_REJECTED => _n_noop( 'Rejected <span class="count">(%s)</span>', 'Rejected <span class="count">(%s)</span>', 'tier-pricing-table' ),
+		);
 
-		register_post_status( 'read', array(
-			'label'                     => _x( 'Read', 'quote request status', 'tier-pricing-table' ),
-			'public'                    => true,
-			'exclude_from_search'       => false,
-			'show_in_admin_all_list'    => true,
-			'show_in_admin_status_list' => true,
-			// translators: %s: number of requests.
-			'label_count'               => _n_noop( 'Read <span class="count">(%s)</span>', 'Read <span class="count">(%s)</span>', 'tier-pricing-table' ),
-		) );
-		
-		register_post_status( 'converted', array(
-			'label'                     => _x( 'Converted', 'quote request status', 'tier-pricing-table' ),
-			'public'                    => true,
-			'exclude_from_search'       => false,
-			'show_in_admin_all_list'    => true,
-			'show_in_admin_status_list' => true,
-			// translators: %s: number of requests.
-			'label_count'               => _n_noop( 'Converted <span class="count">(%s)</span>', 'Converted <span class="count">(%s)</span>', 'tier-pricing-table' ),
-		) );
-
-		register_post_status( 'rejected', array(
-			'label'                     => _x( 'Rejected', 'quote request status', 'tier-pricing-table' ),
-			'public'                    => true,
-			'exclude_from_search'       => false,
-			'show_in_admin_all_list'    => true,
-			'show_in_admin_status_list' => true,
-			// translators: %s: number of requests.
-			'label_count'               => _n_noop( 'Rejected <span class="count">(%s)</span>', 'Rejected <span class="count">(%s)</span>', 'tier-pricing-table' ),
-		) );
+		foreach ( self::getStatusLabels() as $status => $label ) {
+			register_post_status( $status, array(
+				'label'                     => $label,
+				// the request post type itself is private: "public" only lets its own list show these statuses
+				'public'                    => true,
+				'exclude_from_search'       => false,
+				'show_in_admin_all_list'    => true,
+				'show_in_admin_status_list' => true,
+				'label_count'               => $counts[ $status ],
+			) );
+		}
 	}
 
 	public function addAdminMenu() {

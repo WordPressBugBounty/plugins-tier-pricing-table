@@ -47,13 +47,23 @@ class QuickOrderDisplay {
 				return QuickOrderSettingsSection::getMyAccountTitle();
 			} );
 			add_action( 'woocommerce_account_' . self::ENDPOINT . '_endpoint', function () {
-				echo $this->render( 'my-account' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template
+				// the form the tab is set to show
+				echo $this->render( 'my-account', QuickOrderSettingsSection::getMyAccountFormId() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template
 			} );
 		}
 	}
 
-	public function renderShortcode(): string {
-		return $this->render( 'shortcode' );
+	/**
+	 * [tiered_pricing_quick_order] shows the main form, [tiered_pricing_quick_order form="2"] another one.
+	 *
+	 * @param  mixed  $atts
+	 */
+	public function renderShortcode( $atts = array() ): string {
+		$atts = is_array( $atts ) ? $atts : array();
+		$form = isset( $atts['form'] ) && is_scalar( $atts['form'] ) ? sanitize_text_field( (string) $atts['form'] ) : '';
+
+		// the attribute only picks a form ("main" or a form number); the form's markup is escaped in its template
+		return $this->render( 'shortcode', QuickOrderForms::parseId( $form ) ); // nosemgrep
 	}
 
 	public function registerBlock() {
@@ -61,13 +71,31 @@ class QuickOrderDisplay {
 			return;
 		}
 
-		register_block_type( dirname( __DIR__, 2 ) . '/Blocks/quick-order', array(
-			'render_callback' => function () {
-				$attributes = function_exists( 'get_block_wrapper_attributes' ) ? get_block_wrapper_attributes() : '';
+		// the block's form picker lists the forms (the editor script is registered by block.json)
+		add_action( 'enqueue_block_editor_assets', array( $this, 'printBlockEditorData' ) );
 
-				return '<div ' . $attributes . '>' . $this->render( 'block' ) . '</div>';
+		register_block_type( dirname( __DIR__, 2 ) . '/Blocks/quick-order', array(
+			'render_callback' => function ( $attributes = array() ) {
+				$formId  = QuickOrderForms::parseId( is_array( $attributes ) ? ( $attributes['form'] ?? '' ) : '' );
+				$wrapper = function_exists( 'get_block_wrapper_attributes' ) ? get_block_wrapper_attributes() : '';
+
+				return '<div ' . $wrapper . '>' . $this->render( 'block', $formId ) . '</div>';
 			},
 		) );
+	}
+
+	/**
+	 * The forms for the block's form picker.
+	 */
+	public function printBlockEditorData() {
+		$blockType = \WP_Block_Type_Registry::get_instance()->get_registered( self::BLOCK );
+		$handles   = $blockType && ! empty( $blockType->editor_script_handles ) ? $blockType->editor_script_handles : array();
+
+		if ( ! $handles ) {
+			return;
+		}
+
+		wp_add_inline_script( $handles[0], 'window.tptQuickOrderForms = ' . wp_json_encode( array( 'forms' => QuickOrderForms::getChoices() ) ) . ';', 'before' );
 	}
 
 	/**
@@ -78,7 +106,11 @@ class QuickOrderDisplay {
 	public function addMyAccountTab( $items ) {
 		$items = is_array( $items ) ? $items : array();
 
-		if ( ! ( new QuickOrderService() )->canUse() ) {
+		$canUse = QuickOrderForms::run( QuickOrderSettingsSection::getMyAccountFormId(), function () {
+			return ( new QuickOrderService() )->canUse();
+		} );
+
+		if ( ! $canUse ) {
 			return $items;
 		}
 
@@ -93,13 +125,56 @@ class QuickOrderDisplay {
 	}
 
 	/**
-	 * The form, or the message for customers who may not use it.
+	 * A form, or the message for customers who may not use it. A form that no longer exists shows nothing (a store
+	 * manager sees why): never another form, whose customers and products may differ.
+	 *
+	 * @param  string  $context  shortcode, block, my-account or preview.
+	 * @param  int  $formId  The form (the main form is 0, -1 is no form).
 	 */
-	public function render( string $context ): string {
+	public function render( string $context, int $formId = QuickOrderForms::MAIN ): string {
 
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return '';
 		}
+
+		if ( ! QuickOrderForms::exists( $formId ) ) {
+			return $this->renderMissingForm( $formId );
+		}
+
+		return (string) QuickOrderForms::run( $formId, function () use ( $context ) {
+			return $this->renderForm( $context );
+		} );
+	}
+
+	/**
+	 * A block or shortcode that names a form the store deleted.
+	 */
+	protected function renderMissingForm( int $formId ): string {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return '';
+		}
+
+		ob_start();
+
+		$this->getContainer()->getFileManager()->includeTemplate( 'frontend/quick-order/denied.php', array(
+			'message'  => sprintf(
+				$formId > 0
+					/* translators: %s: link to the Quick Order settings */
+					? __( 'This quick order form no longer exists, so shoppers see nothing here. Choose another form in the block settings, or change the shortcode. %s (only store managers see this note).', 'tier-pricing-table' )
+					/* translators: %s: link to the Quick Order settings */
+					: __( 'The shortcode names a quick order form that does not exist, so shoppers see nothing here. Use form="main" or a form\'s number. %s (only store managers see this note).', 'tier-pricing-table' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=tiered_pricing_table_settings&section=quick-order' ) ) . '">' . esc_html__( 'Quick Order settings', 'tier-pricing-table' ) . '</a>'
+			),
+			'loginUrl' => '',
+		) );
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The running form (its settings are in place), or the message for customers who may not use it.
+	 */
+	protected function renderForm( string $context ): string {
 
 		$service = new QuickOrderService();
 
@@ -156,16 +231,29 @@ class QuickOrderDisplay {
 	}
 
 	protected function getConfig(): array {
+		$formId   = QuickOrderForms::getCurrentId();
+		$endpoint = WC_AJAX::get_endpoint( '%%endpoint%%' );
+
+		// another form's requests name it (added by hand: add_query_arg() would encode the placeholder)
+		if ( QuickOrderForms::MAIN !== $formId ) {
+			$endpoint .= ( false === strpos( $endpoint, '?' ) ? '?' : '&' ) . QuickOrderForms::REQUEST_PARAM . '=' . $formId;
+		}
+
 		$config = array(
-			'endpoint'    => WC_AJAX::get_endpoint( '%%endpoint%%' ),
+			'endpoint'    => $endpoint,
 			'nonce'       => wp_create_nonce( QuickOrderEndpoints::NONCE ),
 			'start'       => QuickOrderSettingsSection::getStart(),
 			'columns'     => QuickOrderSettingsSection::getColumns(),
 			'nextTier'    => QuickOrderSettingsSection::isNextTierEnabled(),
+			'qtyButtons'  => QuickOrderSettingsSection::isQuantityButtonsEnabled(),
+			'layout'      => QuickOrderSettingsSection::isGridLayout() ? QuickOrderSettingsSection::LAYOUT_GRID : QuickOrderSettingsSection::LAYOUT_LIST,
+			'gridColumns' => QuickOrderSettingsSection::getGridColumns(),
+			'minimumHold' => QuickOrderSettingsSection::isMinimumHoldEnabled(),
 			'cartUrl'     => wc_get_cart_url(),
 			'checkoutUrl' => wc_get_checkout_url(),
 			'afterAdd'    => QuickOrderSettingsSection::getAfterAdd(),
-			'draftKey'    => 'tpt-quick-order-' . md5( (string) get_current_user_id() . '|' . home_url() ),
+			// each form keeps its own unfinished order (the main form's key is the one it always had)
+			'draftKey'    => 'tpt-quick-order-' . md5( (string) get_current_user_id() . '|' . home_url() ) . ( QuickOrderForms::MAIN !== $formId ? '-' . $formId : '' ),
 			'currency'    => array(
 				'symbol'            => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
 				'decimals'          => wc_get_price_decimals(),
@@ -184,6 +272,8 @@ class QuickOrderDisplay {
 				'sku'            => __( 'SKU: %s', 'tier-pricing-table' ),
 				/* translators: %s: product name */
 				'quantityOf'     => __( 'Quantity of %s', 'tier-pricing-table' ),
+				'decrease'       => __( 'Decrease quantity', 'tier-pricing-table' ),
+				'increase'       => __( 'Increase quantity', 'tier-pricing-table' ),
 				/* translators: %s: product name */
 				'remove'         => __( 'Remove %s', 'tier-pricing-table' ),
 				/* translators: %d: number of items */
@@ -198,6 +288,16 @@ class QuickOrderDisplay {
 				'minimum'        => __( 'Minimum %d', 'tier-pricing-table' ),
 				/* translators: %d: pack size */
 				'step'           => __( 'In packs of %d', 'tier-pricing-table' ),
+				/* translators: %d: minimum quantity of a product, counted over all its options */
+				'minimumMix'     => __( 'Minimum %d in any mix of options', 'tier-pricing-table' ),
+				/* translators: 1: quantity still to add, 2: minimum quantity */
+				'minimumOrder'   => __( 'Add %1$d more to reach the minimum of %2$d.', 'tier-pricing-table' ),
+				/* translators: 1: quantity still to add, 2: minimum quantity, 3: product name */
+				'minimumProduct' => __( 'Add %1$d more of %3$s to reach its minimum of %2$d.', 'tier-pricing-table' ),
+				/* translators: %d: minimum quantity */
+				'minimumReached' => __( 'Minimum of %d reached.', 'tier-pricing-table' ),
+				/* translators: %s: unit price */
+				'each'           => __( '%s each', 'tier-pricing-table' ),
 				/* translators: %d: maximum quantity */
 				'maximum'        => __( 'Up to %d', 'tier-pricing-table' ),
 				/* translators: %d: the quantity the line was changed to */
@@ -245,40 +345,24 @@ class QuickOrderDisplay {
 	 *
 	 * @return array<int, array{title: string, url: string, path: string}>
 	 */
-	public static function getFormPlaces(): array {
+	public static function getFormPlaces( int $formId = QuickOrderForms::MAIN ): array {
 		$ids    = array();
-		$pageId = self::getFormPage();
+		$pageId = QuickOrderForms::getPage( $formId );
 
 		if ( $pageId ) {
 			$ids[] = $pageId;
 		}
 
-		foreach ( array( '<!-- wp:' . self::BLOCK, '[' . self::SHORTCODE ) as $needle ) {
-			$found = get_posts( array(
-				'post_type'        => 'any',
-				'post_status'      => array( 'publish', 'private' ),
-				's'                => $needle,
-				'sentence'         => true,
-				'fields'           => 'ids',
-				'posts_per_page'   => 10,
-				'orderby'          => 'ID',
-				'order'            => 'ASC',
-				'no_found_rows'    => true,
-				'suppress_filters' => false,
-			) );
-
-			foreach ( array_map( 'intval', $found ) as $id ) {
-				// The search also matches titles and excerpts: keep the posts that really carry the form
-				if ( ! in_array( $id, $ids, true ) && is_post_type_viewable( (string) get_post_type( $id ) ) && false !== strpos( (string) get_post_field( 'post_content', $id ), $needle ) ) {
-					$ids[] = $id;
-				}
+		foreach ( QuickOrderForms::getPlacements()['posts'][ $formId ] ?? array() as $postId ) {
+			if ( ! in_array( $postId, $ids, true ) ) {
+				$ids[] = $postId;
 			}
 		}
 
 		$home   = untrailingslashit( home_url() );
 		$places = array();
 
-		foreach ( array_slice( $ids, 0, 5 ) as $id ) {
+		foreach ( array_slice( $ids, 0, 10 ) as $id ) {
 			$url   = (string) get_permalink( $id );
 			$title = trim( wp_strip_all_tags( get_the_title( $id ) ) );
 
@@ -289,7 +373,7 @@ class QuickOrderDisplay {
 			);
 		}
 
-		if ( QuickOrderSettingsSection::isMyAccountEnabled() && function_exists( 'wc_get_account_endpoint_url' ) ) {
+		if ( QuickOrderSettingsSection::isMyAccountEnabled() && QuickOrderSettingsSection::getMyAccountFormId() === $formId && function_exists( 'wc_get_account_endpoint_url' ) ) {
 			$places[] = array(
 				/* translators: %s: title of the My Account tab */
 				'title' => sprintf( __( 'My Account: %s', 'tier-pricing-table' ), QuickOrderSettingsSection::getMyAccountTitle() ),
@@ -302,45 +386,18 @@ class QuickOrderDisplay {
 	}
 
 	/**
-	 * Whether shoppers can reach the form anywhere: a page or post with the block or the shortcode, the My Account
+	 * Whether shoppers can reach a form anywhere: a page or post with the block or the shortcode, the My Account
 	 * tab, or a place the settings do not link to (a synced pattern, an edited theme template, a widget).
 	 */
-	public static function isShownAnywhere(): bool {
-		if ( self::getFormPlaces() ) {
-			return true;
-		}
+	public static function isShownAnywhere( int $formId = QuickOrderForms::MAIN ): bool {
+		return (bool) self::getFormPlaces( $formId ) || isset( QuickOrderForms::getPlacements()['elsewhere'][ $formId ] );
+	}
 
-		$needles = array( '<!-- wp:' . self::BLOCK, '[' . self::SHORTCODE );
-
-		foreach ( $needles as $needle ) {
-			$found = get_posts( array(
-				'post_type'        => array( 'wp_block', 'wp_template', 'wp_template_part' ),
-				'post_status'      => 'publish',
-				's'                => $needle,
-				'sentence'         => true,
-				'fields'           => 'ids',
-				'posts_per_page'   => 1,
-				'no_found_rows'    => true,
-				'suppress_filters' => false,
-			) );
-
-			if ( $found ) {
-				return true;
-			}
-		}
-
-		// widgets: the block widget, the text and the custom HTML widgets
-		foreach ( array( 'widget_block', 'widget_text', 'widget_custom_html' ) as $widgets ) {
-			$stored = (string) maybe_serialize( get_option( $widgets, array() ) );
-
-			foreach ( $needles as $needle ) {
-				if ( false !== strpos( $stored, $needle ) ) {
-					return true;
-				}
-			}
-		}
-
-		return false;
+	/**
+	 * Whether a form is in a template, synced pattern or widget (found, but with no page to link to).
+	 */
+	public static function isShownElsewhere( int $formId = QuickOrderForms::MAIN ): bool {
+		return isset( QuickOrderForms::getPlacements()['elsewhere'][ $formId ] );
 	}
 
 	/**

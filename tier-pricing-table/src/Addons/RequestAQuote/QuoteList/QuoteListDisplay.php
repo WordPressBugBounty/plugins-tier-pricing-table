@@ -244,6 +244,10 @@ class QuoteListDisplay {
 	}
 
 	/**
+	 * The product button block of a product grid: "Add to quote" goes inside the block, next to Add to cart, as the
+	 * same element with the same button classes, so both buttons look alike in any block theme and the card keeps
+	 * one row of buttons. A link-style button, or a block without the usual button, gets it underneath as before.
+	 *
 	 * @param  string  $content
 	 * @param  array  $block
 	 * @param  \WP_Block|null  $instance
@@ -252,20 +256,71 @@ class QuoteListDisplay {
 		$productId = $instance instanceof \WP_Block ? (int) ( $instance->context['postId'] ?? 0 ) : 0;
 		$product   = $productId ? wc_get_product( $productId ) : null;
 
-		$button = $product ? $this->getLoopButton( $product ) : '';
-
-		if ( '' !== $button ) {
-			$this->blockButtons[ $product->get_id() ] = ( $this->blockButtons[ $product->get_id() ] ?? 0 ) + 1;
+		if ( ! $product ) {
+			return $content;
 		}
 
-		return $content . $button;
+		$cartButton = $this->findBlockCartButton( (string) $content );
+		$button     = $this->getLoopButton( $product, $cartButton );
+
+		if ( '' === $button ) {
+			return $content;
+		}
+
+		$this->blockButtons[ $product->get_id() ] = ( $this->blockButtons[ $product->get_id() ] ?? 0 ) + 1;
+
+		if ( ! $cartButton || false === strpos( $button, 'tpt-add-to-quote--block' ) ) {
+			return $content . $button;
+		}
+
+		// right after Add to cart, or after the row it shares with a quantity field
+		$content = substr_replace( $content, $button, $cartButton['end'], 0 );
+
+		$tags = new \WP_HTML_Tag_Processor( $content );
+
+		if ( $tags->next_tag( array( 'class_name' => 'wc-block-components-product-button' ) ) ) {
+			$tags->add_class( 'tpt-has-loop-quote' );
+			$content = $tags->get_updated_html();
+		}
+
+		return $content;
+	}
+
+	/**
+	 * The Add to cart button of a product grid's button block: its tag, its classes and where it (or the quantity
+	 * row around it) ends. Null when the block prints something else (a variable product's "Select options" link
+	 * is an <a> too, but such products get no quote button here).
+	 *
+	 * @return array{tag: string, classes: string, end: int}|null
+	 */
+	protected function findBlockCartButton( string $content ): ?array {
+		if ( false === strpos( $content, 'wc-block-components-product-button__button' ) ) {
+			return null;
+		}
+
+		if ( ! preg_match( '/<(button|a)\b[^>]*\bclass="([^"]*\bwc-block-components-product-button__button\b[^"]*)"[^>]*>.*?<\/\1>/s', $content, $match, PREG_OFFSET_CAPTURE ) ) {
+			return null;
+		}
+
+		$end = $match[0][1] + strlen( $match[0][0] );
+
+		// the quantity field shares a row with the button (QuantityFieldHandler): the quote button goes after the row
+		if ( false !== strpos( $content, 'tpt-loop-purchase' ) && preg_match( '/\G\s*<\/div>/', $content, $close, 0, $end ) ) {
+			$end += strlen( $close[0] );
+		}
+
+		return array(
+			'tag'     => $match[1][0],
+			'classes' => $match[2][0],
+			'end'     => $end,
+		);
 	}
 
 	/**
 	 * "Add to quote" for a simple product whose quote form adds to the list (variable products need their
 	 * options chosen on the product page).
 	 */
-	protected function getLoopButton( WC_Product $product ): string {
+	protected function getLoopButton( WC_Product $product, ?array $cartButton = null ): string {
 		if ( ! QuoteListSettings::isAvailable() || ! QuoteListSettings::showOnShopPages() || is_product() ) {
 			return '';
 		}
@@ -291,12 +346,28 @@ class QuoteListDisplay {
 
 		$this->enqueueScript();
 
+		// outlined unless the form asks for another style
+		$classes = \TierPricingTable\Addons\RequestAQuote\Frontend\QuoteButtonRules::getClasses( $form, 'button wp-element-button tpt-quote-button tpt-quote-button--outline' );
+		$tag     = 'a';
+
+		// next to a block grid's Add to cart: the same element and the theme's button classes of that button (the
+		// font size it was given, its alignment), plus the quote style; a text link stays a link underneath
+		if ( $cartButton && false === strpos( $classes, 'tpt-quote-button--link' ) ) {
+			$shared = array_filter( preg_split( '/\s+/', $cartButton['classes'] ), function ( $class ) {
+				return (bool) preg_match( '/^(wp-block-button__link|wp-element-button|has-font-size|has-[a-z0-9-]+-font-size|has-text-align-[a-z]+)$/', $class );
+			} );
+			$style  = array_diff( preg_split( '/\s+/', $classes ), array( 'button', 'alt', 'wp-element-button' ) );
+
+			$classes = implode( ' ', array_unique( array_merge( $shared, $style, array( 'tpt-add-to-quote--block' ) ) ) );
+			$tag     = 'button' === $cartButton['tag'] ? 'button' : 'a';
+		}
+
 		return ServiceContainer::getInstance()->getFileManager()->renderTemplate( 'frontend/quote-list-loop-button.php', array(
 			'product'  => $product,
 			'quantity' => max( 1, (int) $pricingRule->getMinimum() ),
 			'text'     => $form->getQuoteListButtonText(),
-			// outlined unless the form asks for another style
-			'classes'  => \TierPricingTable\Addons\RequestAQuote\Frontend\QuoteButtonRules::getClasses( $form, 'button wp-element-button tpt-quote-button tpt-quote-button--outline' ),
+			'classes'  => $classes,
+			'tag'      => $tag,
 		), plugin_dir_path( dirname( __FILE__ ) ) . 'views/' );
 	}
 

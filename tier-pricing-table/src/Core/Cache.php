@@ -48,6 +48,12 @@ class Cache {
 	 */
 	const MAX_ENTRIES_PER_PRODUCT = 50;
 
+	/**
+	 * Part of every price cache key. Raised when the keys tell more apart than before: entries cached under the old
+	 * keys are not read again. 2: customers with prices of their own are kept apart from their role (8.4.10).
+	 */
+	const KEY_FORMAT = 2;
+
 	protected $isEnabled = true;
 
 	public function __construct() {
@@ -85,7 +91,7 @@ class Cache {
 
 	public function handlePurgeRequest() {
 
-		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( $_REQUEST['nonce'] ) : false;
+		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : false;
 
 		if ( current_user_can( 'manage_options' ) && wp_verify_nonce( $nonce, self::PURGE_CACHE_ACTION ) ) {
 			ServiceContainer::getInstance()->getAdminNotifier()->flash( __( 'Cache has been purged successfully',
@@ -113,7 +119,11 @@ class Cache {
 		// add-ons whose pricing changes without the product changing (scheduled global rules, for instance) salt the key
 		$salt = (string) apply_filters( 'tiered_pricing_table/cache/product_cache_key_salt', '', $product );
 
-		return md5( $product->get_date_modified() . implode( ',', TierPricingTablePlugin::getCurrentUserRoles() ) . $salt );
+		// a customer whose prices differ from their role's has entries of their own; everyone else shares the role's
+		$customer = CustomerCacheKey::get();
+		$roles    = implode( ',', TierPricingTablePlugin::getCurrentUserRoles() ) . ( '' !== $customer ? '|' . $customer : '' );
+
+		return md5( $product->get_date_modified() . $roles . $salt . '|keys:' . self::KEY_FORMAT );
 	}
 
 	/**
@@ -227,6 +237,11 @@ class Cache {
 			$like = $wpdb->esc_like( '_transient_timeout_' . self::TRANSIENT_PREFIX ) . '%';
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like ) );
 		}
+
+		/**
+		 * The whole cache was purged: lists kept beside it (the customers with prices of their own) start afresh.
+		 */
+		do_action( 'tiered_pricing_table/cache/purged' );
 	}
 
 	public function getPurgeURL(): string {

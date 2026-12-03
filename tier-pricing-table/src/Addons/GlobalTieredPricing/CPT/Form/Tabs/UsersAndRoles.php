@@ -25,19 +25,35 @@ class UsersAndRoles extends FormTab {
 		// one hint per rule type: the form shows the one matching the type picked in the status box
 		$this->renderKindNote( GlobalPricingRule::KIND_ORDER, __( 'The discount is given to these customers; leave roles and customers empty for everyone, except those in the Exclusions section. When several cart rules match a customer, the one with the higher priority applies, one discount per cart.', 'tier-pricing-table' ) );
 
-		if ( empty( $pricingRule->getIncludedUserRoles() ) && empty( $pricingRule->getIncludedUsers() ) ) {
+		$deletedRoles = $pricingRule->getDeletedIncludedRoles();
+
+		if ( $deletedRoles ) {
+			$this->renderHint( $pricingRule->isLimitedToDeletedRoles()
+				/* translators: %s: role keys */
+				? sprintf( __( 'The rule is limited to roles the store no longer has: %s. It applies to nobody until you choose roles or customers. Remove the deleted roles to apply it to all customers.', 'tier-pricing-table' ), esc_html( implode( ', ', $deletedRoles ) ) )
+				/* translators: %s: role keys */
+				: sprintf( __( 'The store no longer has the roles %s: no customer gets the rule through them.', 'tier-pricing-table' ), esc_html( implode( ', ', $deletedRoles ) ) ) );
+		} elseif ( empty( $pricingRule->getIncludedUserRoles() ) && empty( $pricingRule->getIncludedUsers() ) ) {
 			$this->renderKindNote( GlobalPricingRule::KIND_PRODUCT, __( 'Leave these empty to apply the rule to all customers, except the exclusions.', 'tier-pricing-table' ) );
 		}
 
 		$this->renderSelect2( array(
 				'id'            => 'tpt_included_user_roles',
 				'label'         => __( 'User roles', 'tier-pricing-table' ),
-				'options'       => ( function () {
-					return array( GlobalPricingRule::GUEST_ROLE => __( 'Guests (not logged in)', 'tier-pricing-table' ) ) + array_map( function ( $WPRole ) {
+				'options'       => ( function () use ( $deletedRoles ) {
+					$options = array( GlobalPricingRule::GUEST_ROLE => __( 'Guests (not logged in)', 'tier-pricing-table' ) ) + array_map( function ( $WPRole ) {
 						return $WPRole['name'];
 					}, wp_roles()->roles );
+
+					// the deleted roles stay chosen, so saving the rule does not turn it into a rule for everyone
+					foreach ( $deletedRoles as $role ) {
+						/* translators: %s: role key */
+						$options[ $role ] = sprintf( __( '%s (deleted role)', 'tier-pricing-table' ), $role );
+					}
+
+					return $options;
 				} )(),
-				'value'         => $pricingRule->getIncludedUserRoles(),
+				'value'         => array_merge( $pricingRule->getIncludedUserRoles(), $deletedRoles ),
 				'placeholder'   => __( 'Select for a user role', 'tier-pricing-table' ),
 				'css_class'     => 'tpt-select-woo',
 				'desc_tip'      => false,

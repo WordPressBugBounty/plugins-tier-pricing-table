@@ -144,7 +144,7 @@ class ProductCatalogLoopSettingsSection extends SectionAbstract {
 				'type'    => 'color',
 				'default' => '',
 				'css'     => 'width:6em;',
-				'desc'    => __( 'Leave empty to use the active tier color.', 'tier-pricing-table' ),
+				'desc'    => __( 'Leave empty to match the theme: block themes draw the badge like their own Sale badge, classic themes use the active tier color.', 'tier-pricing-table' ),
 			),
 			array(
 				'title'                => __( 'Add quantity selector to grids', 'tier-pricing-table' ),

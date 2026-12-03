@@ -31,7 +31,21 @@ class QuantityFieldHandler {
 	 * Simple products that can be bought in any quantity get the box.
 	 */
 	protected function wantsQuantityField( ?WC_Product $product ): bool {
-		return $product && TierPricingTablePlugin::isSimpleProductSupported( $product ) && ! $product->is_sold_individually() && $product->is_purchasable() && $product->is_in_stock();
+		if ( ! $product ) {
+			return false;
+		}
+
+		$wants = TierPricingTablePlugin::isSimpleProductSupported( $product ) && ! $product->is_sold_individually() && $product->is_purchasable() && $product->is_in_stock();
+
+		/**
+		 * Whether a product card gets the quantity box ("Add quantity selector to grids").
+		 *
+		 * @since 8.4.9
+		 *
+		 * @param  bool  $wants
+		 * @param  WC_Product  $product
+		 */
+		return (bool) apply_filters( 'tiered_pricing_table/catalog/show_quantity_field', $wants, $product );
 	}
 	
 	public function registerBlockModule() {

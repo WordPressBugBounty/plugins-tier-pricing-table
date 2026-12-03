@@ -5,7 +5,7 @@ Tags: tiered pricing, bulk discount, quantity discount, wholesale, b2b
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.4.6
+Stable tag: 8.4.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -172,6 +172,55 @@ Yes. Orders you create or edit have a "Re-calculate with tiered pricing" button 
 Use the WooCommerce CSV importer or WP All Import. Tiers are written as quantity:price pairs, for example `10:20,20:18`: $20 from 10 pieces, $18 from 20 pieces. Use a dot for decimals, because a comma separates the tiers. To use another separator, return it from the `tiered_pricing_table/rules_separator` filter.
 
 == Changelog ==
+
+= 8.4.11 [2026-12-02] =
+* Improvement: the getting-started setup can be marked as done, and stores that used the plugin before version 8.2.1 no longer see it.
+* Fix: on stores with millions of product meta rows, the plugin's settings and the Plugins screen loaded slowly or timed out.
+
+= 8.4.10 [2026-12-02] =
+* New: the quick order form's order sheet can show the products as cards with large images, up to six per row, for buyers who pick designs.
+* New: the quick order form shows how many more items reach a cart rule's minimum quantity or a variable product's minimum in any mix of options, and can wait for it before adding to the cart.
+* Improvement: the settings no longer have a Multicurrency tab.
+* Improvement: while the quick order form is off, its settings tab shows an animated example and three ways to start.
+* Improvement: WooCommerce → Status shows the plugin's key facts: edition, modules that are off, pricing rules, visitors, product page, template overrides and other code on the plugin's hooks and on prices.
+* Fix: a variable product could show customers the price range of another customer with the same role who is named in a pricing rule or has customer prices.
+* Fix: a pricing rule limited to roles that were later deleted applied to every customer; it now applies to nobody and the rule editor says so.
+* Fix: deleting a customer's prices on a product left their amount tiers behind.
+* Fix: the plugin's values were missing from the system report WooCommerce → Status copies.
+
+= 8.4.9 [2026-12-01] =
+* New: with "Require login to purchase", guests can get a login link instead of the quantity box and the add to cart button.
+* Improvement: shop cards in block themes show Add to quote next to Add to cart, and the "Save up to" badge matches the theme's Sale badge.
+* Improvement: quick order search results label the SKU and no longer cut it off on narrow screens.
+* Fix: texts missing from a Loco Translate or WordPress.org translation file showed in English instead of the plugin's own translation.
+* Fix: regional language variants, such as Deutsch (Sie), showed English instead of the plugin's translation of that language.
+* Fix: the Utilities section under Advanced no longer disappears when another plugin saved a user role in an unusual format.
+
+= 8.4.8 [2026-11-27] =
+* New: several quick order forms, each with its own customers, products, columns and texts; choose the form in the block or with [tiered_pricing_quick_order form="2"] (premium).
+* New: a quick order form can offer chosen products only.
+* New: plus and minus buttons beside each quantity in the quick order form; switch them off in the form's settings.
+* Improvement: the My Account quick order tab can show any of your forms.
+* Improvement: translations for the new texts in all ten languages.
+* Fix: the arrow of the option select in the quick order form no longer sits against the edge.
+* Fix: products hidden with "Who can see" could still be read through the Store API by a product slug with an extra path or by a variation's own slug, and adding one to the cart named it. Thanks to Nathan Cross (CyberBadger) for reporting these.
+* Fix: a closed store no longer shows visitors the price of a variation they ask for.
+
+= 8.4.7 [2026-11-27] =
+* New: send priced quotes: "Create quote" turns a request into an order in the new Quote status that you edit like any order and send with an end date and a message (premium).
+* New: customers accept and pay a quote online, decline it or print it, and find their quotes in My Account (premium).
+* New: reminders before a quote expires, automatic expiry, and a reminder about unanswered requests (premium).
+* New: choose the payment methods for quotes and ask for a purchase order number (premium).
+* New: hide prices and require login to buy on chosen products and categories only (premium).
+* New: show prices only to chosen customer roles; other logged-in customers see your message instead and cannot buy those products (premium).
+* Improvement: the quote request screen lists the products like the WooCommerce order screen, shows the customer's answers more clearly and keeps a history of the request.
+* Improvement: the "Guest Users" settings are now called "Prices and purchasing" and come right after the registration settings on the Wholesale tab.
+* Improvement: the quick order search lists a variation found by its SKU as itself, with its options, SKU and price.
+* Improvement: translations for the new texts in all ten languages.
+* Fix: quotes on stores that enter prices with tax no longer add the tax twice.
+* Fix: products limited with "Who can see" could show to visitors for a while after a product change on stores with a price filter.
+* Fix: a product import that empties a role's prices now removes them from the product; before, an empty role entry stayed and took the product's own price breaks away from that role.
+* Fix: the "You save" amount now switches between prices with and without tax when shoppers use Tax Switch for WooCommerce.
 
 = 8.4.6 [2026-11-24] =
 * New: Quick Order settings with a live preview of the form, a page size, a sort order and your own texts, and a warning when shoppers cannot reach the form.

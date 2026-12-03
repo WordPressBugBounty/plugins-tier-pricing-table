@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\QuickOrder;
 
+use TierPricingTable\Addons\NonLoggedInUsers\GuestScope;
 use TierPricingTable\CalculationLogic;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
@@ -21,6 +22,9 @@ class QuickOrderService {
 	const SHEET_PAGE_SIZE  = 20;
 	const VARIATIONS_LIMIT = 150;
 
+	// a SKU shared by many variations lists a few of them, then the product itself
+	const SEARCH_VARIATIONS_PER_PRODUCT = 5;
+
 	/**
 	 * Quantities already in the cart by count key (see getCountKey()).
 	 *
@@ -35,6 +39,13 @@ class QuickOrderService {
 	 */
 	protected $scopeCategories;
 
+	/**
+	 * The minimums that count several lines together (order rules, variable products in any mix).
+	 *
+	 * @var QuickOrderMinimums|null
+	 */
+	protected $minimums;
+
 	/* --- access ---------------------------------------------------------------------------------- */
 
 	public function canUse(): bool {
@@ -43,8 +54,9 @@ class QuickOrderService {
 			return false;
 		}
 
-		// The form shows prices: a guest who may not see prices may not use it either.
-		if ( ! is_user_logged_in() && 'yes' === get_option( 'tier_pricing_table_non_logged_in_users_hide_prices', 'no' ) ) {
+		// The form shows prices: a visitor who may not see any price (a guest, or a customer without a role of "Show
+		// prices only for") may not use it either (only some hidden: the form leaves those products out, see isListable())
+		if ( GuestScope::isHidePricesOn() && ! GuestScope::isSelected() && GuestScope::isHiddenVisitor() ) {
 			return false;
 		}
 
@@ -77,11 +89,23 @@ class QuickOrderService {
 			return array();
 		}
 
-		$ids = WC_Data_Store::load( 'product' )->search_products( $term, '', true, false, self::SEARCH_LIMIT * 3 );
+		// a form for chosen products searches only them (and their variations), so they are never pushed out by others
+		$include = null;
 
-		$entries  = array();
-		$scores   = array();
-		$selected = array();
+		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS === $this->getProductScope() ) {
+			$include = $this->getScopeProductIdsWithVariations();
+
+			if ( ! $include ) {
+				return array();
+			}
+		}
+
+		$ids = WC_Data_Store::load( 'product' )->search_products( $term, '', true, false, self::SEARCH_LIMIT * 3, $include );
+
+		// what matched: a product, or a variation found by its own SKU (not by its product's name or SKU), which
+		// is a result of its own that opens with that variation chosen
+		$matches = array();
+		$order   = 0;
 
 		foreach ( array_filter( array_map( 'intval', $ids ) ) as $id ) {
 			$product   = wc_get_product( $id );
@@ -91,60 +115,110 @@ class QuickOrderService {
 				continue;
 			}
 
-			// A variation is offered through its product.
 			if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
 				$variation = $product;
-				$id        = $product->get_parent_id();
-				$product   = wc_get_product( $id );
+				$product   = wc_get_product( $product->get_parent_id() );
 
 				if ( ! $product ) {
 					continue;
 				}
 			}
 
-			// A variation found by its own SKU (not by the product's name) opens with that variation chosen.
-			if ( $variation && $this->matchesSku( $variation, $term ) && ! $this->matchesSku( $product, $term ) ) {
-				$isExact = 0 === strcasecmp( (string) $variation->get_sku(), $term );
+			$ownSku  = $variation && $this->matchesSku( $variation, $term ) && ! $this->matchesSku( $product, $term );
+			$matched = $ownSku ? $variation : $product;
+			$key     = $product->get_id() . ( $ownSku ? '-' . $variation->get_id() : '' );
+			$score   = $this->getSearchScore( $matched, $product, $term );
 
-				if ( ! isset( $selected[ $id ] ) || $isExact ) {
-					$selected[ $id ] = $variation->get_id();
+			if ( isset( $matches[ $key ] ) ) {
+				$matches[ $key ]['score'] = min( $matches[ $key ]['score'], $score );
+				continue;
+			}
+
+			$matches[ $key ] = array(
+				'product'   => $product,
+				'variation' => $ownSku ? $variation->get_id() : 0,
+				'score'     => $score,
+				'order'     => $order ++,
+			);
+		}
+
+		// WooCommerce's search returns the product of every matching variation too: a product listed through its
+		// variations, that matches neither by name nor by SKU itself, is not listed again
+		$listedVariations = array();
+
+		foreach ( $matches as $match ) {
+			if ( $match['variation'] ) {
+				$listedVariations[ $match['product']->get_id() ] = true;
+			}
+		}
+
+		$matches = array_filter( $matches, function ( $match ) use ( $listedVariations ) {
+			return $match['variation'] || $match['score'] < 3 || empty( $listedVariations[ $match['product']->get_id() ] );
+		} );
+
+		// Exact SKU first (typing a SKU and pressing Enter adds that product), then names or SKUs that start with
+		// the term, then the ones that contain it, then matches in the description. Ties keep the store's order.
+		uasort( $matches, function ( $a, $b ) {
+			return array( $a['score'], $a['order'] ) <=> array( $b['score'], $b['order'] );
+		} );
+
+		$entries    = array();
+		$products   = array();
+		$variations = array();
+
+		foreach ( $matches as $match ) {
+			if ( count( $entries ) >= self::SEARCH_LIMIT ) {
+				break;
+			}
+
+			$productId = $match['product']->get_id();
+
+			if ( ! array_key_exists( $productId, $products ) ) {
+				$products[ $productId ] = $this->getEntry( $match['product'] );
+			}
+
+			$entry       = $products[ $productId ];
+			$variationId = $match['variation'];
+
+			if ( ! $entry ) {
+				continue;
+			}
+
+			// a variation the form cannot order, or one too many of the same product: the product itself, once
+			if ( $variationId ) {
+				$variations[ $productId ] = $variations[ $productId ] ?? 0;
+
+				if ( 'variable' !== $entry['type'] || ! $this->findEntryVariation( $entry, $variationId ) || $variations[ $productId ] >= self::SEARCH_VARIATIONS_PER_PRODUCT ) {
+					$variationId = 0;
+				} else {
+					$variations[ $productId ] ++;
 				}
 			}
 
-			$score = $this->getSearchScore( $variation && isset( $selected[ $id ] ) ? $variation : $product, $product, $term );
+			$key = $productId . ( $variationId ? '-' . $variationId : '' );
 
-			if ( isset( $entries[ $id ] ) ) {
-				$scores[ $id ] = min( $scores[ $id ], $score );
+			if ( isset( $entries[ $key ] ) ) {
 				continue;
 			}
 
-			if ( count( $entries ) >= self::SEARCH_LIMIT ) {
-				continue;
+			if ( $variationId ) {
+				$entry['selected'] = $variationId;
 			}
 
-			$entry = $this->getEntry( $product );
-
-			if ( $entry ) {
-				$entries[ $id ] = $entry;
-				$scores[ $id ]  = $score;
-			}
+			$entries[ $key ] = $entry;
 		}
-
-		foreach ( $selected as $parentId => $variationId ) {
-			if ( isset( $entries[ $parentId ] ) && 'variable' === $entries[ $parentId ]['type'] ) {
-				$entries[ $parentId ]['selected'] = $variationId;
-			}
-		}
-
-		// Exact SKU first (typing a SKU and pressing Enter adds that product), then names that start with the
-		// term, then names that contain it, then matches in the description. Ties keep the store's order.
-		$order = array_flip( array_keys( $entries ) );
-
-		uksort( $entries, function ( $a, $b ) use ( $scores, $order ) {
-			return array( $scores[ $a ], $order[ $a ] ) <=> array( $scores[ $b ], $order[ $b ] );
-		} );
 
 		return array_values( $entries );
+	}
+
+	protected function findEntryVariation( array $entry, int $variationId ): ?array {
+		foreach ( $entry['variations'] ?? array() as $item ) {
+			if ( (int) $item['id'] === $variationId ) {
+				return $item;
+			}
+		}
+
+		return null;
 	}
 
 	protected function matchesSku( WC_Product $product, string $term ): bool {
@@ -283,10 +357,17 @@ class QuickOrderService {
 			'return'     => 'ids',
 		);
 
-		$slugs = $this->getScopeCategorySlugs();
+		$scope = $this->getProductScope();
 
-		if ( $slugs ) {
-			$args['category'] = $slugs;
+		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS === $scope ) {
+			// no product chosen yet: an empty sheet, never every product
+			$args['include'] = QuickOrderSettingsSection::getProducts() ?: array( 0 );
+		} elseif ( QuickOrderSettingsSection::PRODUCT_SCOPE_CATEGORIES === $scope ) {
+			$slugs = $this->getScopeCategorySlugs();
+
+			if ( $slugs ) {
+				$args['category'] = $slugs;
+			}
 		}
 
 		return $args;
@@ -353,6 +434,13 @@ class QuickOrderService {
 		}
 
 		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
+	 * Which products the form covers (all, categories, chosen products).
+	 */
+	protected function getProductScope(): string {
+		return QuickOrderSettingsSection::getProductScope();
 	}
 
 	protected function getSheetPageSize(): int {
@@ -493,7 +581,13 @@ class QuickOrderService {
 			),
 			'countKey'   => $countKey,
 			'inCart'     => $this->getCartQuantity( $countKey ),
+			'minimums'   => $this->getMinimums()->forItem( $product, $pricingRule ),
 		);
+
+		// the product cards of the grid show a larger image
+		if ( QuickOrderSettingsSection::isGridLayout() ) {
+			$item['imageLarge'] = $this->getImage( $product, 'woocommerce_thumbnail' );
+		}
 
 		return apply_filters( 'tiered_pricing_table/quick_order/item', $item, $product );
 	}
@@ -537,11 +631,31 @@ class QuickOrderService {
 			wc_set_notices( $earlierNotices );
 		}
 
+		// what the cart holds now towards the minimums of the lines left in the form
+		$parentIds = array();
+
+		foreach ( $added as $line ) {
+			$product = wc_get_product( $line['id'] );
+
+			if ( $product && $product->get_parent_id() ) {
+				$parentIds[] = (int) $product->get_parent_id();
+			}
+		}
+
 		return array(
 			'added'     => $added,
 			'failed'    => $failed,
 			'cartCount' => WC()->cart ? WC()->cart->get_cart_contents_count() : 0,
+			'minimums'  => (object) $this->getMinimums()->getCartTotals( $parentIds ),
 		);
+	}
+
+	public function getMinimums(): QuickOrderMinimums {
+		if ( ! $this->minimums ) {
+			$this->minimums = new QuickOrderMinimums();
+		}
+
+		return $this->minimums;
 	}
 
 	/**
@@ -603,6 +717,11 @@ class QuickOrderService {
 			return false;
 		}
 
+		// a product whose price is hidden from guests
+		if ( GuestScope::hidesPriceFor( $product ) ) {
+			return false;
+		}
+
 		return $this->isInScope( $product->get_id() );
 	}
 
@@ -625,6 +744,13 @@ class QuickOrderService {
 	}
 
 	public function isInScope( int $productId ): bool {
+		$scope = $this->getProductScope();
+
+		// chosen products: only those (none chosen: none)
+		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS === $scope ) {
+			return in_array( $productId, QuickOrderSettingsSection::getProducts(), true );
+		}
+
 		$categories = $this->getScopeCategories();
 
 		if ( empty( $categories ) ) {
@@ -632,6 +758,32 @@ class QuickOrderService {
 		}
 
 		return (bool) array_intersect( wc_get_product_term_ids( $productId, 'product_cat' ), $categories );
+	}
+
+	/**
+	 * The chosen products and their variations (a variation is found by its own SKU).
+	 *
+	 * @return int[]
+	 */
+	protected function getScopeProductIdsWithVariations(): array {
+		$ids = QuickOrderSettingsSection::getProducts();
+
+		if ( ! $ids ) {
+			return array();
+		}
+
+		// every variation of the chosen products in one query (not one product load per chosen product)
+		$variations = get_posts( array(
+			'post_type'        => 'product_variation',
+			'post_status'      => array( 'publish', 'private' ),
+			'post_parent__in'  => $ids,
+			'fields'           => 'ids',
+			'posts_per_page'   => -1,
+			'no_found_rows'    => true,
+			'suppress_filters' => true,
+		) );
+
+		return array_values( array_unique( array_merge( $ids, array_map( 'intval', $variations ) ) ) );
 	}
 
 	/**
@@ -644,7 +796,8 @@ class QuickOrderService {
 			return $this->scopeCategories;
 		}
 
-		$categories = QuickOrderSettingsSection::getCategories();
+		// the categories count only while the form is limited to categories
+		$categories = QuickOrderSettingsSection::PRODUCT_SCOPE_CATEGORIES === $this->getProductScope() ? QuickOrderSettingsSection::getCategories() : array();
 
 		foreach ( $categories as $categoryId ) {
 			$children = get_term_children( $categoryId, 'product_cat' );
@@ -737,7 +890,7 @@ class QuickOrderService {
 		return $this->cartQuantities[ $countKey ] ?? 0;
 	}
 
-	protected function getImage( WC_Product $product ): string {
+	protected function getImage( WC_Product $product, string $size = 'woocommerce_gallery_thumbnail' ): string {
 		$imageId = $product->get_image_id();
 
 		if ( ! $imageId && $product->get_parent_id() ) {
@@ -745,8 +898,8 @@ class QuickOrderService {
 			$imageId = $parent ? $parent->get_image_id() : 0;
 		}
 
-		$url = $imageId ? wp_get_attachment_image_url( $imageId, 'woocommerce_gallery_thumbnail' ) : '';
+		$url = $imageId ? wp_get_attachment_image_url( $imageId, $size ) : '';
 
-		return $url ? $url : wc_placeholder_img_src( 'woocommerce_gallery_thumbnail' );
+		return $url ? $url : wc_placeholder_img_src( $size );
 	}
 }

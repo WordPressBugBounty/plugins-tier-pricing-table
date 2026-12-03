@@ -3,7 +3,8 @@
 use TierPricingTable\Settings\Sections\PluginPairingSectionAbstract;
 
 /**
- * "Multicurrency" pairing section — see PluginPairingSectionAbstract for the shared behaviour.
+ * U2Code Multicurrency as the plugin installer and the product screen's hint describe it, and the currency plugins it
+ * pairs with. No longer a settings tab (removed in 8.4.10): the plugin tips suggest it once on the product screen.
  */
 class MulticurrencySection extends PluginPairingSectionAbstract {
 
@@ -83,6 +84,13 @@ class MulticurrencySection extends PluginPairingSectionAbstract {
 
 	public function getOwnPluginSiteURL(): string {
 		return 'https://u2code.com/plugins/multicurrency-for-woocommerce/';
+	}
+
+	/**
+	 * Where to set it up once it is active: its own WooCommerce settings tab.
+	 */
+	public function getOwnPluginSettingsURL(): string {
+		return admin_url( 'admin.php?page=wc-settings&tab=u2code-multicurrency' );
 	}
 
 	public function getUtmCampaignBase(): string {

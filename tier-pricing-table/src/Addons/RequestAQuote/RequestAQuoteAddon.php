@@ -31,6 +31,12 @@ class RequestAQuoteAddon extends AbstractAddon {
             ( new API\FormsEndpoint() )->register_routes();
             ( new API\SettingsEndpoint() )->register_routes();
         } );
+        // Quotes already sent keep working without quote forms or a licence: their order status, the payment page,
+        // the quote page and the scheduled reminders and expiry
+        Quotes\QuoteOrderStatus::register();
+        Quotes\QuoteService::registerHooks();
+        new Quotes\QuotePage();
+        new Quotes\OrderPayIntegration();
         // Conditionally init the rest if forms exist
         $forms = Models\RequestQuoteForm::getAll();
         if ( empty( $forms ) ) {

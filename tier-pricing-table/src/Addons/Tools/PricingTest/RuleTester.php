@@ -137,6 +137,10 @@ class RuleTester {
 		$includedRoles = $rule->getIncludedUserRoles();
 		$includedUsers = array_map( 'intval', $rule->getIncludedUsers() );
 
+		if ( $rule->isLimitedToDeletedRoles() ) {
+			return array( 'matches' => false, 'reasons' => array( $this->deletedRolesReason( $rule ) ) );
+		}
+
 		if ( empty( $includedRoles ) && empty( $includedUsers ) ) {
 			$reasons[] = __( 'The rule applies to every customer (no roles or customers selected).', 'tier-pricing-table' );
 
@@ -196,6 +200,10 @@ class RuleTester {
 
 		$includedRoles = $rule->getIncludedUserRoles();
 		$includedUsers = array_map( 'intval', $rule->getIncludedUsers() );
+
+		if ( $rule->isLimitedToDeletedRoles() ) {
+			return array( 'matches' => false, 'reasons' => array( $this->deletedRolesReason( $rule ) ) );
+		}
 
 		if ( empty( $includedRoles ) && empty( $includedUsers ) ) {
 			return array( 'matches' => true, 'reasons' => array( __( 'The rule applies to every customer (no roles or customers selected).', 'tier-pricing-table' ) ) );
@@ -271,6 +279,11 @@ class RuleTester {
 		}
 
 		return implode( ', ', $names );
+	}
+
+	protected function deletedRolesReason( GlobalPricingRule $rule ): string {
+		/* translators: %s: role keys */
+		return sprintf( __( 'The rule is limited to roles the store no longer has (%s), so it applies to nobody.', 'tier-pricing-table' ), implode( ', ', $rule->getDeletedIncludedRoles() ) );
 	}
 
 	public function roleNames( array $roles ): string {

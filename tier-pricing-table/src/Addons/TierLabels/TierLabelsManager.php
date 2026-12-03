@@ -1,5 +1,7 @@
 <?php namespace TierPricingTable\Addons\TierLabels;
 
+use TierPricingTable\Core\MetaKeyQuery;
+
 class TierLabelsManager {
 	
 	const LABELS_KEY = 'tiered_pricing_table/features/tier-labels/labels';
@@ -49,10 +51,8 @@ class TierLabelsManager {
 	public function getUsage(): array {
 		global $wpdb;
 
-		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",
-			'%' . $wpdb->esc_like( 'tiered_price_tier_labels' )
-		) );
+		// the product, rule, role and customer keys by name and prefix: a pattern starting with "%" would read the whole table
+		$rows = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_tier_labels' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared
 
 		$usage = array();
 

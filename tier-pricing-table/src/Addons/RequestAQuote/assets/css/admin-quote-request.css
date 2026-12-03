@@ -16,6 +16,25 @@ mark.tpt-quote-status.status-unread { background: #f8dda7; color: #94660c; }
 mark.tpt-quote-status.status-read { background: #c8d7e1; color: #2e4453; }
 mark.tpt-quote-status.status-converted { background: #c6e1c6; color: #5b841b; }
 mark.tpt-quote-status.status-rejected { background: #e5e5e5; color: #777; }
+mark.tpt-quote-status.status-tpt-quote-sent { background: #e4e1f6; color: #3f3590; }
+mark.tpt-quote-status.status-tpt-accepted { background: #d7ecf6; color: #145c80; }
+mark.tpt-quote-status.status-tpt-declined { background: #f4dede; color: #8a2424; }
+mark.tpt-quote-status.status-tpt-expired { background: #ececec; color: #646970; }
+
+/* the request's history */
+.tpt-quote-history { margin: 0; padding: 0; list-style: none; }
+/* WordPress gives every li a bottom margin, which broke the line between two entries */
+.tpt-quote-history li { position: relative; margin: 0; padding: 0 0 14px 20px; }
+.tpt-quote-history li:last-child { padding-bottom: 0; }
+.tpt-quote-history li::before { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #8c8f94; }
+/* the line runs from below one dot to just above the next */
+.tpt-quote-history li::after { content: ""; position: absolute; left: 4px; top: 18px; bottom: 0; width: 2px; background: #dcdcde; }
+.tpt-quote-history li:last-child::after { display: none; }
+.tpt-quote-history li.by-customer::before { background: #2271b1; }
+.tpt-quote-history li.by-system::before { background: #c3c4c7; }
+.tpt-quote-history__time { display: block; color: #646970; font-size: 12px; }
+.tpt-quote-history__note { display: block; white-space: pre-line; word-break: break-word; }
+.tpt-quote-summary { margin: 0 0 8px; }
 
 /* The request screen: the number first, then what the customer sent */
 .tpt-quote-heading { margin: 12px 0 16px; }
@@ -30,3 +49,59 @@ mark.tpt-quote-status.status-rejected { background: #e5e5e5; color: #777; }
 .column-value { width: 110px; }
 .column-received { width: 130px; }
 
+
+/* lines of a request that has a quote: the order holds the prices */
+.tpt-quote-table input[readonly] { background: #f6f7f7; color: #50575e; box-shadow: none; }
+
+/* The requested products, laid out like WooCommerce's order items box */
+#tier_pricing_table_quote_product .inside { margin: 0; padding: 0; background: #fefefe; }
+.tpt-quote-items__scroll { margin: 0; overflow-x: auto; }
+.tpt-quote-items__table { width: 100%; background: #fff; border-collapse: collapse; }
+.tpt-quote-items__table thead th { text-align: left; padding: 1em; font-weight: 400; color: #1e1e1e; background: #f8f8f8; white-space: nowrap; }
+.tpt-quote-items__table td { padding: 1.5em 1em 1em; text-align: left; line-height: 1.5em; vertical-align: top; border-bottom: 1px solid #f8f8f8; }
+.tpt-quote-items__table .tpt-quote-items__num { text-align: right; white-space: nowrap; }
+.tpt-quote-items__thumb { width: 38px; padding-bottom: 1.5em; }
+.tpt-quote-items__image { width: 38px; height: 38px; border: 2px solid #e8e8e8; background: #f8f8f8; overflow: hidden; }
+.tpt-quote-items__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tpt-quote-items__link { word-wrap: break-word; }
+.tpt-quote-items__meta { display: block; margin-top: .5em; font-size: .92em; color: #757575; }
+.tpt-quote-items__meta strong { font-weight: 600; }
+.tpt-quote-items__meta--warning { color: #b32d2e; }
+.tpt-quote-items__price { display: inline-flex; align-items: center; gap: 4px; }
+.tpt-quote-items__currency, .tpt-quote-items__times { color: #757575; }
+.tpt-quote-items__table input[type="number"] { width: 6.5em; text-align: right; }
+.tpt-quote-items__qty input[type="number"] { width: 5em; }
+/* one inset at both edges for the table, the subtotal and the actions bar, so their edges line up */
+.tpt-quote-items { --tpt-quote-items-edge: 16px; }
+.tpt-quote-items__table th:first-child, .tpt-quote-items__table td:first-child { padding-left: var(--tpt-quote-items-edge); }
+.tpt-quote-items__table th:last-child, .tpt-quote-items__table td:last-child { padding-right: var(--tpt-quote-items-edge); }
+/* editable lines: the inputs are the tallest thing in a row, so every cell is centred on them */
+.tpt-quote-items:not(.is-locked) .tpt-quote-items__table td { vertical-align: middle; padding-top: 1em; padding-bottom: 1em; }
+.tpt-quote-items__totals { padding: 1.5em var(--tpt-quote-items-edge) 1em; background: #f8f8f8; border-top: 1px solid #dfdfdf; text-align: right; }
+.tpt-quote-items__totals table { margin-left: auto; border-collapse: collapse; }
+.tpt-quote-items__totals td { padding: 0 0 0 1.5em; line-height: 2em; }
+.tpt-quote-items__totals-value { min-width: 8em; }
+.tpt-quote-items__totals-note { margin: .25em 0 0; color: #757575; font-size: 12px; }
+.tpt-quote-items__actions { padding: 1em var(--tpt-quote-items-edge) 1.25em; border-top: 1px solid #dfdfdf; background: #fff; }
+.tpt-quote-items__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.tpt-quote-items__bar-text { margin: 0; max-width: 560px; color: #50575e; }
+/* on a narrow screen the button wraps below the text and still keeps to the right edge */
+.tpt-quote-items__bar > .button { margin-left: auto; }
+.tpt-quote-items__bar .tpt-quote-summary { margin: 0 0 2px; font-weight: 600; }
+.tpt-quote-items__none { padding: 12px; margin: 0; }
+
+/* What the customer filled in: labels over values, long answers across the box */
+.tpt-quote-answers { padding: 4px 2px 2px; }
+.tpt-quote-answers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px 28px; margin: 0; }
+.tpt-quote-answers__field { min-width: 0; }
+.tpt-quote-answers__field--wide { grid-column: 1 / -1; }
+.tpt-quote-answers__field dt { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #50575e; }
+.tpt-quote-answers__field dd { margin: 0; font-size: 14px; line-height: 1.5; color: #1d2327; overflow-wrap: anywhere; }
+.tpt-quote-answers__value { white-space: pre-line; }
+.tpt-quote-answers__field--wide dd { padding: 10px 12px; background: #f6f7f7; border-radius: 4px; }
+.tpt-quote-answers__field--wide .tpt-quote-answers__value { display: block; }
+.tpt-quote-answers__empty { color: #8c8f94; }
+.tpt-quote-answers__file { display: inline-flex; align-items: center; gap: 4px; }
+.tpt-quote-answers__file .dashicons { width: 16px; height: 16px; font-size: 16px; }
+.tpt-quote-answers__none { margin: 0; color: #646970; }
+.tpt-quote-answers__source { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 18px 0 0; padding-top: 12px; border-top: 1px solid #f0f0f1; color: #646970; font-size: 12px; }

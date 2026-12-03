@@ -23,7 +23,7 @@ use TierPricingTable\Addons\NonLoggedInUsers\Visibility\ProductVisibilityService
 use TierPricingTable\Addons\NonLoggedInUsers\Visibility\VisibilitySettings;
 use TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Settings\Settings as WholesaleSettings;
 /**
- * Wholesale & Guest Users: what visitors may see and buy, and how customers become wholesale
+ * Wholesale & guests: what visitors may see and buy (the "Prices and purchasing" group), and how customers become wholesale
  * customers (application form, approval queue, e-mails, login redirect). The slug is the one of the
  * former "Non-Logged-In Users" module, so stores keep their on/off state.
  */
@@ -49,7 +49,7 @@ class NonLoggedInUsersAddon extends AbstractAddon {
     }
 
     public function run() {
-        // the Wholesale tab: registration settings first, the guest options as its last group
+        // the Wholesale tab: registration settings first, then the guest options, the private store and the methods by role
         new WholesaleSettings();
         new CartRulesSettings();
         add_filter( 'tiered_pricing_table/settings/wholesale_subsections', array($this, 'addSettingsSubsection') );
@@ -78,19 +78,20 @@ class NonLoggedInUsersAddon extends AbstractAddon {
             // the shortcode stays known, so a page that carries it explains itself to the store owner
             add_shortcode( RegistrationForm::SHORTCODE, array($this, 'renderDisabledNote') );
         }
-        // the guest options (hide prices, prevent purchasing) are free
+        // the guest options (hide prices, prevent purchasing) are free, for every product or the chosen ones
+        GuestScope::watchOptions();
         add_action( 'init', function () {
             $this->getContainer()->initService( NonLoggedInUsersService::class );
         } );
     }
 
     public function addSettingsSubsection( $subsections ) {
-        // the private store and the guest options are free; the method limits are premium and are shown
-        // locked in the free version (PremiumSettingsManager)
+        // the guest options come right after the registration groups; the guest options and the private store are
+        // free, the method limits are premium and are shown locked in the free version (PremiumSettingsManager)
+        $subsections[] = NonLoggedInUsersSubsection::class;
         $subsections[] = PrivateStoreSubsection::class;
         $subsections[] = PaymentMethodsSubsection::class;
         $subsections[] = ShippingMethodsSubsection::class;
-        $subsections[] = NonLoggedInUsersSubsection::class;
         return $subsections;
     }
 

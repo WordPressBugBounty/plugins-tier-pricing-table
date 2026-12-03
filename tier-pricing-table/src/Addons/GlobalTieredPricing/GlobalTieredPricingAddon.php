@@ -77,6 +77,11 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 		add_filter( 'tiered_pricing_table/cache/product_cache_key_salt', function ( $salt ) {
 			return $salt . '|rules:' . self::getActiveRulesFingerprint();
 		} );
+		
+		// a customer a rule in force names (included or excluded) can see other prices than the rest of their role
+		add_filter( 'tiered_pricing_table/cache/customer_specific_prices', function ( $specific, $userId ) {
+			return $specific || self::isCustomerNamed( (int) $userId );
+		}, 10, 2 );
 	}
 	
 	/**
@@ -86,6 +91,33 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 		return implode( ',', array_map( function ( GlobalPricingRule $rule ) {
 			return $rule->getId() . ':' . $rule->getPriority();
 		}, GlobalTieredPricingCPT::getGlobalRules() ) );
+	}
+	
+	/**
+	 * Whether a pricing rule in force names the customer among its customers or its excluded customers. Order
+	 * rules price the cart only, which is not cached.
+	 *
+	 * @param  int  $userId
+	 * @param  GlobalPricingRule[]|null  $rules  The rules to look in; the rules in force when null.
+	 */
+	public static function isCustomerNamed( int $userId, ?array $rules = null ): bool {
+		if ( $userId < 1 ) {
+			return false;
+		}
+		
+		foreach ( null === $rules ? GlobalTieredPricingCPT::getGlobalRules() : $rules as $rule ) {
+			if ( $rule->isOrderRule() ) {
+				continue;
+			}
+			
+			foreach ( array( $rule->getIncludedUsers(), $rule->getExcludedUsers() ) as $users ) {
+				if ( in_array( $userId, array_map( 'intval', (array) $users ), true ) ) {
+					return true;
+				}
+			}
+		}
+		
+		return false;
 	}
 	
 	public function showMessageOnProductsTieredPricingTab() {

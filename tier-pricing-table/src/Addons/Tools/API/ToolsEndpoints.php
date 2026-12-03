@@ -223,10 +223,11 @@ class ToolsEndpoints {
 		$roles = $wp_roles->get_names();
 		
 		$response = array();
+		// role keys made only of digits come back from PHP as numbers
 		foreach ( $roles as $key => $name ) {
 			$response[] = array(
-				'value' => $key,
-				'label' => $name,
+				'value' => (string) $key,
+				'label' => (string) $name,
 			);
 		}
 		
@@ -479,14 +480,16 @@ class ToolsEndpoints {
 		$rolesResponse = array();
 		foreach ( $allRoles as $key => $roleData ) {
 			$rolesResponse[] = array(
-				'key'          => $key,
-				'name'         => $roleData['name'],
+				'key'          => (string) $key,
+				'name'         => (string) $roleData['name'],
 				'capabilities' => ! empty( $roleData['capabilities'] ) ? $roleData['capabilities'] : array(),
 			);
 		}
 		
-		$capabilitiesList = array_keys( $allCapabilities );
-		sort( $capabilitiesList );
+		// a role saved with a plain list of capabilities (add_role() given array( 'read' )) has the keys 0, 1, ...:
+		// PHP returns them as numbers, and the screen expects names
+		$capabilitiesList = array_map( 'strval', array_keys( $allCapabilities ) );
+		sort( $capabilitiesList, SORT_STRING );
 		
 		return rest_ensure_response( array(
 			'roles'            => $rolesResponse,

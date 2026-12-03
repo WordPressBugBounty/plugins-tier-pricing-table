@@ -42,9 +42,21 @@ class UserBasedPricingAddon extends AbstractAddon {
 		return RoleCustomerPricingAddon::isPartEnabled( RoleCustomerPricingAddon::CUSTOMER_PART );
 	}
 	
+	public function __construct() {
+		parent::__construct();
+		
+		// the list of customers with prices of their own follows every saved customer price, also while this is off
+		CustomerPricesIndex::watch();
+	}
+	
 	public function run() {
 		// Enable pricing service
 		add_filter( 'tiered_pricing_table/services/pricing_service_enabled', '__return_true' );
+		
+		// a customer with prices of their own sees other prices than the rest of their role
+		add_filter( 'tiered_pricing_table/cache/customer_specific_prices', function ( $specific, $userId ) {
+			return $specific || CustomerPricesIndex::has( (int) $userId );
+		}, 10, 2 );
 		
 		// customer tiers are free; regular prices and quantity limits are premium (inside the service)
 		new PricingService();

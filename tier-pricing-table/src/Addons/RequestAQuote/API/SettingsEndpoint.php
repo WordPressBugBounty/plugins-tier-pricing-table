@@ -42,6 +42,9 @@ class SettingsEndpoint extends WP_REST_Controller {
 		// text cleaned (keys pasted with spaces or line breaks would fail every check), other values keep their type
 		$settings = \TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm::sanitizeUnknown( $settings );
 
+		// how quotes are sent and followed up
+		$settings = \TierPricingTable\Addons\RequestAQuote\Quotes\QuoteSettings::sanitize( $settings );
+
 		// the reCAPTCHA score: a number from 0 to 1 with one decimal, or empty for the default
 		if ( array_key_exists( 'recaptcha_score_threshold', $settings ) ) {
 			$threshold = $settings['recaptcha_score_threshold'];

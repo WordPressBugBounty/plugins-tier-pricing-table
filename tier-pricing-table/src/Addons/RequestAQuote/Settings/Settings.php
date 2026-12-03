@@ -64,6 +64,8 @@ class Settings {
 					'maxUpload'  => size_format( wp_max_upload_size() ),
 					// the empty screen's example shows its prices in the store's currency format
 					'currency'   => $this->getCurrencyFormat(),
+					// the payment methods a quote may be limited to
+					'paymentGateways' => $this->getPaymentGateways(),
 			) ) . ';';
 			wp_add_inline_script( 'tiered-pricing/feature/request-a-quote', $script, 'before' );
 
@@ -72,6 +74,30 @@ class Settings {
 
 			wp_enqueue_style( 'wp-components' );
 		} );
+	}
+
+	/**
+	 * The enabled payment methods, by id and title.
+	 *
+	 * @return array<int, array{id: string, title: string}>
+	 */
+	protected function getPaymentGateways(): array {
+		$gateways = array();
+
+		if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+			return $gateways;
+		}
+
+		foreach ( WC()->payment_gateways()->payment_gateways() as $id => $gateway ) {
+			if ( 'yes' === $gateway->enabled ) {
+				$gateways[] = array(
+					'id'    => (string) $id,
+					'title' => wp_strip_all_tags( (string) ( $gateway->get_method_title() ?: $gateway->get_title() ) ),
+				);
+			}
+		}
+
+		return $gateways;
 	}
 
 	/**

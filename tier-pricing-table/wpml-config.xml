@@ -28,6 +28,21 @@
         <key name="tier_pricing_table_quick_order_text_quantity"/>
         <key name="tier_pricing_table_quick_order_text_price"/>
         <key name="tier_pricing_table_quick_order_text_total"/>
+        <!-- the other quick order forms: their message and texts -->
+        <key name="tier_pricing_table_quick_order_forms">
+            <key name="*">
+                <key name="values">
+                    <key name="denied_message"/>
+                    <key name="text_add_to_cart"/>
+                    <key name="text_search"/>
+                    <key name="text_empty"/>
+                    <key name="text_product"/>
+                    <key name="text_quantity"/>
+                    <key name="text_price"/>
+                    <key name="text_total"/>
+                </key>
+            </key>
+        </key>
     </admin-texts>
 
     <custom-fields>

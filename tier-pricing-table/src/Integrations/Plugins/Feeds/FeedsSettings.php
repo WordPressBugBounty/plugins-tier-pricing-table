@@ -1,6 +1,8 @@
 <?php namespace TierPricingTable\Integrations\Plugins\Feeds;
 
+use TierPricingTable\Core\MetaKeyQuery;
 use TierPricingTable\Addons\AbstractAddon;
+use TierPricingTable\Addons\NonLoggedInUsers\GuestScope;
 use TierPricingTable\Addons\NonLoggedInUsers\Visibility\VisibilitySettings;
 use TierPricingTable\Services\Feeds\FeedEligibility;
 use TierPricingTable\Services\Feeds\MinimumQuantityDisplay;
@@ -17,6 +19,11 @@ use TierPricingTable\Settings\Settings;
  * left out, and a list of store settings that get feed prices rejected.
  */
 class FeedsSettings extends SectionAbstract {
+
+	/**
+	 * Whether any product has a minimum quantity or a "Group of" step above one, for an hour.
+	 */
+	const MINIMUMS_TRANSIENT = 'tpt_feeds_has_minimums';
 
 	/**
 	 * The integrations whose feed plugin is active, by slug.
@@ -233,14 +240,17 @@ class FeedsSettings extends SectionAbstract {
 		}
 
 		if ( ! FeedEligibility::isExclusionEnabled() && AbstractAddon::isAddonEnabled( 'non-logged-in-users' ) ) {
-			$guestLimits = VisibilitySettings::isClosedStore()
-				|| 'yes' === get_option( Settings::SETTINGS_PREFIX . 'non_logged_in_users_hide_prices', 'no' )
-				|| 'yes' === get_option( Settings::SETTINGS_PREFIX . 'non_logged_in_users_prevent_purchase', 'no' );
+			$guestOptions = GuestScope::isHidePricesOn() || GuestScope::isPreventPurchaseOn();
 
-			if ( $guestLimits ) {
+			if ( VisibilitySettings::isClosedStore() || ( $guestOptions && ! GuestScope::isSelected() ) ) {
 				$checks[] = array(
 					'type' => 'warning',
 					'text' => __( 'Logged-out visitors cannot see prices or buy (hidden prices, no purchasing or a closed store), so Google rejects every product in the feed and catalog shoppers cannot buy. Turn on "Leave out products visitors cannot buy".', 'tier-pricing-table' ),
+				);
+			} elseif ( $guestOptions ) {
+				$checks[] = array(
+					'type' => 'warning',
+					'text' => __( 'Logged-out visitors cannot see the prices of, or buy, the products chosen under Prices and purchasing, so Google rejects those products in the feed. Turn on "Leave out products visitors cannot buy".', 'tier-pricing-table' ),
 				);
 			}
 		}
@@ -281,12 +291,23 @@ class FeedsSettings extends SectionAbstract {
 	 * Whether any product (or a role's price on it) has a minimum quantity or a "Group of" step above one.
 	 */
 	protected function hasProductsWithMinimumQuantity(): bool {
+		// a hint on this settings screen: it may be an hour old
+		$cached = get_transient( self::MINIMUMS_TRANSIENT );
+
+		if ( false !== $cached ) {
+			return 'yes' === $cached;
+		}
+
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one cheap lookup, only on this settings screen
-		return (bool) $wpdb->get_var(
-			"SELECT 1 FROM {$wpdb->postmeta} WHERE ( meta_key LIKE '%tiered_price_minimum_qty' OR meta_key LIKE '%tiered_pricing_group_of_quantity' ) AND CAST( meta_value AS UNSIGNED ) > 1 LIMIT 1"
-		);
+		// the product, role and customer keys by name and prefix: a pattern starting with "%" would read the whole table
+		$keys = MetaKeyQuery::condition( array( '_tiered_price_minimum_qty', '_tiered_pricing_group_of_quantity' ) );
+		$sql  = "SELECT 1 FROM {$wpdb->postmeta} WHERE {$keys} AND CAST( meta_value AS UNSIGNED ) > 1 LIMIT 1";
+		$has  = (bool) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared
+
+		set_transient( self::MINIMUMS_TRANSIENT, $has ? 'yes' : 'no', HOUR_IN_SECONDS );
+
+		return $has;
 	}
 
 	/**

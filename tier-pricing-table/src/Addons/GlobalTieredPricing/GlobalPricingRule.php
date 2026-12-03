@@ -302,6 +302,15 @@ class GlobalPricingRule {
 	public $excludedUsersRole = array();
 	
 	/**
+	 * The roles the rule is limited to that the store no longer has (another plugin removed or renamed them). The
+	 * role list leaves them out; they are kept here and saved again, so a rule limited to them alone applies to
+	 * nobody instead of to every customer.
+	 *
+	 * @var string[]
+	 */
+	protected $deletedIncludedRoles = array();
+	
+	/**
 	 * Included users
 	 *
 	 * @var array
@@ -1110,6 +1119,24 @@ class GlobalPricingRule {
 		$this->includedUsersRole = $includedUsersRole;
 	}
 	
+	/**
+	 * @return string[]
+	 */
+	public function getDeletedIncludedRoles(): array {
+		return $this->deletedIncludedRoles;
+	}
+	
+	public function setDeletedIncludedRoles( array $roles ) {
+		$this->deletedIncludedRoles = array_values( array_unique( array_filter( array_map( 'strval', $roles ), 'strlen' ) ) );
+	}
+	
+	/**
+	 * Whether the rule was limited to roles only, none of which the store has any more: it applies to nobody.
+	 */
+	public function isLimitedToDeletedRoles(): bool {
+		return $this->getDeletedIncludedRoles() && empty( $this->getIncludedUserRoles() ) && empty( $this->getIncludedUsers() );
+	}
+	
 	public function setExcludedUsersRole( array $excludedUsersRole ) {
 		$this->excludedUsersRole = $excludedUsersRole;
 	}
@@ -1232,7 +1259,8 @@ class GlobalPricingRule {
 	
 	/**
 	 * What the storefront makes of a published rule, in order of precedence: "suspended", "expired",
-	 * "skipped" (changes neither prices nor quantity limits), "scheduled" (starts later) or "active".
+	 * "skipped" (changes neither prices nor quantity limits, or applies to nobody), "scheduled" (starts later) or
+	 * "active".
 	 */
 	public function getEffectiveStatus( ?int $now = null ): string {
 		if ( $this->isSuspended() ) {
@@ -1245,8 +1273,9 @@ class GlobalPricingRule {
 			return 'expired';
 		}
 		
-		// shown before "scheduled" so an empty campaign rule gets fixed before it starts
-		if ( ! $this->isValidPricing() ) {
+		// shown before "scheduled" so an empty campaign rule gets fixed before it starts; a rule limited to roles
+		// the store no longer has applies to nobody
+		if ( ! $this->isValidPricing() || $this->isLimitedToDeletedRoles() ) {
 			return 'skipped';
 		}
 		
@@ -1423,7 +1452,7 @@ class GlobalPricingRule {
 			'_tpt_included_products'     => $this->getIncludedProducts(),
 			'_tpt_included_attributes'   => $this->getIncludedAttributes(),
 			'_tpt_included_users'        => $this->getIncludedUsers(),
-			'_tpt_included_user_roles'   => $this->getIncludedUserRoles(),
+			'_tpt_included_user_roles'   => array_values( array_unique( array_merge( $this->getIncludedUserRoles(), $this->getDeletedIncludedRoles() ) ) ),
 			
 			'_tpt_excluded_categories' => $this->getExcludedProductCategories(),
 			'_tpt_excluded_tags'       => $this->getExcludedProductTags(),
@@ -1508,8 +1537,8 @@ class GlobalPricingRule {
 			(array) get_post_meta( $ruleId, '_tpt_included_products', true ) ) );
 		$includedAttributes    = array_filter( array_map( 'intval',
 			(array) get_post_meta( $ruleId, '_tpt_included_attributes', true ) ) );
-		$includedUsersRole     = array_filter( (array) get_post_meta( $ruleId, '_tpt_included_user_roles', true ),
-			array( self::class, 'isSelectableRole' ) );
+		$storedIncludedRoles   = array_filter( (array) get_post_meta( $ruleId, '_tpt_included_user_roles', true ), 'is_string' );
+		$includedUsersRole     = array_filter( $storedIncludedRoles, array( self::class, 'isSelectableRole' ) );
 		$includedUsers         = array_filter( array_map( 'intval',
 			(array) get_post_meta( $ruleId, '_tpt_included_users', true ) ) );
 		
@@ -1542,6 +1571,7 @@ class GlobalPricingRule {
 		$priceRule->setIncludedProductBrands( $includedBrandsIds );
 		$priceRule->setIncludedUsers( $includedUsers );
 		$priceRule->setIncludedUsersRole( $includedUsersRole );
+		$priceRule->setDeletedIncludedRoles( array_diff( $storedIncludedRoles, $includedUsersRole ) );
 		$priceRule->setIncludedProducts( $includedProductsIds );
 		$priceRule->setIncludedAttributes( array_values( $includedAttributes ) );
 		
@@ -1981,10 +2011,11 @@ class GlobalPricingRule {
 		}
 		
 		/**
-		 * 4. If there are no user limits - match the rule immediately
+		 * 4. If there are no user limits - match the rule immediately. A rule limited to roles the store no longer
+		 * has matches nobody: it never turns into a rule for every customer.
 		 */
 		if ( empty( $this->getIncludedUserRoles() ) && empty( $this->getIncludedUsers() ) ) {
-			return true;
+			return ! $this->isLimitedToDeletedRoles();
 		}
 		
 		/**

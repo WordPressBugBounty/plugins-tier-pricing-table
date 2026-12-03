@@ -1,5 +1,7 @@
 <?php namespace TierPricingTable\Admin\WelcomePage;
 
+use TierPricingTable\Core\Install;
+use TierPricingTable\Core\MetaKeyQuery;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Settings\Settings as WholesaleSettings;
 use TierPricingTable\Admin\Notifications\Notifications\ActivationNotification;
@@ -18,13 +20,23 @@ class WelcomePage {
 
 	const PAGE_SLUG = 'tiered-pricing-table-welcome';
 
-	/** Set once every step is done; the settings reset clears it with the other settings. */
+	/**
+	 * "yes" once every step is done, the store marked the setup as done, or the store ran the plugin before these steps
+	 * existed; "no" when the store brought the steps back. The settings reset clears it with the other settings.
+	 */
 	const DONE_OPTION = Settings::SETTINGS_PREFIX . 'getting_started_done';
+
+	/**
+	 * The first version with these steps: stores installed before it are set up already.
+	 */
+	const FIRST_VERSION = '8.2.1';
 
 	/** Ids of the optional steps the store chose to skip; cleared by the settings reset as well. */
 	const SKIPPED_OPTION = Settings::SETTINGS_PREFIX . 'getting_started_skipped';
 
 	const SKIP_ACTION = 'tpt_getting_started_skip';
+
+	const DONE_ACTION = 'tpt_getting_started_done';
 
 	public function __construct() {
 		add_action( 'admin_menu', function () {
@@ -34,6 +46,7 @@ class WelcomePage {
 		} );
 
 		add_action( 'admin_post_' . self::SKIP_ACTION, array( $this, 'handleSkip' ) );
+		add_action( 'admin_post_' . self::DONE_ACTION, array( $this, 'handleDone' ) );
 
 		// The page is a guided screen: other plugins' notices would land in its header.
 		add_action( 'in_admin_header', function () {
@@ -64,7 +77,7 @@ class WelcomePage {
 		check_admin_referer( self::SKIP_ACTION . '_' . $step );
 
 		$optional = array();
-		foreach ( self::getData()['steps'] as $candidate ) {
+		foreach ( self::getData( false )['steps'] as $candidate ) {
 			if ( ! empty( $candidate['optional'] ) && ! empty( $candidate['id'] ) ) {
 				$optional[] = $candidate['id'];
 			}
@@ -75,7 +88,7 @@ class WelcomePage {
 
 			if ( ! empty( $_GET['undo'] ) ) {
 				$skipped = array_values( array_diff( $skipped, array( $step ) ) );
-				delete_option( self::DONE_OPTION );
+				update_option( self::DONE_OPTION, 'no', false );
 			} elseif ( ! in_array( $step, $skipped, true ) ) {
 				$skipped[] = $step;
 			}
@@ -89,6 +102,42 @@ class WelcomePage {
 
 		wp_safe_redirect( self::getURL() );
 		exit;
+	}
+
+	/**
+	 * Mark the setup as done (the links to the page and the progress in the settings disappear), or bring the steps
+	 * back (`undo=1`).
+	 */
+	public function handleDone() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'tier-pricing-table' ) );
+		}
+
+		check_admin_referer( self::DONE_ACTION );
+
+		update_option( self::DONE_OPTION, empty( $_GET['undo'] ) ? 'yes' : 'no', false );
+
+		$back = wp_get_referer();
+
+		wp_safe_redirect( $back ? $back : admin_url( 'admin.php?page=wc-settings&tab=' . Settings::SETTINGS_PAGE ) );
+		exit;
+	}
+
+	/**
+	 * The link that marks the setup as done, or brings the steps back.
+	 */
+	public static function getDoneURL( bool $undo = false ): string {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=' . self::DONE_ACTION . ( $undo ? '&undo=1' : '' ) ), self::DONE_ACTION );
+	}
+
+	/**
+	 * Whether the store ran the plugin before these steps existed (its install predates the marker, or a version
+	 * before the steps): it is set up already and needs no onboarding.
+	 */
+	public static function predatesSteps(): bool {
+		$installed = Install::getInstalledVersion();
+
+		return Install::LEGACY_VERSION === $installed || ( '' !== $installed && version_compare( $installed, self::FIRST_VERSION, '<' ) );
 	}
 
 	/**
@@ -137,7 +186,7 @@ class WelcomePage {
 	 */
 	public static function progress( ?array $data = null ): array {
 		if ( null === self::$progress || null !== $data ) {
-			$steps = (array) ( ( $data ?? self::getData() )['steps'] ?? array() );
+			$steps = (array) ( ( $data ?? self::getData( false ) )['steps'] ?? array() );
 			$done  = count( array_filter( $steps, function ( $step ) {
 				return ! empty( $step['done'] );
 			} ) );
@@ -149,11 +198,21 @@ class WelcomePage {
 	}
 
 	/**
-	 * Whether every step is done. Remembered in an option once true, so the links to the page can
-	 * disappear without the plugins list and the settings page querying the store on every load.
+	 * Whether the setup is done: every step done, marked as done, or a store from before the steps. Remembered in an
+	 * option once true, so the links to the page can disappear without the plugins list and the settings page
+	 * querying the store on every load.
 	 */
 	public static function isComplete( ?array $data = null ): bool {
-		if ( 'yes' === get_option( self::DONE_OPTION ) ) {
+		$stored = get_option( self::DONE_OPTION, '' );
+
+		if ( 'yes' === $stored ) {
+			return true;
+		}
+
+		// a store that brought the steps back ("no") sees them whatever its age
+		if ( 'no' !== $stored && self::predatesSteps() ) {
+			update_option( self::DONE_OPTION, 'yes', false );
+
 			return true;
 		}
 
@@ -172,12 +231,16 @@ class WelcomePage {
 
 	/**
 	 * Everything the template shows.
+	 *
+	 * @param  bool  $forPage  The page itself links the most recently edited product with tiers; the progress elsewhere
+	 *                         only needs to know that one exists, which is a single index lookup.
 	 */
-	public static function getData(): array {
-		$premium  = function_exists( 'tpt_fs' ) && tpt_fs()->can_use_premium_code();
-		$settings = admin_url( 'admin.php?page=wc-settings&tab=' . Settings::SETTINGS_PAGE );
-		$product  = self::latestProductWithTiers();
-		$rules    = self::publishedRules();
+	public static function getData( bool $forPage = true ): array {
+		$premium    = function_exists( 'tpt_fs' ) && tpt_fs()->can_use_premium_code();
+		$settings   = admin_url( 'admin.php?page=wc-settings&tab=' . Settings::SETTINGS_PAGE );
+		$product    = $forPage ? self::latestProductWithTiers() : null;
+		$hasProduct = $forPage ? null !== $product : self::hasProductWithTiers();
+		$rules      = self::publishedRules();
 
 		$steps = array(
 			array(
@@ -194,7 +257,7 @@ class WelcomePage {
 				'text'   => __( 'On the General tab of a product, under the price: a tiered pricing type and the quantities with their prices or discounts.', 'tier-pricing-table' ),
 				'button' => $product ? __( 'Edit a product with tiers', 'tier-pricing-table' ) : __( 'Open your products', 'tier-pricing-table' ),
 				'url'    => $product ? get_edit_post_link( $product['edit'], 'raw' ) : admin_url( 'edit.php?post_type=product' ),
-				'done'   => (bool) $product,
+				'done'   => $hasProduct,
 			),
 			array(
 				'id'     => 'storefront',
@@ -202,8 +265,8 @@ class WelcomePage {
 				'text'     => __( 'The pricing table shows above the add-to-cart button, and the price follows the quantity the customer enters.', 'tier-pricing-table' ),
 				'button'   => __( 'View the product', 'tier-pricing-table' ),
 				'url'      => $product ? get_permalink( $product['view'] ) : '',
-				'done'     => (bool) $product,
-				'disabled' => $product ? '' : __( 'Available once a product has tiers.', 'tier-pricing-table' ),
+				'done'     => $hasProduct,
+				'disabled' => $hasProduct ? '' : __( 'Available once a product has tiers.', 'tier-pricing-table' ),
 			),
 			array(
 				'id'     => 'rules',
@@ -258,6 +321,11 @@ class WelcomePage {
 				),
 			),
 			'plugins'     => PluginInstaller::getPlugins(),
+			'setup'       => array(
+				'marked'   => 'yes' === get_option( self::DONE_OPTION ),
+				'done_url' => self::getDoneURL(),
+				'undo_url' => self::getDoneURL( true ),
+			),
 			'links'       => array(
 				'docs'      => TierPricingTablePlugin::getDocumentationURL(),
 				'support'   => TierPricingTablePlugin::getContactUsURL(),
@@ -279,7 +347,7 @@ class WelcomePage {
 		$row = $wpdb->get_row(
 			"SELECT p.ID, p.post_type, p.post_parent FROM {$wpdb->postmeta} pm
 			 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-			 WHERE pm.meta_key IN ('_fixed_price_rules', '_percentage_price_rules') AND pm.meta_value NOT IN ('', 'a:0:{}')
+			 WHERE pm.meta_key IN ('_fixed_price_rules', '_percentage_price_rules', '_amount_price_rules') AND pm.meta_value NOT IN ('', 'a:0:{}')
 			   AND p.post_status = 'publish' AND p.post_type IN ('product', 'product_variation')
 			 ORDER BY p.post_modified DESC LIMIT 1"
 		);
@@ -291,6 +359,21 @@ class WelcomePage {
 		$product = 'product_variation' === $row->post_type ? (int) $row->post_parent : (int) $row->ID;
 
 		return array( 'edit' => $product, 'view' => $product );
+	}
+
+	/**
+	 * Whether any published product (or variation) has tiers: the first match ends the lookup, nothing is sorted.
+	 */
+	protected static function hasProductWithTiers(): bool {
+		global $wpdb;
+
+		return (bool) $wpdb->get_var(
+			"SELECT pm.post_id FROM {$wpdb->postmeta} pm
+			 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+			 WHERE pm.meta_key IN ('_fixed_price_rules', '_percentage_price_rules', '_amount_price_rules') AND pm.meta_value NOT IN ('', 'a:0:{}')
+			   AND p.post_status = 'publish' AND p.post_type IN ('product', 'product_variation')
+			 LIMIT 1"
+		);
 	}
 
 	protected static function publishedRules(): int {
@@ -305,6 +388,7 @@ class WelcomePage {
 	protected static function hasRoleOrCustomerPrices(): bool {
 		global $wpdb;
 
-		return (bool) $wpdb->get_var( "SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_%\\_tiered\\_price\\_pricing\\_type' LIMIT 1" );
+		// the role and customer keys by name and prefix: a pattern starting with "%" would read the whole table
+		return (bool) $wpdb->get_var( "SELECT meta_id FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_pricing_type' ), false ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared
 	}
 }

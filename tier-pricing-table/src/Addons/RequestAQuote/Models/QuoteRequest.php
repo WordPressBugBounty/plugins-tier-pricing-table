@@ -119,6 +119,8 @@ class QuoteRequest {
 			$post_data['post_date'] = $this->changes['date'];
 		}
 		
+		$isUpdate = (bool) $this->getId();
+
 		if ( ! $this->getId() ) {
 			$post_data['post_type'] = QuoteRequestCPT::POST_TYPE;
 			if ( empty( $post_data['post_title'] ) ) {
@@ -167,9 +169,23 @@ class QuoteRequest {
 		}
 		
 		$this->metaChanges = array();
-		
+
+		$statusChange = $isUpdate && array_key_exists( 'status', $this->changes ) && $this->data['status'] !== $this->changes['status']
+			? array( (string) $this->data['status'], (string) $this->changes['status'] ) : null;
+
 		$this->applyChanges();
-		
+
+		if ( $statusChange ) {
+			/**
+			 * A quote request changed status.
+			 *
+			 * @param  int  $requestId
+			 * @param  string  $from
+			 * @param  string  $to
+			 */
+			do_action( 'tiered_pricing_table/request_quote/status_changed', $this->getId(), $statusChange[0], $statusChange[1] );
+		}
+
 		return $this->getId();
 	}
 	
@@ -429,6 +445,52 @@ class QuoteRequest {
 			'quantity'   => max( 1, (int) ( $item['quantity'] ?? 1 ) ),
 			'price'      => is_numeric( $price ) && (float) $price >= 0 ? (string) $price : '',
 		);
+	}
+
+	/**
+	 * Meta key of the request's history: one entry for each step (received, quote sent, declined, ...).
+	 */
+	public const HISTORY_META = '_tpt_history';
+
+	/**
+	 * The request's history, oldest first: time (Unix), event, note, by ('store', 'customer' or 'system') and
+	 * user (the store manager's id, 0 otherwise).
+	 *
+	 * @return array<int, array{time: int, event: string, note: string, by: string, user: int}>
+	 */
+	public function getHistory(): array {
+		$history = $this->getMeta( self::HISTORY_META );
+
+		return is_array( $history ) ? array_values( array_filter( $history, 'is_array' ) ) : array();
+	}
+
+	/**
+	 * Add a step to the history; saved with the request.
+	 *
+	 * @param  string  $event  A short key: received, read, quote_created, quote_sent, reminder_sent, accepted,
+	 *                         ordered, declined, expired, rejected, status_changed, quote_removed.
+	 * @param  string  $note   Plain text shown next to the step.
+	 * @param  string  $by     store, customer or system.
+	 */
+	public function addHistory( string $event, string $note = '', string $by = 'store' ) {
+		$history   = $this->getHistory();
+		$history[] = array(
+			'time'  => time(),
+			'event' => sanitize_key( $event ),
+			'note'  => sanitize_textarea_field( $note ),
+			'by'    => in_array( $by, array( 'store', 'customer', 'system' ), true ) ? $by : 'system',
+			'user'  => 'store' === $by ? get_current_user_id() : 0,
+		);
+
+		// a long negotiation keeps its last 100 steps
+		$this->updateMetaData( self::HISTORY_META, array_slice( $history, -100 ) );
+	}
+
+	/**
+	 * The order made from the request (a quote or an order), 0 when there is none.
+	 */
+	public function getOrderId(): int {
+		return $this->getConvertedOrderId();
 	}
 
 	public function getMeta( $key ) {

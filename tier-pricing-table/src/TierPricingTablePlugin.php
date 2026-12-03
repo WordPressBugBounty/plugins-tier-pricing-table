@@ -9,6 +9,7 @@ use TierPricingTable\Admin\Notifications\Notifications\ActivationNotification;
 use TierPricingTable\Admin\WelcomePage\WelcomePage;
 use TierPricingTable\Blocks\GutenbergBlocks;
 use TierPricingTable\Core\AdminNotifier;
+use TierPricingTable\Core\BundledTranslations;
 use TierPricingTable\Core\Cache;
 use TierPricingTable\Core\Install;
 use TierPricingTable\Core\RestContext;
@@ -39,7 +40,7 @@ class TierPricingTablePlugin {
 	 */
 	private Freemius $licence;
 	
-	const VERSION = '8.4.6';
+	const VERSION = '8.4.11';
 	
 	/**
 	 * TierPricingTablePlugin constructor.
@@ -71,6 +72,8 @@ class TierPricingTablePlugin {
 	}
 	
 	public function initializationHooks() {
+		new BundledTranslations( $this->getContainer()->getFileManager()->getPluginDirectory() . 'languages' );
+
 		add_action( 'init', array( $this, 'loadTextDomain' ), - 999 );
 		add_filter( 'plugin_row_meta', array( $this, 'addPluginsMeta' ), 10, 2 );
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->getContainer()->getFileManager()->getMainFile() ),
@@ -242,6 +245,7 @@ class TierPricingTablePlugin {
 		// replaced by another version, which did not keep them up to date)
 		delete_option( \TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalRulesIndex::OPTION );
 		delete_option( \TierPricingTable\Addons\CategoryTiers\CategoryTierAddon::EXIST_OPTION );
+		delete_option( \TierPricingTable\Addons\UserBasedPricing\CustomerPricesIndex::OPTION );
 	}
 	
 	/**

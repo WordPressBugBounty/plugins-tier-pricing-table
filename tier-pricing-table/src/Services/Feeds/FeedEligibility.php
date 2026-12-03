@@ -1,6 +1,7 @@
 <?php namespace TierPricingTable\Services\Feeds;
 
 use TierPricingTable\Addons\AbstractAddon;
+use TierPricingTable\Addons\NonLoggedInUsers\GuestScope;
 use TierPricingTable\Addons\NonLoggedInUsers\Visibility\ProductVisibilityService;
 use TierPricingTable\Addons\NonLoggedInUsers\Visibility\VisibilitySettings;
 use TierPricingTable\Addons\RequestAQuote\Frontend\Adapters\AddToCartAdapter;
@@ -66,11 +67,11 @@ class FeedEligibility {
 				return 'closed_store';
 			}
 
-			if ( 'yes' === get_option( Settings::SETTINGS_PREFIX . 'non_logged_in_users_hide_prices', 'no' ) ) {
+			if ( GuestScope::isHidePricesOn() && GuestScope::covers( $mainId ) ) {
 				return 'hidden_price';
 			}
 
-			if ( 'yes' === get_option( Settings::SETTINGS_PREFIX . 'non_logged_in_users_prevent_purchase', 'no' ) ) {
+			if ( GuestScope::isPreventPurchaseOn() && GuestScope::covers( $mainId ) ) {
 				return 'guests_cannot_buy';
 			}
 

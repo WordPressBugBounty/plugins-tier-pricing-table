@@ -125,8 +125,14 @@ class AppliesTo {
 	}
 
 	protected function customersText( GlobalPricingRule $rule ): string {
+		// a deleted role is still named: a rule limited to deleted roles alone applies to nobody, not to everyone
+		$deleted = array_map( function ( $role ) {
+			/* translators: %s: role key */
+			return esc_html( sprintf( __( '%s (deleted role)', 'tier-pricing-table' ), $role ) );
+		}, $rule->getDeletedIncludedRoles() );
+
 		$parts = array_filter( array(
-			$this->named( __( 'Roles', 'tier-pricing-table' ), $this->roleNames( $rule->getIncludedUserRoles() ) ),
+			$this->named( __( 'Roles', 'tier-pricing-table' ), array_merge( $this->roleNames( $rule->getIncludedUserRoles() ), $deleted ) ),
 			$this->named( __( 'Customers', 'tier-pricing-table' ), $this->customerNames( $rule->getIncludedUsers() ) ),
 		) );
 

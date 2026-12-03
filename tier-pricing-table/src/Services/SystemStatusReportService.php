@@ -1,81 +1,58 @@
 <?php namespace TierPricingTable\Services;
 
 /*
- * Class Status
+ * The plugin's table on WooCommerce → Status, also in the report "Get system report" copies.
  *
  * @package TierPricingTable/Services
  */
 
-use TierPricingTable\Admin\Tips\Tip;
-use TierPricingTable\Admin\Tips\TipsManager;
 use TierPricingTable\Core\ServiceContainerTrait;
-use TierPricingTable\TierPricingTablePlugin;
+use TierPricingTable\Services\SystemStatus\StatusReport;
 
 class SystemStatusReportService {
-	
+
 	use ServiceContainerTrait;
-	
+
 	public function __construct() {
 		add_action( 'woocommerce_system_status_report', array( $this, 'addReport' ) );
 	}
-	
+
 	public function addReport() {
+		$this->renderSection( 'Tiered Pricing Table', ( new StatusReport() )->getRows() );
+	}
+
+	/**
+	 * One table in WooCommerce's layout: label, help, value. The report copy reads the label's export label and the
+	 * third cell, and turns the marks into ✔ and ❌.
+	 */
+	protected function renderSection( string $title, array $rows ) {
 		?>
-		<table class="wc_status_table widefat" cellspacing="0">
+		<table class="wc_status_table widefat tpt-status-report" cellspacing="0">
 			<thead>
 			<tr>
-				<th colspan="3" data-export-label="Tiered Pricing Table">
-					<h2><?php esc_html_e( 'Tiered Pricing Table', 'tier-pricing-table' ); ?></h2>
+				<th colspan="3" data-export-label="<?php echo esc_attr( $title ); ?>">
+					<h2><?php echo esc_html( $title ); ?></h2>
 				</th>
 			</tr>
 			</thead>
 			<tbody>
-			<tr>
-				<td data-export-label="Tiered Pricing: Activation date">
-					<?php esc_html_e( 'Activation date', 'tier-pricing-table' ); ?>:
-				</td>
-
-				<td>
-					<?php
-						$time = TierPricingTablePlugin::getPluginActivationDate();
-						
-					if ( ! $time ) {
-						echo '----';
-					}
-						$activationDate = gmdate( 'Y-m-d H:i:s', $time );
-						$diff           = human_time_diff( time(), $time );
-						
-						echo esc_html( $activationDate . " ($diff)" );
-					?>
-				</td>
-			</tr>
-			<tr>
-				<td data-export-label="Tiered Pricing: Seen notifications">
-					<?php esc_html_e( 'Seen notifications', 'tier-pricing-table' ); ?>:
-				</td>
-
-				<td>
-					<?php
-						$seenNotifications = $this->getContainer()->getNotificationManager()->getSeenNotifications();
-						
-						echo esc_html( implode( ', ', array_keys( $seenNotifications ) ) );
-					?>
-				</td>
-			</tr>
-			<tr>
-				<td data-export-label="Tiered Pricing: Tips hidden">
-					<?php esc_html_e( 'Tips hidden', 'tier-pricing-table' ); ?>:
-				</td>
-
-				<td>
-					<?php
-						echo esc_html( implode( ', ', Tip::getSeenTips() ) );
-					?>
-				</td>
-			</tr>
+			<?php foreach ( $rows as $row ) : ?>
+				<tr>
+					<td data-export-label="<?php echo esc_attr( $row['label'] ); ?>"><?php echo esc_html( $row['label'] ); ?>:</td>
+					<td class="help"><?php echo wc_help_tip( $row['help'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_help_tip escapes ?></td>
+					<td>
+						<?php if ( 'ok' === $row['state'] ) : ?>
+							<mark class="yes"><span class="dashicons dashicons-yes"></span> <?php echo esc_html( $row['value'] ); ?></mark>
+						<?php elseif ( 'warning' === $row['state'] ) : ?>
+							<mark class="error"><span class="dashicons dashicons-warning"></span> <?php echo esc_html( $row['value'] ); ?></mark>
+						<?php else : ?>
+							<?php echo esc_html( $row['value'] ); ?>
+						<?php endif; ?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
 			</tbody>
 		</table>
 		<?php
 	}
-	
 }

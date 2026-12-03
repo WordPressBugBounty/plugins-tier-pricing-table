@@ -29,5 +29,6 @@ class PluginsRecommendationsAddon extends AbstractAddon {
 		new CancellationSurveysPlugin();
 		new BulkPriceEditorPlugin();
 		new U2CodeProductAddonsPlugin();
+		new MulticurrencyHint();
 	}
 }

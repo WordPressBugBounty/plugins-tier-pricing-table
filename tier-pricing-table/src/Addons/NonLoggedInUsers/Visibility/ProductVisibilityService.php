@@ -43,6 +43,8 @@ class ProductVisibilityService {
 		add_action( 'woocommerce_check_cart_items', array( $this, 'checkCartItems' ) );
 		add_filter( 'terms_clauses', array( $this, 'filterTermsClauses' ), 10, 3 );
 		add_filter( 'rest_pre_dispatch', array( $this, 'guardStoreApi' ), 10, 3 );
+		// after WordPress picked the route: the slug the Store API looks up, and a product added to the cart
+		add_filter( 'rest_request_before_callbacks', array( $this, 'guardStoreApiRequest' ), 10, 3 );
 		add_filter( 'woocommerce_get_breadcrumb', array( $this, 'filterBreadcrumb' ) );
 		add_filter( 'term_links-product_cat', array( $this, 'filterTermLinks' ) );
 		add_action( 'woocommerce_product_meta_start', array( $this, 'bufferProductMeta' ) );
@@ -139,9 +141,18 @@ class ProductVisibilityService {
 		$ids = get_transient( $key );
 
 		if ( ! is_array( $ids ) ) {
+			// WooCommerce builds its filter queries (the Store API's price range and counts) with posts_pre_query
+			// short-circuited to take their SQL, and the list is first asked for inside one when a visitor's first
+			// request is the price filter: its own queries must run, or an empty list would be cached
+			$shortCircuited = remove_filter( 'posts_pre_query', '__return_empty_array' );
+
 			$this->collecting = true;
 			$ids              = array_values( array_unique( array_map( 'intval', (array) $compute() ) ) );
 			$this->collecting = false;
+
+			if ( $shortCircuited ) {
+				add_filter( 'posts_pre_query', '__return_empty_array' );
+			}
 
 			set_transient( $key, $ids, 12 * HOUR_IN_SECONDS );
 		}
@@ -480,18 +491,98 @@ class ProductVisibilityService {
 			return $this->isCategoryHidden( (int) $m[1] ) ? $this->notFound() : $result;
 		}
 
-		if ( preg_match( '#^/wc/store(?:/v\d+)?/products/([^/]+)$#', $route, $m ) ) {
-			$productId = is_numeric( $m[1] ) ? (int) $m[1] : 0;
-
-			if ( ! $productId ) {
-				$post      = get_page_by_path( sanitize_title( urldecode( $m[1] ) ), OBJECT, 'product' );
-				$productId = $post ? (int) $post->ID : 0;
-			}
-
-			return $productId && $this->isProductHidden( $this->rootId( $productId ) ) ? $this->notFound() : $result;
+		// a product by its ID; by its slug, see guardStoreApiRequest()
+		if ( preg_match( '#^/wc/store(?:/v\d+)?/products/(\d+)$#', $route, $m ) ) {
+			return $this->isProductHidden( $this->rootId( (int) $m[1] ) ) ? $this->notFound() : $result;
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Store API requests, once WordPress has matched them to a route (each request of a batch too):
+	 *
+	 * - a product by its slug: the Store API takes everything after /products/ (an extra "/-" included), keeps what
+	 *   sanitize_title() leaves and falls back to a variation with that slug; the same lookup here finds the product;
+	 * - adding a hidden product to the cart answers as for a product that does not exist, without its name.
+	 *
+	 * @param  mixed  $response
+	 * @param  mixed  $handler
+	 * @param  mixed  $request
+	 *
+	 * @return mixed
+	 */
+	public function guardStoreApiRequest( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request ) {
+			return $response;
+		}
+
+		$route = strtolower( (string) $request->get_route() );
+
+		if ( ! preg_match( '#^/wc/store(?:/v\d+)?/(products|cart)/#', $route, $m ) || ! $this->getHiddenProducts() ) {
+			return $response;
+		}
+
+		if ( 'products' === $m[1] ) {
+			$params = $request->get_url_params();
+			$slug   = isset( $params['slug'] ) && is_scalar( $params['slug'] ) ? sanitize_title( (string) $params['slug'] ) : '';
+
+			if ( '' === $slug ) {
+				return $response;
+			}
+
+			$productId = $this->findRootIdBySlug( $slug );
+
+			return $productId && $this->isProductHidden( $productId ) ? $this->notFound() : $response;
+		}
+
+		if ( 'POST' === $request->get_method() && preg_match( '#^/wc/store(?:/v\d+)?/cart/(?:add-item|items)/?$#', $route ) ) {
+			$productId = absint( $request->get_param( 'id' ) );
+
+			// a variation counts as its product (the post is cached: WooCommerce loads it next)
+			$parentId = $productId ? (int) wp_get_post_parent_id( $productId ) : 0;
+
+			if ( $productId && $this->isProductHidden( $parentId ? $parentId : $productId ) ) {
+				// escaped like WooCommerce's own answer, so the two cannot be told apart
+				return new \WP_Error( 'woocommerce_rest_cart_invalid_product', sprintf(
+				/* translators: %s: product ID */
+					esc_html__( 'Product with ID "%s" was not found and cannot be added to the cart.', 'tier-pricing-table' ),
+					esc_html( (string) $productId )
+				), array( 'status' => 400 ) );
+			}
+		}
+
+		return $response;
+	}
+
+	/**
+	 * The product the Store API finds for a slug (a product with that slug, else a variation with it), as the
+	 * product whose rules apply: a variation's parent. Two lookups at most, both of which the Store API makes too.
+	 */
+	protected function findRootIdBySlug( string $slug ): int {
+		$post = get_page_by_path( $slug, OBJECT, 'product' );
+
+		if ( $post ) {
+			return (int) $post->ID;
+		}
+
+		$variations = get_posts( array(
+			'post_type'        => 'product_variation',
+			'name'             => $slug,
+			'post_status'      => array_keys( get_post_stati() ),
+			'posts_per_page'   => 1,
+			'fields'           => 'id=>parent',
+			'no_found_rows'    => true,
+			'suppress_filters' => true,
+			// our own query filter leaves this lookup alone (it would hide the variation it looks for)
+			'tpt_visibility'   => true,
+		) );
+
+		foreach ( $variations as $variationId => $parentId ) {
+			return $parentId ? (int) $parentId : (int) $variationId;
+		}
+
+		return 0;
 	}
 
 	protected function notFound(): \WP_Error {

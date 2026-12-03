@@ -2,6 +2,9 @@
 
 use TierPricingTable\Addons\RequestAQuote\Models\QuoteRequest;
 use TierPricingTable\Addons\RequestAQuote\QuoteFiles;
+use TierPricingTable\Addons\RequestAQuote\Quotes\QuoteLinks;
+use TierPricingTable\Addons\RequestAQuote\Quotes\QuoteOrder;
+use TierPricingTable\Addons\RequestAQuote\Quotes\QuoteService;
 use TierPricingTable\TierPricingTablePlugin;
 
 class QuoteRequestAdmin {
@@ -53,7 +56,7 @@ class QuoteRequestAdmin {
 							'decimalSeparator'  => wc_get_price_decimal_separator(),
 							'thousandSeparator' => wc_get_price_thousand_separator(),
 					),
-					'confirmConvert' => __( 'Create a WooCommerce order from this request? Unsaved changes to quantities and prices are saved first.', 'tier-pricing-table' ),
+					'confirmConvert' => __( 'Create a quote from this request? Unsaved changes to quantities and prices are saved first.', 'tier-pricing-table' ),
 			) );
 		}
 	}
@@ -64,7 +67,7 @@ class QuoteRequestAdmin {
 		add_meta_box( 'tier_pricing_table_quote_details', __( 'Customer Request', 'tier-pricing-table' ),
 				array( $this, 'renderDetailsMetaBox' ), QuoteRequestCPT::POST_TYPE, 'normal', 'high' );
 
-		add_meta_box( 'tier_pricing_table_quote_product', $isList ? __( 'Products', 'tier-pricing-table' ) : __( 'Product', 'tier-pricing-table' ),
+		add_meta_box( 'tier_pricing_table_quote_product', $isList ? __( 'Requested items', 'tier-pricing-table' ) : __( 'Requested item', 'tier-pricing-table' ),
 				array( $this, 'renderProductMetaBox' ), QuoteRequestCPT::POST_TYPE, 'normal', 'high' );
 
 		add_meta_box( 'tier_pricing_table_quote_customer', __( 'Customer', 'tier-pricing-table' ), array( $this, 'renderCustomerMetaBox' ),
@@ -75,6 +78,48 @@ class QuoteRequestAdmin {
 
 		add_meta_box( 'tier_pricing_table_quote_actions', __( 'Quote Actions', 'tier-pricing-table' ),
 				array( $this, 'renderActionsMetaBox' ), QuoteRequestCPT::POST_TYPE, 'side', 'high' );
+
+		add_meta_box( 'tier_pricing_table_quote_history', __( 'History', 'tier-pricing-table' ), array( $this, 'renderHistoryMetaBox' ),
+				QuoteRequestCPT::POST_TYPE, 'side', 'default' );
+	}
+
+	/**
+	 * Every step of the request, newest first: received, quote sent, reminders, accepted, declined (with the
+	 * customer's reason), expired.
+	 */
+	public function renderHistoryMetaBox( $post ) {
+		$quote   = new QuoteRequest( $post );
+		$history = array_reverse( $quote->getHistory() );
+
+		if ( ! $history ) {
+			?>
+			<p class="description" style="margin: 0;">
+				<?php
+					/* translators: 1: date, 2: time */
+					echo esc_html( sprintf( __( 'Received on %1$s at %2$s.', 'tier-pricing-table' ), get_the_date( '', $post ), get_the_time( '', $post ) ) );
+				?>
+			</p>
+			<?php
+			return;
+		}
+		?>
+		<ol class="tpt-quote-history">
+			<?php foreach ( $history as $entry ) : ?>
+				<?php
+				$user = ! empty( $entry['user'] ) ? get_userdata( (int) $entry['user'] ) : false;
+				?>
+				<li class="by-<?php echo esc_attr( (string) ( $entry['by'] ?? 'system' ) ); ?>">
+					<span class="tpt-quote-history__note"><?php echo esc_html( (string) ( $entry['note'] ?? '' ) ); ?></span>
+					<span class="tpt-quote-history__time">
+						<?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) ( $entry['time'] ?? 0 ) ) ); ?>
+						<?php if ( $user ) : ?>
+							&middot; <?php echo esc_html( $user->display_name ); ?>
+						<?php endif; ?>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php
 	}
 
 	/**
@@ -94,7 +139,13 @@ class QuoteRequestAdmin {
 		}
 
 		$quote = new QuoteRequest( $postId );
-		$quote->setStatus( 'read' );
+		$quote->setStatus( QuoteRequestCPT::STATUS_READ );
+
+		// only the first time: "Mark as Unread" and opening it again add nothing
+		if ( ! in_array( 'read', wp_list_pluck( $quote->getHistory(), 'event' ), true ) ) {
+			$quote->addHistory( 'read', __( 'Opened by the store.', 'tier-pricing-table' ) );
+		}
+
 		$quote->save();
 	}
 
@@ -187,236 +238,213 @@ class QuoteRequestAdmin {
 		}
 	}
 
-	public function renderDetailsMetaBox( $post ) {
-		$quote        = new QuoteRequest( $post );
-		$customFields = $quote->getCustomFields();
-
-		?>
-		<div class="tpt-quote-grid">
-			<?php
-				foreach ( $customFields as $key => $fieldData ) {
-					if ( ! is_array( $fieldData ) ) {
-						$fieldData = array(
-								'label' => ucfirst( str_replace( '_', ' ', $key ) ),
-								'value' => $fieldData,
-						);
-					}
-					$label = isset( $fieldData['label'] ) && ! empty( $fieldData['label'] ) ? $fieldData['label'] : ucfirst( str_replace( '_',
-							' ', $key ) );
-					$value = isset( $fieldData['value'] ) ? $fieldData['value'] : '';
-
-					?>
-					<div class="tpt-quote-field">
-						<label><?php echo esc_html( $label ); ?></label>
-						<?php
-							if ( isset( $fieldData['type'] ) && $fieldData['type'] === 'file' && ! empty( $value ) ) :
-								// files are private: store managers download them through WordPress
-								$fileName = QuoteFiles::getFileName( $fieldData );
-								?>
-								<span>
-								<?php if ( QuoteFiles::getStoredPath( $fieldData ) ) : ?>
-									<a href="<?php echo esc_url( QuoteFiles::getDownloadUrl( (int) $post->ID, (string) $key ) ); ?>"
-									   style="color: #2271b1; font-weight: 500; text-decoration: underline;"><?php echo esc_html( $fileName ); ?></a>
-								<?php else : ?>
-									<?php echo esc_html( $fileName ); ?>
-								<?php endif; ?>
-								</span>
-							<?php else : ?>
-								<span><?php echo esc_html( $value ); ?></span>
-							<?php endif; ?>
-					</div>
-					<?php
-				}
-			?>
-		</div>
-		<?php
-	}
-
-	public function renderProductMetaBox( $post ) {
-		$quote     = new QuoteRequest( $post );
-
-		// a quote list request: every product with its own quantity and unit price
-		if ( $quote->isList() ) {
-			$this->renderItems( $quote );
-			$this->renderConversion( $quote );
-
-			return;
-		}
-
-		$productId = $quote->getProductId();
-		$quantity  = $quote->getQuantity();
-		$price     = $quote->getPrice();
-
-		$product = wc_get_product( $productId );
-
-		if ( ! $product ) {
-			?>
-			<p><?php esc_html_e( 'Product not found.', 'tier-pricing-table' ); ?></p>
-			<?php
-			return;
-		}
-		?>
-		<table class="tpt-quote-table" data-tpt-quote-items>
-			<thead>
-			<tr>
-				<th><?php esc_html_e( 'Product', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Quantity', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Unit Price', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Total', 'tier-pricing-table' ); ?></th>
-			</tr>
-			</thead>
-			<tbody>
-			<tr data-tpt-quote-line>
-				<td style="display: flex; align-items: center; gap: 12px;">
-					<div style="width: 48px; height: 48px; border-radius: 4px; overflow: hidden; border: 1px solid #e5e5e5; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #fff;">
-						<?php echo wp_kses_post( $product->get_image( array( 48, 48 ) ) ); ?>
-					</div>
-					<div>
-						<strong><a href="<?php echo esc_url( get_edit_post_link( $product->get_id() ) ); ?>"
-						           target="_blank"><?php echo wp_kses_post( $product->get_name() ); ?></a></strong>
-						<?php if ( $product->get_sku() ) : ?>
-							<div style="font-size: 12px; color: #646970; margin-top: 4px;">
-								<?php esc_html_e( 'SKU:',
-										'tier-pricing-table' ); ?><?php echo esc_html( $product->get_sku() ); ?>
-							</div>
-						<?php endif; ?>
-					</div>
-				</td>
-				<td>
-					<input type="number" min="1" step="1" name="tier_pricing_table_quote_quantity" data-tpt-quote-qty
-					       aria-label="<?php esc_attr_e( 'Quantity', 'tier-pricing-table' ); ?>"
-					       value="<?php echo esc_attr( $quantity ? $quantity : 1 ); ?>"
-					       style="width: 80px;">
-				</td>
-				<td>
-					<span class="tpt-quote-price-field">
-						<span class="tpt-quote-currency"><?php echo esc_html( html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ); ?></span>
-						<input type="number" step="any" min="0" name="tier_pricing_table_quote_price" data-tpt-quote-price
-						       aria-label="<?php esc_attr_e( 'Unit Price', 'tier-pricing-table' ); ?>"
-						       value="<?php echo esc_attr( $price ); ?>"
-						       style="width: 100px;">
-					</span>
-				</td>
-				<td>
-					<strong data-tpt-quote-line-total>
-						<?php
-							// a price is often still to be set: no total until then
-							echo is_numeric( $price ) ? wp_kses_post( wc_price( (float) $price * max( 1, (int) $quantity ) ) ) : '&ndash;';
-						?>
-					</strong>
-				</td>
-			</tr>
-			</tbody>
-		</table>
-
-		<?php
-		$this->renderConversion( $quote );
-	}
-
 	/**
-	 * The products of a quote list request: each with its quantity and unit price to edit, and the total.
+	 * What the customer filled in, and where the request came from.
 	 */
-	protected function renderItems( QuoteRequest $quote ) {
-		$items = $quote->getItems();
-		$total = $quote->getItemsTotal();
-		?>
-		<table class="tpt-quote-table tpt-quote-table--items" data-tpt-quote-items>
-			<thead>
-			<tr>
-				<th><?php esc_html_e( 'Product', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Quantity', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Unit Price', 'tier-pricing-table' ); ?></th>
-				<th><?php esc_html_e( 'Total', 'tier-pricing-table' ); ?></th>
-			</tr>
-			</thead>
-			<tbody>
-			<?php foreach ( $items as $index => $item ) : ?>
-				<?php
-				$product   = wc_get_product( $item['product_id'] );
-				$editId    = $product ? ( $product->get_parent_id() ?: $product->get_id() ) : 0;
-				$lineTotal = is_numeric( $item['price'] ) ? (float) $item['price'] * $item['quantity'] : null;
-				?>
-				<tr data-tpt-quote-line>
-					<td style="display: flex; align-items: center; gap: 12px;">
-						<div style="width: 48px; height: 48px; border-radius: 4px; overflow: hidden; border: 1px solid #e5e5e5; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #fff;">
-							<?php if ( $product ) : ?>
-								<?php echo wp_kses_post( $product->get_image( array( 48, 48 ) ) ); ?>
-							<?php endif; ?>
-						</div>
-						<div>
-							<strong>
-								<?php if ( $editId ) : ?>
-									<a href="<?php echo esc_url( get_edit_post_link( $editId ) ); ?>" target="_blank"><?php echo esc_html( $item['name'] ); ?></a>
-								<?php else : ?>
-									<?php echo esc_html( $item['name'] ); ?>
-								<?php endif; ?>
-							</strong>
-							<?php if ( '' !== $item['sku'] ) : ?>
-								<div style="font-size: 12px; color: #646970; margin-top: 4px;">
-									<?php esc_html_e( 'SKU:', 'tier-pricing-table' ); ?> <?php echo esc_html( $item['sku'] ); ?>
-								</div>
-							<?php endif; ?>
-							<?php if ( ! $product ) : ?>
-								<div style="font-size: 12px; color: #b32d2e; margin-top: 4px;"><?php esc_html_e( 'Product not found.', 'tier-pricing-table' ); ?></div>
-							<?php endif; ?>
-						</div>
-					</td>
-					<td>
-						<input type="number" min="1" step="1" name="tier_pricing_table_quote_items[<?php echo esc_attr( $index ); ?>][quantity]" data-tpt-quote-qty
-						       aria-label="<?php esc_attr_e( 'Quantity', 'tier-pricing-table' ); ?>"
-						       value="<?php echo esc_attr( $item['quantity'] ); ?>" style="width: 80px;">
-					</td>
-					<td>
-						<span class="tpt-quote-price-field">
-							<span class="tpt-quote-currency"><?php echo esc_html( html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ); ?></span>
-							<input type="number" step="any" min="0" name="tier_pricing_table_quote_items[<?php echo esc_attr( $index ); ?>][price]" data-tpt-quote-price
-							       aria-label="<?php esc_attr_e( 'Unit Price', 'tier-pricing-table' ); ?>"
-							       value="<?php echo esc_attr( $item['price'] ); ?>" style="width: 100px;">
-						</span>
-					</td>
-					<td>
-						<strong data-tpt-quote-line-total><?php echo null !== $lineTotal ? wp_kses_post( wc_price( $lineTotal ) ) : '&ndash;'; ?></strong>
-					</td>
-				</tr>
-			<?php endforeach; ?>
-			</tbody>
-			<tfoot>
-			<tr>
-				<th colspan="3" style="text-align: right;"><?php esc_html_e( 'Total', 'tier-pricing-table' ); ?></th>
-				<td><strong data-tpt-quote-total><?php echo null !== $total ? wp_kses_post( wc_price( $total ) ) : '&ndash;'; ?></strong></td>
-			</tr>
-			</tfoot>
-		</table>
-		<?php
+	public function renderDetailsMetaBox( $post ) {
+		$quote   = new QuoteRequest( $post );
+		$answers = array();
+
+		foreach ( $quote->getCustomFields() as $key => $fieldData ) {
+			if ( ! is_array( $fieldData ) ) {
+				$fieldData = array( 'value' => $fieldData );
+			}
+
+			$type  = (string) ( $fieldData['type'] ?? 'text' );
+			$label = ! empty( $fieldData['label'] ) ? (string) $fieldData['label'] : ucfirst( str_replace( '_', ' ', (string) $key ) );
+			$value = isset( $fieldData['value'] ) && is_scalar( $fieldData['value'] ) ? trim( (string) $fieldData['value'] ) : '';
+			$href  = '';
+			$file  = false;
+
+			if ( 'file' === $type && '' !== $value ) {
+				// files are private: store managers download them through WordPress
+				$value = QuoteFiles::getFileName( $fieldData );
+				$file  = true;
+				$href  = QuoteFiles::getStoredPath( $fieldData ) ? QuoteFiles::getDownloadUrl( (int) $post->ID, (string) $key ) : '';
+			} elseif ( 'date' === $type && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) && false !== strtotime( $value ) ) {
+				// in the store's date format
+				$value = date_i18n( (string) get_option( 'date_format' ), strtotime( $value . ' 12:00:00' ) );
+			} elseif ( is_email( $value ) ) {
+				$href = 'mailto:' . $value;
+			} elseif ( preg_match( '/^\+?[0-9][0-9 ()\-.]{5,}$/', $value ) && false !== stripos( (string) $key . ' ' . $label, 'phone' ) ) {
+				$href = 'tel:' . preg_replace( '/[^0-9+]/', '', $value );
+			} elseif ( preg_match( '#^https?://#i', $value ) && wp_http_validate_url( $value ) ) {
+				$href = $value;
+			}
+
+			$answers[] = array(
+				'label' => $label,
+				'value' => $value,
+				// long answers run across the box
+				'wide'  => 'textarea' === $type || strlen( $value ) > 60,
+				'href'  => $href,
+				'file'  => $file,
+			);
+		}
+
+		$formName = '';
+		$formUrl  = '';
+		$formId   = $quote->getMeta( '_form_id' );
+
+		if ( $formId ) {
+			$form = \TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm::get( (string) $formId );
+
+			if ( $form ) {
+				$formName = $form->getName() ?: __( 'Unnamed Form', 'tier-pricing-table' );
+				$formUrl  = admin_url( 'admin.php?page=wc-settings&tab=tiered_pricing_table_settings&section=request-a-quote&form_id=' . rawurlencode( (string) $formId ) );
+			}
+		}
+
+		if ( ! $formId && $quote->getOrderId() && in_array( 'quote_created', wp_list_pluck( array_slice( $quote->getHistory(), 0, 1 ), 'event' ), true ) ) {
+			$source = __( 'Started by the store on the order screen', 'tier-pricing-table' );
+		} else {
+			$source = $quote->isList() ? __( 'Sent from the quote list', 'tier-pricing-table' ) : __( 'Sent for one product', 'tier-pricing-table' );
+		}
+
+		\TierPricingTable\Addons\RequestAQuote\Quotes\QuoteViews::include( 'admin/request-answers.php', array(
+			'answers'  => $answers,
+			'formName' => $formName,
+			'formUrl'  => $formUrl,
+			'source'   => $source,
+		) );
 	}
 
 	/**
-	 * The Convert to Order button, or the order the request became.
+	 * The requested products, laid out like WooCommerce's order items, with the Create quote bar below.
+	 */
+	public function renderProductMetaBox( $post ) {
+		$quote  = new QuoteRequest( $post );
+		$isList = $quote->isList();
+		$lines  = array();
+
+		foreach ( $quote->getItems() as $index => $item ) {
+			$product = wc_get_product( $item['product_id'] );
+			$editId  = $product ? ( $product->get_parent_id() ?: $product->get_id() ) : 0;
+			$price   = $item['price'];
+			$name    = '' !== $item['name'] ? $item['name'] : ( $product ? $product->get_name() : '' );
+
+			// a variation's options, unless the name already shows them ("Hoodie (Blue, Large)")
+			$attributes = '';
+
+			if ( $product && $product->is_type( 'variation' ) ) {
+				$attributes = wp_strip_all_tags( (string) wc_get_formatted_variation( $product, true, true, false ) );
+
+				if ( '' !== $attributes && false !== strpos( $name, $attributes ) ) {
+					$attributes = '';
+				}
+			}
+
+			$lines[] = array(
+				'product'    => $product,
+				'name'       => '' !== $name ? $name : __( 'Unknown product', 'tier-pricing-table' ),
+				'url'        => $editId ? (string) get_edit_post_link( $editId ) : '',
+				'image'      => $product ? $product->get_image( array( 38, 38 ) ) : '',
+				'sku'        => '' !== $item['sku'] ? $item['sku'] : ( $product ? (string) $product->get_sku() : '' ),
+				'attributes' => $attributes,
+				'quantity'   => $item['quantity'],
+				'price'      => $price,
+				'total'      => is_numeric( $price ) ? (float) $price * $item['quantity'] : null,
+				// the field names savePost() reads: one product, or each line of a quote list request
+				'qtyName'    => $isList ? 'tier_pricing_table_quote_items[' . $index . '][quantity]' : 'tier_pricing_table_quote_quantity',
+				'priceName'  => $isList ? 'tier_pricing_table_quote_items[' . $index . '][price]' : 'tier_pricing_table_quote_price',
+			);
+		}
+
+		if ( ! $lines ) {
+			?>
+			<p class="tpt-quote-items__none"><?php esc_html_e( 'Product not found.', 'tier-pricing-table' ); ?></p>
+			<?php
+			return;
+		}
+
+		ob_start();
+		$this->renderConversion( $quote );
+		$actions = (string) ob_get_clean();
+
+		\TierPricingTable\Addons\RequestAQuote\Quotes\QuoteViews::include( 'admin/request-items.php', array(
+			'lines'   => $lines,
+			'locked'  => (bool) $quote->getOrderId(),
+			'total'   => $quote->getItemsTotal(),
+			'actions' => $actions,
+		) );
+	}
+
+	/**
+	 * The Create quote button, or where the quote stands: prepared, sent, accepted or ordered.
 	 */
 	protected function renderConversion( QuoteRequest $quote ) {
+		// the order's own edit link: orders are not posts when WooCommerce stores them in its own tables (HPOS)
+		$order = $quote->getOrderId() ? QuoteOrder::get( $quote->getOrderId() ) : null;
 		?>
-		<div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5e5e5; display: flex; justify-content: flex-end; align-items: center;">
-			<?php if ( $quote->getConvertedOrderId() ) : ?>
-				<?php
-				// the order's own edit link: orders are not posts when WooCommerce stores them in its own tables (HPOS)
-				$convertedOrder = wc_get_order( $quote->getConvertedOrderId() );
-				?>
-				<p style="margin:0;">
-					<?php esc_html_e( 'Converted to Order:', 'tier-pricing-table' ); ?>
-					<?php if ( $convertedOrder ) : ?>
-						<a href="<?php echo esc_url( $convertedOrder->get_edit_order_url() ); ?>">
-							<strong>#<?php echo esc_html( $convertedOrder->get_order_number() ); ?></strong>
-						</a>
-					<?php else : ?>
-						<strong>#<?php echo esc_html( $quote->getConvertedOrderId() ); ?></strong>
+		<div class="tpt-quote-items__bar">
+			<?php if ( $order ) : ?>
+				<div>
+					<p class="tpt-quote-summary">
+						<?php if ( $order->has_status( QuoteOrder::STATUS ) && ! QuoteOrder::isSent( $order ) ) : ?>
+							<?php
+								/* translators: %s: order number */
+								echo esc_html( sprintf( __( 'Quote prepared as order #%s, not sent yet. Check the prices, shipping and tax there, then send it.', 'tier-pricing-table' ), $order->get_order_number() ) );
+							?>
+						<?php elseif ( $order->has_status( QuoteOrder::STATUS ) ) : ?>
+							<?php
+							$validUntil = QuoteOrder::getValidUntil( $order );
+							echo esc_html( '' !== $validUntil
+								/* translators: 1: quote number, 2: total, 3: date */
+								? sprintf( __( 'Quote #%1$s sent: %2$s, valid until %3$s.', 'tier-pricing-table' ), $quote->getId(), wp_strip_all_tags( $order->get_formatted_order_total() ), QuoteOrder::formatDate( $validUntil ) )
+								/* translators: 1: quote number, 2: total */
+								: sprintf( __( 'Quote #%1$s sent: %2$s, no end date.', 'tier-pricing-table' ), $quote->getId(), wp_strip_all_tags( $order->get_formatted_order_total() ) ) );
+							?>
+						<?php else : ?>
+							<?php
+								/* translators: 1: order number, 2: order status, 3: total */
+								echo esc_html( sprintf( __( 'Order #%1$s: %2$s, %3$s.', 'tier-pricing-table' ), $order->get_order_number(), wc_get_order_status_name( $order->get_status() ), wp_strip_all_tags( $order->get_formatted_order_total() ) ) );
+							?>
+						<?php endif; ?>
+					</p>
+					<?php if ( QuoteOrder::isSent( $order ) ) : ?>
+						<a href="<?php echo esc_url( QuoteLinks::getViewUrl( $order ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View the quote as the customer sees it', 'tier-pricing-table' ); ?></a>
 					<?php endif; ?>
+				</div>
+				<a class="button button-primary" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">
+					<?php echo $order->has_status( QuoteOrder::STATUS ) ? esc_html__( 'Open the quote', 'tier-pricing-table' ) : esc_html__( 'Open the order', 'tier-pricing-table' ); ?>
+				</a>
+			<?php elseif ( $quote->getOrderId() ) : ?>
+				<p style="margin: 0;">
+					<?php
+						/* translators: %s: order number */
+						echo esc_html( sprintf( __( 'Order #%s no longer exists.', 'tier-pricing-table' ), $quote->getOrderId() ) );
+					?>
 				</p>
 			<?php else : ?>
-				<input type="submit" name="tpt_convert_to_order" class="button button-primary"
-				       value="<?php esc_attr_e( 'Convert to Order', 'tier-pricing-table' ); ?>">
+				<p class="tpt-quote-items__bar-text">
+					<?php esc_html_e( 'Creates the quote as a WooCommerce order in the Quote status. Change products, prices, shipping and tax there, then send it to the customer to accept and pay.', 'tier-pricing-table' ); ?>
+				</p>
+				<input type="submit" name="tpt_create_quote" class="button button-primary"
+				       value="<?php esc_attr_e( 'Create quote', 'tier-pricing-table' ); ?>">
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The statuses the store can choose by hand. "Quote sent", "Accepted", "Ordered", "Declined" and "Expired"
+	 * come from the quote itself; "Rejected" withdraws an open quote.
+	 *
+	 * @return string[]
+	 */
+	protected function getManualStatuses( QuoteRequest $quote ): array {
+		$current = (string) $quote->getStatus();
+		$order   = $quote->getOrderId() ? QuoteOrder::get( $quote->getOrderId() ) : null;
+
+		if ( ! $order ) {
+			$statuses = array( QuoteRequestCPT::STATUS_UNREAD, QuoteRequestCPT::STATUS_READ, QuoteRequestCPT::STATUS_REJECTED );
+		} elseif ( $order->has_status( array( QuoteOrder::STATUS, 'pending', 'failed' ) ) ) {
+			$statuses = array( QuoteRequestCPT::STATUS_REJECTED );
+		} else {
+			$statuses = array();
+		}
+
+		return array_values( array_unique( array_merge( array( $current ), $statuses ) ) );
 	}
 
 	public function renderActionsMetaBox( $post ) {
@@ -430,41 +458,14 @@ class QuoteRequestAdmin {
 					       style="font-weight: 600; display: block; margin-bottom: 5px;"><?php esc_html_e( 'Status:',
 								'tier-pricing-table' ); ?></label>
 					<select name="tier_pricing_table_quote_status" id="tier_pricing_table_quote_status" style="width: 100%;">
-						<option value="unread" <?php selected( $quote->getStatus(),
-								'unread' ); ?>><?php esc_html_e( 'Unread', 'tier-pricing-table' ); ?></option>
-						<option value="read" <?php selected( $quote->getStatus(), 'read' ); ?>><?php esc_html_e( 'Read',
-									'tier-pricing-table' ); ?></option>
-						<?php // "Converted" comes with an order: Convert to Order sets it ?>
-						<?php if ( $quote->getConvertedOrderId() || 'converted' === $quote->getStatus() ) : ?>
-						<option value="converted" <?php selected( $quote->getStatus(),
-								'converted' ); ?>><?php esc_html_e( 'Converted', 'tier-pricing-table' ); ?></option>
-						<?php endif; ?>
-						<option value="rejected" <?php selected( $quote->getStatus(),
-								'rejected' ); ?>><?php esc_html_e( 'Rejected', 'tier-pricing-table' ); ?></option>
+						<?php foreach ( $this->getManualStatuses( $quote ) as $statusKey ) : ?>
+							<option value="<?php echo esc_attr( $statusKey ); ?>" <?php selected( $quote->getStatus(), $statusKey ); ?>><?php echo esc_html( QuoteRequestCPT::getStatusLabel( $statusKey ) ); ?></option>
+						<?php endforeach; ?>
 					</select>
+					<?php if ( $quote->getOrderId() && in_array( QuoteRequestCPT::STATUS_REJECTED, $this->getManualStatuses( $quote ), true ) && QuoteRequestCPT::STATUS_REJECTED !== $quote->getStatus() ) : ?>
+						<p class="description" style="margin: 6px 0 0;"><?php esc_html_e( 'Rejected cancels the quote, so the customer can no longer accept it.', 'tier-pricing-table' ); ?></p>
+					<?php endif; ?>
 				</div>
-				<?php
-					$formId = $quote->getMeta( '_form_id' );
-					if ( $formId ) {
-						$form = \TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm::get( (string) $formId );
-						if ( $form ) {
-							$formUrl = admin_url( 'admin.php?page=wc-settings&tab=tiered_pricing_table_settings&section=request-a-quote&form_id=' . $formId );
-							?>
-							<div style="padding: 10px; border-top: 1px solid #dcdcde;">
-								<label style="font-weight: 600; display: block; margin-bottom: 5px;"><?php esc_html_e( 'Submitted via Form:',
-											'tier-pricing-table' ); ?></label>
-								<a href="<?php echo esc_url( $formUrl ); ?>" target="_blank"
-								   style="text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 4px;">
-									<span class="dashicons dashicons-admin-page"
-									      style="font-size: 16px; width: 16px; height: 16px;"></span>
-									<?php echo esc_html( $form->getName() ?: __( 'Unnamed Form',
-											'tier-pricing-table' ) ); ?>
-								</a>
-							</div>
-							<?php
-						}
-					}
-				?>
 			</div>
 			<div id="major-publishing-actions"
 			     style="display: flex; justify-content: space-between; align-items: center;">
@@ -582,8 +583,11 @@ class QuoteRequestAdmin {
 
 		$quote = new QuoteRequest( $post_id );
 
+		// once there is a quote, its order holds the quantities and prices: the request's own lines stay as asked
+		$linesLocked = (bool) $quote->getOrderId();
+
 		// a quote list request: each product's quantity and unit price (the products themselves stay)
-		if ( $quote->isList() && isset( $_POST['tier_pricing_table_quote_items'] ) && is_array( $_POST['tier_pricing_table_quote_items'] ) ) {
+		if ( ! $linesLocked && $quote->isList() && isset( $_POST['tier_pricing_table_quote_items'] ) && is_array( $_POST['tier_pricing_table_quote_items'] ) ) {
 			$posted = wp_unslash( $_POST['tier_pricing_table_quote_items'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is cleaned below
 			$items  = $quote->getItems();
 
@@ -609,7 +613,7 @@ class QuoteRequestAdmin {
 			$quote->setItems( $items );
 		}
 
-		if ( ! $quote->isList() && isset( $_POST['tier_pricing_table_quote_price'] ) ) {
+		if ( ! $linesLocked && ! $quote->isList() && isset( $_POST['tier_pricing_table_quote_price'] ) ) {
 			$price = wc_format_decimal( wp_unslash( $_POST['tier_pricing_table_quote_price'] ) );
 
 			// empty is allowed (not priced yet), a negative price is not
@@ -618,7 +622,7 @@ class QuoteRequestAdmin {
 			}
 		}
 
-		if ( ! $quote->isList() && isset( $_POST['tier_pricing_table_quote_quantity'] ) ) {
+		if ( ! $linesLocked && ! $quote->isList() && isset( $_POST['tier_pricing_table_quote_quantity'] ) ) {
 			$quote->setQuantity( (int) $_POST['tier_pricing_table_quote_quantity'] );
 		}
 
@@ -626,49 +630,33 @@ class QuoteRequestAdmin {
 			$quote->updateMetaData( '_internal_note', sanitize_textarea_field( wp_unslash( $_POST['tier_pricing_table_quote_note'] ) ) );
 		}
 
+		$withdraw = false;
+
 		if ( isset( $_POST['tier_pricing_table_quote_status'] ) ) {
 			$status  = sanitize_key( wp_unslash( $_POST['tier_pricing_table_quote_status'] ) );
-			$allowed = array( 'unread', 'read', 'rejected' );
+			$current = (string) $quote->getStatus();
 
-			// "Converted" comes with an order: Convert to Order sets it
-			if ( $quote->getConvertedOrderId() ) {
-				$allowed[] = 'converted';
-			}
-
-			if ( in_array( $status, $allowed, true ) ) {
+			if ( $status !== $current && in_array( $status, $this->getManualStatuses( $quote ), true ) ) {
 				$quote->setStatus( $status );
+				/* translators: 1: old status, 2: new status */
+				$quote->addHistory( 'status_changed', sprintf( __( 'Status changed from %1$s to %2$s.', 'tier-pricing-table' ), QuoteRequestCPT::getStatusLabel( $current ), QuoteRequestCPT::getStatusLabel( $status ) ) );
+
+				// a rejected request takes its open quote with it
+				$withdraw = QuoteRequestCPT::STATUS_REJECTED === $status && $quote->getOrderId();
 			}
 		}
 
-		// Handle Conversion to Order
-		if ( isset( $_POST['tpt_convert_to_order'] ) && ! $quote->getConvertedOrderId() ) {
-			// every product of the request (one for a single product's form); products without a price
-			// (typical for quote-only products) leave the unit price empty: the owner sets it
-			$lines   = array();
-			$problem = null;
+		// Create quote: the request's products become a WooCommerce order in the Quote status
+		if ( isset( $_POST['tpt_create_quote'] ) && ! $quote->getOrderId() ) {
+			remove_action( 'save_post', array( $this, 'savePost' ), 10 );
 
-			foreach ( $quote->getItems() as $item ) {
-				$product = wc_get_product( $item['product_id'] );
+			// quantities, prices and notes changed on the screen first
+			$quote->save();
 
-				if ( ! $product ) {
-					$problem = 'product_missing';
-					break;
-				}
+			$order = ( new QuoteService() )->createQuoteOrder( new QuoteRequest( $quote->getId() ) );
 
-				if ( ! is_numeric( $item['price'] ) || (float) $item['price'] < 0 ) {
-					$problem = 'price_required';
-				}
-
-				$lines[] = array( $product, max( 1, $item['quantity'] ), (float) $item['price'] );
-			}
-
-			if ( ! $lines && ! $problem ) {
-				$problem = 'product_missing';
-			}
-
-			if ( $problem ) {
-				remove_action( 'save_post', array( $this, 'savePost' ), 10 );
-				$quote->save();
+			if ( is_wp_error( $order ) ) {
+				$problem = $order->get_error_code();
 
 				add_filter( 'redirect_post_location', function ( $location ) use ( $problem ) {
 					return add_query_arg( 'tpt_quote_conversion_error', $problem, remove_query_arg( 'message', $location ) );
@@ -677,46 +665,7 @@ class QuoteRequestAdmin {
 				return;
 			}
 
-			$order = wc_create_order( array(
-					'customer_id' => $this->getOrderCustomerId( $quote ),
-					'created_via' => 'tpt-quote-request',
-			) );
-
-			foreach ( $lines as list( $product, $quantity, $price ) ) {
-				$order->add_product( $product, $quantity, array(
-					'subtotal' => $price * $quantity,
-					'total'    => $price * $quantity,
-				) );
-			}
-
-			// the customer's details first: taxes are worked out for their address
-			$this->fillOrderCustomer( $order, $quote );
-			$order->calculate_totals();
-
-			// The customer's answers, with download links for their files
-			$notes = "Quote Request Notes:\n";
-
-			foreach ( $quote->getSubmittedFields( true ) as $field ) {
-				$notes .= $field['label'] . ': ' . $field['value'] . ( $field['url'] ? ' (' . $field['url'] . ')' : '' ) . "\n";
-			}
-			$order->update_meta_data( 'quote_request_notes', $notes );
-			$order->update_meta_data( '_tpt_quote_request_id', (int) $quote->getId() );
-			$order->save();
-
-			$order->add_order_note( sprintf(
-			/* translators: %s: link to the quote request */
-					__( 'Created from quote request %s.', 'tier-pricing-table' ),
-					'<a href="' . esc_url( (string) get_edit_post_link( $quote->getId(), 'raw' ) ) . '">#' . (int) $quote->getId() . '</a>'
-			) . "\n\n" . trim( $notes ) );
-
-			// Update quote
-			remove_action( 'save_post', array( $this, 'savePost' ), 10, 2 );
-
-			$quote->setConvertedOrderId( $order->get_id() );
-			$quote->setStatus( 'converted' );
-			$quote->save();
-
-			add_filter( 'redirect_post_location', function ( $location ) use ( $order ) {
+			add_filter( 'redirect_post_location', function () use ( $order ) {
 				return $order->get_edit_order_url();
 			} );
 
@@ -724,50 +673,9 @@ class QuoteRequestAdmin {
 		}
 
 		$quote->save();
-	}
 
-	/**
-	 * The customer account the request was sent from, if it still exists.
-	 */
-	protected function getOrderCustomerId( QuoteRequest $quote ): int {
-		$userId = $quote->getUserId();
-
-		return $userId && get_userdata( $userId ) ? $userId : 0;
-	}
-
-	/**
-	 * The order gets the customer's details: their account's saved addresses when they were logged in, and the
-	 * name and e-mail from the request. With a billing e-mail the store can send WooCommerce's payment link.
-	 */
-	protected function fillOrderCustomer( \WC_Order $order, QuoteRequest $quote ) {
-		$userId = $this->getOrderCustomerId( $quote );
-
-		if ( $userId ) {
-			try {
-				$customer = new \WC_Customer( $userId );
-
-				$order->set_address( $customer->get_billing(), 'billing' );
-				$order->set_address( $customer->get_shipping(), 'shipping' );
-			} catch ( \Exception $e ) {
-				// an account WooCommerce cannot load: the request's own details below still apply
-				unset( $e );
-			}
-		}
-
-		$name = trim( wp_strip_all_tags( (string) $quote->getCustomerName() ) );
-
-		if ( '' !== $name && '' === $order->get_billing_first_name() && '' === $order->get_billing_last_name() ) {
-			$parts = preg_split( '/\s+/', $name, 2 );
-
-			$order->set_billing_first_name( $parts[0] );
-			$order->set_billing_last_name( $parts[1] ?? '' );
-		}
-
-		// the address the customer asked to be answered at
-		$email = sanitize_email( (string) $quote->getCustomerEmail() );
-
-		if ( is_email( $email ) ) {
-			$order->set_billing_email( $email );
+		if ( $withdraw ) {
+			( new QuoteService() )->withdraw( $quote );
 		}
 	}
 
@@ -838,7 +746,22 @@ class QuoteRequestAdmin {
 				break;
 
 			case 'value':
-				// quantity times unit price, once every line has a price
+				// the quote's total once there is one; before that, quantity times unit price once every line has a price
+				$order = $quote->getOrderId() ? QuoteOrder::get( $quote->getOrderId() ) : null;
+
+				if ( $order ) {
+					echo wp_kses_post( $order->get_formatted_order_total() );
+
+					$validUntil = QuoteOrder::getValidUntil( $order );
+
+					if ( '' !== $validUntil && $order->has_status( QuoteOrder::STATUS ) ) {
+						/* translators: %s: date */
+						echo '<br><small>' . esc_html( sprintf( __( 'valid until %s', 'tier-pricing-table' ), QuoteOrder::formatDate( $validUntil ) ) ) . '</small>';
+					}
+
+					break;
+				}
+
 				$total = $quote->getItemsTotal();
 
 				echo null !== $total ? wp_kses_post( wc_price( $total ) ) : '&mdash;';
@@ -852,14 +775,8 @@ class QuoteRequestAdmin {
 				break;
 
 			case 'status':
-				$status = $quote->getStatus();
-				$statusLabels = array(
-						'unread'    => __( 'Unread', 'tier-pricing-table' ),
-						'read'      => __( 'Read', 'tier-pricing-table' ),
-						'converted' => __( 'Converted', 'tier-pricing-table' ),
-						'rejected'  => __( 'Rejected', 'tier-pricing-table' ),
-				);
-				$label        = isset( $statusLabels[ $status ] ) ? $statusLabels[ $status ] : $status;
+				$status = (string) $quote->getStatus();
+				$label  = QuoteRequestCPT::getStatusLabel( $status );
 				?>
 				<mark class="tpt-quote-status status-<?php echo esc_attr( $status ); ?>">
 					<span><?php echo esc_html( $label ); ?></span></mark>
@@ -942,17 +859,33 @@ class QuoteRequestAdmin {
 			return $redirect_to;
 		}
 
+		$targets = array(
+			'tpt_mark_unread'   => QuoteRequestCPT::STATUS_UNREAD,
+			'tpt_mark_read'     => QuoteRequestCPT::STATUS_READ,
+			'tpt_mark_rejected' => QuoteRequestCPT::STATUS_REJECTED,
+		);
+
 		$changed = 0;
 		foreach ( $post_ids as $post_id ) {
-			$quote = new QuoteRequest( $post_id );
-			if ( 'tpt_mark_unread' === $doaction ) {
-				$quote->setStatus( 'unread' );
-			} elseif ( 'tpt_mark_read' === $doaction ) {
-				$quote->setStatus( 'read' );
-			} elseif ( 'tpt_mark_rejected' === $doaction ) {
-				$quote->setStatus( 'rejected' );
+			$quote  = new QuoteRequest( $post_id );
+			$status = $targets[ $doaction ];
+
+			// only the statuses the request's own screen offers: a sent quote is not "unread" again
+			if ( ! $quote->getId() || $status === $quote->getStatus() || ! in_array( $status, $this->getManualStatuses( $quote ), true ) ) {
+				continue;
 			}
+
+			$previous = (string) $quote->getStatus();
+
+			$quote->setStatus( $status );
+			/* translators: 1: old status, 2: new status */
+			$quote->addHistory( 'status_changed', sprintf( __( 'Status changed from %1$s to %2$s.', 'tier-pricing-table' ), QuoteRequestCPT::getStatusLabel( $previous ), QuoteRequestCPT::getStatusLabel( $status ) ) );
 			$quote->save();
+
+			if ( QuoteRequestCPT::STATUS_REJECTED === $status ) {
+				( new QuoteService() )->withdraw( $quote );
+			}
+
 			$changed ++;
 		}
 
@@ -979,9 +912,9 @@ class QuoteRequestAdmin {
 		$problem = sanitize_key( wp_unslash( $_GET['tpt_quote_conversion_error'] ) );
 
 		if ( 'price_required' === $problem ) {
-			$message = __( 'Enter a unit price, then click Convert to Order again. Your other changes are saved.', 'tier-pricing-table' );
+			$message = __( 'Enter a unit price for every product, then click Create quote again. Your other changes are saved.', 'tier-pricing-table' );
 		} elseif ( 'product_missing' === $problem ) {
-			$message = __( 'The product in this quote no longer exists, so it cannot be converted to an order.', 'tier-pricing-table' );
+			$message = __( 'A product in this request no longer exists, so no quote can be made from it.', 'tier-pricing-table' );
 		} else {
 			return;
 		}

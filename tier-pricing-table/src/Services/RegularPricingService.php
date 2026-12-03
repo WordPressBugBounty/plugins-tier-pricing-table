@@ -10,6 +10,8 @@
  */
 
 use TierPricingTable\CalculationLogic;
+use TierPricingTable\Core\Cache;
+use TierPricingTable\Core\CustomerCacheKey;
 use TierPricingTable\Forms\Form;
 use TierPricingTable\PriceManager;
 use TierPricingTable\TierPricingTablePlugin;
@@ -66,10 +68,18 @@ class RegularPricingService {
 			'adjustSalePrice',
 		), 99, 3 );
 		
-		// Price caching
+		// Price caching: WooCommerce keeps a variable product's price range per role, and apart for a customer
+		// whose prices differ from their role's (named in a pricing rule, or with customer prices)
 		add_filter( 'woocommerce_get_variation_prices_hash', function ( $hash, $product ) {
 			
 			$hash[] = md5( serialize( TierPricingTablePlugin::getCurrentUserRoles() ) );
+			$hash[] = 'tpt-keys:' . Cache::KEY_FORMAT;
+			
+			$customer = CustomerCacheKey::get();
+			
+			if ( '' !== $customer ) {
+				$hash[] = $customer;
+			}
 			
 			return $hash;
 		}, 99, 2 );

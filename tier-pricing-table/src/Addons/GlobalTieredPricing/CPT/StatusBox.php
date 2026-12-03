@@ -464,6 +464,11 @@ class StatusBox {
 	 * Why the storefront skips a rule: the validation's own message, which names what is missing.
 	 */
 	public static function skippedReason( GlobalPricingRule $rule ): string {
+		if ( $rule->isLimitedToDeletedRoles() ) {
+			/* translators: %s: role keys */
+			return sprintf( __( 'The rule is limited to roles the store no longer has (%s), so it applies to nobody. Choose roles or customers on the Users & Roles tab.', 'tier-pricing-table' ), implode( ', ', $rule->getDeletedIncludedRoles() ) );
+		}
+		
 		try {
 			$rule->validatePricing();
 		} catch ( \Exception $e ) {

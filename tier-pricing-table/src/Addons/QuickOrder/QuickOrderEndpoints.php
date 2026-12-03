@@ -21,6 +21,11 @@ class QuickOrderEndpoints {
 	public function __construct( QuickOrderService $service ) {
 		$this->service = $service;
 
+		// a request from another form runs with that form's settings (who may use it, its products, ...)
+		foreach ( array( 'search', 'lookup', 'sheet', 'add' ) as $endpoint ) {
+			add_action( 'wc_ajax_tpt_quick_order_' . $endpoint, array( QuickOrderForms::class, 'activateForRequest' ), 0 );
+		}
+
 		add_action( 'wc_ajax_tpt_quick_order_search', array( $this, 'search' ) );
 		add_action( 'wc_ajax_tpt_quick_order_lookup', array( $this, 'lookup' ) );
 		add_action( 'wc_ajax_tpt_quick_order_sheet', array( $this, 'sheet' ) );

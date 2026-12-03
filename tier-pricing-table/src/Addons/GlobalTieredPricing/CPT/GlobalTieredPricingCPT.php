@@ -549,6 +549,9 @@ class GlobalTieredPricingCPT {
         $pricingRule->setIncludedAttributes( GlobalPricingRule::sanitizeAttributeTermIds( $postedData['tpt_included_attributes'] ?? array() ) );
         $pricingRule->setIncludedUsersRole( $includedUsersRole );
         $pricingRule->setIncludedUsers( $includedUsers );
+        // a role the store no longer has stays on the rule while it stays chosen in the form (it cannot be added)
+        $postedRoles = ( isset( $postedData['tpt_included_user_roles'] ) ? array_map( 'sanitize_text_field', array_map( 'wp_unslash', (array) $postedData['tpt_included_user_roles'] ) ) : array() );
+        $pricingRule->setDeletedIncludedRoles( array_intersect( $pricingRule->getDeletedIncludedRoles(), $postedRoles ) );
         $pricingRule->setExcludedProductCategories( $excludedCategoriesIds );
         $pricingRule->setExcludedProductTags( $excludedTagsIds );
         $pricingRule->setExcludedProductBrands( $excludedBrandsIds );

@@ -17,6 +17,10 @@ class ClosedStoreService {
 		// the tiered pricing of a product a visitor asks for by ID: the variation table request, the quote list, the
 		// shortcode and the Elementor widget
 		add_filter( 'tiered_pricing_table/product/can_view', array( $this, 'filterCanView' ) );
+		// WooCommerce's variation request (a variation's price for the product form): nothing for visitors, as for an
+		// unknown variation, before WooCommerce answers it (priority 10)
+		add_action( 'wc_ajax_get_variation', array( $this, 'refuseVariationRequest' ), 1 );
+		add_action( 'wp_ajax_nopriv_woocommerce_get_variation', array( $this, 'refuseVariationRequest' ), 1 );
 		// after WooCommerce, which sets post__in on product feeds and archives (loop_shop_post_in)
 		add_action( 'pre_get_posts', array( $this, 'emptyProductQueries' ), 1000 );
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'filterPurchasable' ), 20 );
@@ -231,6 +235,12 @@ class ClosedStoreService {
 		}
 
 		return ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI );
+	}
+
+	public function refuseVariationRequest() {
+		if ( self::isClosedFor() ) {
+			wp_send_json( false );
+		}
 	}
 
 	/**

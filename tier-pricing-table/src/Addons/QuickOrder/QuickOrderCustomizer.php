@@ -31,6 +31,11 @@ class QuickOrderCustomizer {
 	const NONCE = 'tpt_quick_order_preview';
 
 	/**
+	 * The admin-ajax action of the "Chosen products" picker.
+	 */
+	const PRODUCT_SEARCH_ACTION = 'tpt_quick_order_choose_products';
+
+	/**
 	 * The storefront address that draws the preview: home_url( '/?tpt-quick-order-preview=1' ).
 	 */
 	const PAGE_PARAM = 'tpt-quick-order-preview';
@@ -42,6 +47,10 @@ class QuickOrderCustomizer {
 
 	const CATEGORIES_PARAM = 'tpt_qo_categories';
 
+	const SCOPE_PARAM = 'tpt_qo_scope';
+
+	const PRODUCTS_PARAM = 'tpt_qo_products';
+
 	const VIEWS = array( 'allowed', 'denied' );
 
 	/**
@@ -52,15 +61,23 @@ class QuickOrderCustomizer {
 		'roles',
 		'denied_message',
 		'start',
+		'layout',
+		'grid_columns',
 		'sheet_page_size',
 		'sheet_order',
+		'product_scope',
 		'categories',
+		'products',
 		'columns',
 		'paste',
 		'next_tier',
+		'qty_buttons',
+		'minimum_hold',
 		'after_add',
 		'my_account',
 		'my_account_title',
+		'my_account_form',
+		'name',
 		'text_add_to_cart',
 		'text_search',
 		'text_empty',
@@ -76,6 +93,8 @@ class QuickOrderCustomizer {
 	const PAGE_SIZE_PARAM = 'tpt_qo_per_page';
 
 	const ORDER_PARAM = 'tpt_qo_order';
+
+	const LAYOUT_PARAM = 'tpt_qo_layout';
 
 	public function __construct() {
 		add_action( 'woocommerce_admin_field_' . self::FIELD_TYPE, array( $this, 'render' ) );
@@ -96,6 +115,45 @@ class QuickOrderCustomizer {
 		}
 
 		add_action( 'wc_ajax_tpt_quick_order_add', array( $this, 'refusePreviewAdd' ), 1 );
+
+		add_action( 'wp_ajax_' . self::PRODUCT_SEARCH_ACTION, array( $this, 'searchProductsToChoose' ) );
+	}
+
+	/**
+	 * The "Chosen products" picker: products a quick order form can show, by name or SKU. Hidden, private and
+	 * unsupported products are left out (the form would leave them out too).
+	 */
+	public function searchProductsToChoose() {
+		check_ajax_referer( self::PRODUCT_SEARCH_ACTION, 'security' );
+
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json( array(), 403 );
+		}
+
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
+		$ids  = strlen( $term ) >= 2 ? \WC_Data_Store::load( 'product' )->search_products( $term, '', false, false, 60 ) : array();
+
+		$supported = array_diff(
+			array_merge( TierPricingTablePlugin::getSupportedSimpleProductTypes(), TierPricingTablePlugin::getSupportedVariableProductTypes() ),
+			TierPricingTablePlugin::getSupportedVariationProductTypes()
+		);
+		$found     = array();
+
+		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $id ) {
+			$product = wc_get_product( $id );
+
+			if ( ! $product || 'publish' !== $product->get_status() || ! $product->is_visible() || ! $product->is_type( $supported ) ) {
+				continue;
+			}
+
+			$found[ $id ] = wp_strip_all_tags( $product->get_formatted_name() );
+
+			if ( count( $found ) >= 20 ) {
+				break;
+			}
+		}
+
+		wp_send_json( (object) $found );
 	}
 
 	/* --- the options ------------------------------------------------------------------------------- */
@@ -109,15 +167,25 @@ class QuickOrderCustomizer {
 			'roles'            => QuickOrderSettingsSection::getDefaultRolesValue(),
 			'denied_message'   => '',
 			'start'            => QuickOrderSettingsSection::START_SEARCH,
+			'layout'           => QuickOrderSettingsSection::LAYOUT_LIST,
+			'grid_columns'     => (string) QuickOrderSettingsSection::GRID_COLUMNS_DEFAULT,
 			'sheet_page_size'  => (string) QuickOrderSettingsSection::SHEET_PAGE_SIZE_DEFAULT,
 			'sheet_order'      => 'default',
+			// every product, unless a store limited the form to categories before this choice existed
+			'product_scope'    => QuickOrderSettingsSection::PRODUCT_SCOPE_ALL,
 			'categories'       => '',
+			'products'         => '',
 			'columns'          => 'image,sku',
 			'paste'            => 'yes',
 			'next_tier'        => 'yes',
+			'qty_buttons'      => 'yes',
+			'minimum_hold'     => 'no',
 			'after_add'        => 'stay',
 			'my_account'       => 'no',
 			'my_account_title' => __( 'Quick order', 'tier-pricing-table' ),
+			// the form the My Account tab shows (0: the main form); the main form's name (shown with several forms)
+			'my_account_form'  => '0',
+			'name'             => '',
 			// the texts: empty keeps the default (shown as the field's placeholder)
 			'text_add_to_cart' => '',
 			'text_search'      => '',
@@ -138,7 +206,9 @@ class QuickOrderCustomizer {
 		foreach ( self::getDefaults() as $key => $default ) {
 			$stored = get_option( QuickOrderSettingsSection::getOptionID( $key ), null );
 
-			if ( is_null( $stored ) || false === $stored ) {
+			if ( 'product_scope' === $key ) {
+				$values[ $key ] = QuickOrderSettingsSection::getProductScope();
+			} elseif ( is_null( $stored ) || false === $stored ) {
 				$values[ $key ] = (string) $default;
 			} else {
 				$values[ $key ] = is_array( $stored ) ? implode( ',', $stored ) : (string) $stored;
@@ -174,17 +244,33 @@ class QuickOrderCustomizer {
 				return in_array( $value, $choices, true ) ? $value : QuickOrderSettingsSection::getDefaultAudience();
 			case 'start':
 				return QuickOrderSettingsSection::START_SHEET === $value ? QuickOrderSettingsSection::START_SHEET : QuickOrderSettingsSection::START_SEARCH;
+			case 'layout':
+				return QuickOrderSettingsSection::LAYOUT_GRID === $value ? QuickOrderSettingsSection::LAYOUT_GRID : QuickOrderSettingsSection::LAYOUT_LIST;
+			case 'grid_columns':
+				return (string) QuickOrderSettingsSection::clampGridColumns( $value );
 			case 'roles':
 				return implode( ',', array_values( array_intersect( array_map( 'sanitize_key', TPTCheckboxListOption::toArray( is_array( $raw ) ? $raw : $value ) ), array_keys( QuickOrderSettingsSection::getRoleChoices() ) ) ) );
 			case 'columns':
 				return implode( ',', array_values( array_intersect( array( 'image', 'sku', 'stock' ), TPTCheckboxListOption::toArray( is_array( $raw ) ? $raw : $value ) ) ) );
 			case 'categories':
 				return implode( ',', self::sanitizeCategories( is_array( $raw ) ? $raw : TPTCheckboxListOption::toArray( $value ) ) );
+			case 'product_scope':
+				return in_array( $value, QuickOrderSettingsSection::PRODUCT_SCOPES, true ) ? $value : QuickOrderSettingsSection::PRODUCT_SCOPE_ALL;
+			case 'products':
+				return implode( ',', array_values( array_unique( array_filter( array_map( 'absint', TPTCheckboxListOption::toArray( is_array( $raw ) ? $raw : $value ) ) ) ) ) );
+			case 'name':
+				return sanitize_text_field( $value );
+			case 'my_account_form':
+				// a form added in the same save is named by the key the settings screen gave it; a form that is gone
+				// keeps no tab (-1), it never falls back to the main form
+				$formId = QuickOrderForms::resolveKey( $value );
+
+				return (string) ( QuickOrderForms::exists( $formId ) ? $formId : - 1 );
 			case 'denied_message':
 				return wp_kses_post( $value );
 			case 'my_account_title':
 				return sanitize_text_field( $value );
-			default: // paste, next_tier, my_account
+			default: // paste, next_tier, qty_buttons, minimum_hold, my_account
 				return 'yes' === $value ? 'yes' : 'no';
 		}
 	}
@@ -215,11 +301,109 @@ class QuickOrderCustomizer {
 
 	/* --- the settings screen ----------------------------------------------------------------------- */
 
-	public function getConfig(): array {
-		$pageId = QuickOrderDisplay::getFormPage();
-		$places = array_values( array_filter( QuickOrderDisplay::getFormPlaces(), function ( $place ) use ( $pageId ) {
+	/**
+	 * A form's page and the other places that show it, for the "Where it shows" tab.
+	 *
+	 * @return array{page: array|null, places: array, notShown: bool}
+	 */
+	protected static function getPlacement( int $formId ): array {
+		$pageId = QuickOrderForms::getPage( $formId );
+		$places = array_values( array_filter( QuickOrderDisplay::getFormPlaces( $formId ), function ( $place ) use ( $pageId ) {
 			return ! $pageId || get_permalink( $pageId ) !== $place['url'];
 		} ) );
+
+		return array(
+			'page'     => $pageId ? array(
+				'title'   => get_the_title( $pageId ),
+				'url'     => get_permalink( $pageId ),
+				'editUrl' => current_user_can( 'edit_post', $pageId ) ? (string) get_edit_post_link( $pageId, 'raw' ) : '',
+			) : null,
+			'places'   => $places,
+			// the saved form is on, but shoppers cannot reach it anywhere
+			'notShown'  => QuickOrderSettingsSection::isEnabled() && ! QuickOrderDisplay::isShownAnywhere( $formId ),
+			// found in a template, synced pattern or widget (no page to link to)
+			'elsewhere' => QuickOrderDisplay::isShownElsewhere( $formId ),
+		);
+	}
+
+	/**
+	 * The other forms for the settings screen: their settings (a missing one is its default) and where they show.
+	 */
+	protected static function getFormsConfig(): array {
+		$defaults = self::getDefaults();
+		$forms    = array();
+
+		foreach ( QuickOrderForms::getAll() as $form ) {
+			$values = array();
+
+			foreach ( QuickOrderForms::FORM_KEYS as $key ) {
+				$values[ $key ] = array_key_exists( $key, $form['values'] ) ? $form['values'][ $key ] : (string) ( $defaults[ $key ] ?? '' );
+			}
+
+			$forms[] = array_merge( array(
+				'key'    => (string) $form['id'],
+				'id'     => $form['id'],
+				'name'   => QuickOrderForms::getName( $form['id'] ),
+				'values' => $values,
+			), self::getPlacement( $form['id'] ) );
+		}
+
+		return $forms;
+	}
+
+	/**
+	 * The forms as the hidden input carries them (the settings screen keeps it up to date).
+	 */
+	protected static function getFormsInputValue(): string {
+		// the screen posts only the forms it changed or added, and the ones it deleted
+		return '{"forms":[],"deleted":[]}';
+	}
+
+	/**
+	 * The form and tab the screen opens on: the ones being edited when the settings were saved, or the form a page
+	 * was just created for (a form added in that save by its new number).
+	 *
+	 * @return array{form: string, tab: string}
+	 */
+	protected static function getInitialView(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- read after WooCommerce saved the settings (its nonce checked)
+		$view = array(
+			'form' => 'main',
+			'tab'  => 'form',
+		);
+
+		if ( empty( $_POST ) ) {
+			return $view;
+		}
+
+		$button = isset( $_POST['save'] ) ? sanitize_text_field( wp_unslash( $_POST['save'] ) ) : '';
+		$key    = isset( $_POST['tpt_qo_editing'] ) ? sanitize_key( wp_unslash( $_POST['tpt_qo_editing'] ) ) : 'main';
+		$tab    = isset( $_POST['tpt_qo_tab'] ) ? sanitize_key( wp_unslash( $_POST['tpt_qo_tab'] ) ) : 'form';
+		// phpcs:enable
+
+		if ( 0 === strpos( $button, QuickOrderSettings::CREATE_PAGE_ACTION . ':' ) ) {
+			$key = substr( $button, strlen( QuickOrderSettings::CREATE_PAGE_ACTION ) + 1 );
+			$tab = 'placement';
+		}
+
+		$formId = QuickOrderForms::resolveKey( $key );
+
+		$view['form'] = QuickOrderForms::MAIN !== $formId && QuickOrderForms::exists( $formId ) ? (string) $formId : 'main';
+		$view['tab']  = in_array( $tab, array( 'form', 'access', 'placement' ), true ) ? $tab : 'form';
+
+		return $view;
+	}
+
+	public function getConfig(): array {
+		$main      = self::getPlacement( QuickOrderForms::MAIN );
+		$places    = $main['places'];
+		$forms     = self::getFormsConfig();
+		$chosenIds = array( 'categories' => array(), 'products' => array() );
+
+		foreach ( array_merge( array( self::getValues() ), wp_list_pluck( $forms, 'values' ) ) as $formValues ) {
+			$chosenIds['categories'] = array_merge( $chosenIds['categories'], TPTCheckboxListOption::toArray( $formValues['categories'] ?? '' ) );
+			$chosenIds['products']   = array_merge( $chosenIds['products'], TPTCheckboxListOption::toArray( $formValues['products'] ?? '' ) );
+		}
 
 		return array(
 			'prefix'           => QuickOrderSettingsSection::getOptionID( '' ),
@@ -234,6 +418,10 @@ class QuickOrderCustomizer {
 			'starts'           => array(
 				QuickOrderSettingsSection::START_SEARCH => array( __( 'A search box', 'tier-pricing-table' ), __( 'Buyers add the products they need', 'tier-pricing-table' ) ),
 				QuickOrderSettingsSection::START_SHEET  => array( __( 'An order sheet', 'tier-pricing-table' ), __( 'Every product listed, buyers fill in quantities', 'tier-pricing-table' ) ),
+			),
+			'layouts'          => array(
+				QuickOrderSettingsSection::LAYOUT_LIST => array( __( 'A list', 'tier-pricing-table' ), __( 'Compact lines, quick to fill in', 'tier-pricing-table' ) ),
+				QuickOrderSettingsSection::LAYOUT_GRID => array( __( 'Product cards', 'tier-pricing-table' ), __( 'Large images, for picking designs', 'tier-pricing-table' ) ),
 			),
 			'columns'          => array(
 				'image' => __( 'Image', 'tier-pricing-table' ),
@@ -255,6 +443,10 @@ class QuickOrderCustomizer {
 				'min' => QuickOrderSettingsSection::SHEET_PAGE_SIZE_MIN,
 				'max' => QuickOrderSettingsSection::SHEET_PAGE_SIZE_MAX,
 			),
+			'gridColumns'      => array(
+				'min' => QuickOrderSettingsSection::GRID_COLUMNS_MIN,
+				'max' => QuickOrderSettingsSection::GRID_COLUMNS_MAX,
+			),
 			'textDefaults'     => QuickOrderSettingsSection::getDefaultTexts(),
 			'roles'            => (object) QuickOrderSettingsSection::getRoleChoices(),
 			'canChooseRoles'   => QuickOrderSettingsSection::canChooseRoles(),
@@ -265,20 +457,36 @@ class QuickOrderCustomizer {
 				QuickOrderSettingsSection::AUDIENCE_LOGGED_IN => __( 'Log in to use the quick order form.', 'tier-pricing-table' ),
 				QuickOrderSettingsSection::AUDIENCE_ROLES     => __( 'The quick order form is available to business accounts.', 'tier-pricing-table' ),
 			),
-			'categoryNames'    => (object) ProductCatalogLoopSettingsSection::getCategoryNames( TPTCheckboxListOption::toArray( self::getValues()['categories'] ) ),
+			'categoryNames'    => (object) ProductCatalogLoopSettingsSection::getCategoryNames( array_unique( $chosenIds['categories'] ) ),
+			'productNames'     => (object) self::getProductNames( array_unique( array_map( 'absint', $chosenIds['products'] ) ) ),
+			// only products a quick order form can show (published, visible in the catalog, a supported type)
+			'productSearch'    => array(
+				'url'    => admin_url( 'admin-ajax.php' ),
+				'action' => self::PRODUCT_SEARCH_ACTION,
+				'nonce'  => wp_create_nonce( self::PRODUCT_SEARCH_ACTION ),
+			),
+			'initialView'      => self::getInitialView(),
+			'scopes'           => array(
+				QuickOrderSettingsSection::PRODUCT_SCOPE_ALL        => array( __( 'All products', 'tier-pricing-table' ), __( 'Everything this customer may buy', 'tier-pricing-table' ) ),
+				QuickOrderSettingsSection::PRODUCT_SCOPE_CATEGORIES => array( __( 'Categories', 'tier-pricing-table' ), __( 'Your trade range, for example', 'tier-pricing-table' ) ),
+				QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS   => array( __( 'Chosen products', 'tier-pricing-table' ), __( 'A short list buyers reorder', 'tier-pricing-table' ) ),
+			),
+			// the other forms; adding one is premium (saved ones keep working and can be changed)
+			'forms'            => $forms,
+			'formKeys'         => QuickOrderForms::FORM_KEYS,
+			'formsInputId'     => QuickOrderForms::getOptionId(),
+			'defaultMainName'  => QuickOrderForms::getDefaultMainName(),
+			'canAddForms'      => QuickOrderForms::canAddForms(),
 			'categorySearch'   => array(
 				'url'    => admin_url( 'admin-ajax.php' ),
 				'action' => 'woocommerce_json_search_categories',
 				'nonce'  => wp_create_nonce( 'search-categories' ),
 			),
-			'page'             => $pageId ? array(
-				'title'   => get_the_title( $pageId ),
-				'url'     => get_permalink( $pageId ),
-				'editUrl' => current_user_can( 'edit_post', $pageId ) ? (string) get_edit_post_link( $pageId, 'raw' ) : '',
-			) : null,
+			'page'             => $main['page'],
 			'places'           => $places,
 			// the saved form is on, but shoppers cannot reach it anywhere
-			'notShown'         => QuickOrderSettingsSection::isEnabled() && ! QuickOrderDisplay::isShownAnywhere(),
+			'notShown'         => $main['notShown'],
+			'elsewhere'        => $main['elsewhere'],
 			'canCreatePage'    => current_user_can( 'publish_pages' ),
 			'createPageAction' => QuickOrderSettings::CREATE_PAGE_ACTION,
 			'shortcode'        => QuickOrderDisplay::SHORTCODE,
@@ -287,6 +495,27 @@ class QuickOrderCustomizer {
 				'nonce' => wp_create_nonce( self::NONCE ),
 			),
 		);
+	}
+
+	/**
+	 * Product names by id, for the chosen products.
+	 *
+	 * @param  int[]  $ids
+	 *
+	 * @return array<int, string>
+	 */
+	protected static function getProductNames( array $ids ): array {
+		$names = array();
+
+		foreach ( array_filter( $ids ) as $id ) {
+			$product = wc_get_product( $id );
+
+			if ( $product ) {
+				$names[ $id ] = wp_strip_all_tags( $product->get_formatted_name() );
+			}
+		}
+
+		return $names;
 	}
 
 	public function enqueueAssets() {
@@ -305,7 +534,14 @@ class QuickOrderCustomizer {
 		}
 
 		wp_enqueue_style( 'wp-components' );
-		wp_add_inline_script( self::SCRIPT_HANDLE, 'window.tptQuickOrderCustomizer = ' . wp_json_encode( $this->getConfig() ) . ';', 'before' );
+		$config = $this->getConfig();
+
+		// the empty screen (the saved form is off): its example and its ways to start
+		if ( QuickOrderEmptyState::isShown() ) {
+			$config['empty'] = QuickOrderEmptyState::getConfig();
+		}
+
+		wp_add_inline_script( self::SCRIPT_HANDLE, 'window.tptQuickOrderCustomizer = ' . wp_json_encode( $config ) . ';', 'before' );
 	}
 
 	/**
@@ -332,6 +568,11 @@ class QuickOrderCustomizer {
 					   value="<?php echo esc_attr( $value ); ?>"
 					   data-tpt-qoc-option="<?php echo esc_attr( $key ); ?>">
 			<?php endforeach; ?>
+			<input type="hidden"
+				   name="<?php echo esc_attr( QuickOrderForms::getOptionId() ); ?>"
+				   id="<?php echo esc_attr( QuickOrderForms::getOptionId() ); ?>"
+				   value="<?php echo esc_attr( self::getFormsInputValue() ); ?>"
+				   data-tpt-qoc-forms>
 			<div class="tpt-quick-order-customizer__app" data-tpt-qoc-root>
 				<p class="tpt-quick-order-customizer__loading"><?php esc_html_e( 'Loading the quick order form settings…', 'tier-pricing-table' ); ?></p>
 			</div>
@@ -403,8 +644,12 @@ class QuickOrderCustomizer {
 		$query = array(
 			self::PREVIEW_PARAM    => wp_create_nonce( self::NONCE ),
 			self::CATEGORIES_PARAM => $values['categories'],
+			self::SCOPE_PARAM      => $values['product_scope'],
+			self::PRODUCTS_PARAM   => $values['products'],
 			self::PAGE_SIZE_PARAM  => $values['sheet_page_size'],
 			self::ORDER_PARAM      => $values['sheet_order'],
+			// the cards' larger images come with the order sheet's products
+			self::LAYOUT_PARAM     => QuickOrderSettingsSection::START_SHEET === $values['start'] ? $values['layout'] : QuickOrderSettingsSection::LAYOUT_LIST,
 		);
 
 		$afterAdd = array(
@@ -585,11 +830,21 @@ class QuickOrderCustomizer {
 		};
 		// phpcs:enable
 
-		$this->override( array(
+		$values = array(
 			'categories'      => self::sanitize( 'categories', $read( self::CATEGORIES_PARAM ) ),
+			'product_scope'   => self::sanitize( 'product_scope', $read( self::SCOPE_PARAM ) ),
+			'products'        => self::sanitize( 'products', $read( self::PRODUCTS_PARAM ) ),
 			'sheet_page_size' => self::sanitize( 'sheet_page_size', $read( self::PAGE_SIZE_PARAM ) ),
 			'sheet_order'     => self::sanitize( 'sheet_order', $read( self::ORDER_PARAM ) ),
-		) );
+			'layout'          => self::sanitize( 'layout', $read( self::LAYOUT_PARAM ) ),
+		);
+
+		// the grid is sent only for a preview of an order sheet
+		if ( QuickOrderSettingsSection::LAYOUT_GRID === $values['layout'] ) {
+			$values['start'] = QuickOrderSettingsSection::START_SHEET;
+		}
+
+		$this->override( $values );
 	}
 
 	/**

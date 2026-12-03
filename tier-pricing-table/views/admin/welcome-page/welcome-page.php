@@ -7,6 +7,7 @@
 	 *
 	 * @var bool $premium
 	 * @var array[] $steps    id, title, text, button, url, done, optional?, disabled?, skipped?, skip_url?, undo_url?
+ * @var array   $setup    marked (the setup was marked as done), done_url, undo_url
 	 * @var array[] $tips     title, text, url
 	 * @var array[] $plugins  The other U2Code plugins, from PluginInstaller::getPlugins()
 	 * @var string[] $links   docs, support, settings, changelog, review
@@ -64,6 +65,9 @@
 	.tpt-welcome__skip { margin-top: 6px; font-size: 12px; color: #787c82; }
 	.tpt-welcome__skip a { color: #787c82; text-decoration: underline; }
 	.tpt-welcome__skip a:hover { color: #1d2327; }
+	.tpt-welcome__marked { color: #787c82; }
+	.tpt-welcome__marked a { color: #787c82; text-decoration: underline; }
+	.tpt-welcome__marked a:hover { color: #1d2327; }
 	.tpt-welcome__tips { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr; gap: 14px; }
 	.tpt-welcome__tips li { padding: 0; }
 	.tpt-welcome__tips a { font-weight: 600; display: block; margin-bottom: 2px; }
@@ -119,6 +123,16 @@
 					?>
 				<?php else : ?>
 					<?php /* translators: %d: steps in total */ echo esc_html( sprintf( __( 'All %d steps done', 'tier-pricing-table' ), $total ) ); ?>
+				<?php endif; ?>
+				<?php if ( $left && ! empty( $setup['marked'] ) ) : ?>
+					<span class="tpt-welcome__marked">
+						&middot; <?php esc_html_e( 'Setup marked as done', 'tier-pricing-table' ); ?>
+						&middot; <a href="<?php echo esc_url( $setup['undo_url'] ); ?>"><?php esc_html_e( 'Show the steps again', 'tier-pricing-table' ); ?></a>
+					</span>
+				<?php elseif ( $left && ! empty( $setup['done_url'] ) ) : ?>
+					<span class="tpt-welcome__marked">
+						&middot; <a href="<?php echo esc_url( $setup['done_url'] ); ?>"><?php esc_html_e( 'Mark setup as done', 'tier-pricing-table' ); ?></a>
+					</span>
 				<?php endif; ?>
 			</p>
 		</div>

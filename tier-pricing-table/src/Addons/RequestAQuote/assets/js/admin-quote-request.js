@@ -58,7 +58,7 @@
 	});
 
 	document.addEventListener('click', function (event) {
-		var button = event.target.closest ? event.target.closest('[name="tpt_convert_to_order"]') : null;
+		var button = event.target.closest ? event.target.closest('[name="tpt_create_quote"]') : null;
 
 		if (button && settings.confirmConvert && !window.confirm(settings.confirmConvert)) {
 			event.preventDefault();

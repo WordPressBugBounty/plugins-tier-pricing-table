@@ -30,8 +30,22 @@ class Addons {
     /**
      * Addons constructor.
      */
+    /**
+     * Every module, on or off, by class (the WooCommerce status report lists them).
+     *
+     * @var AbstractAddon[]
+     */
+    protected static $all = array();
+
     public function __construct() {
         $this->init();
+    }
+
+    /**
+     * @return AbstractAddon[]
+     */
+    public static function getAll() : array {
+        return self::$all;
     }
 
     public function init() {
@@ -62,6 +76,7 @@ class Addons {
             \TierPricingTable\Addons\QuickOrder\QuickOrderAddon::class       => new \TierPricingTable\Addons\QuickOrder\QuickOrderAddon(),
         );
         $addons = apply_filters( 'tiered_pricing_table/addons/list', $addons );
+        self::$all = $addons;
         foreach ( $addons as $addon ) {
             if ( $addon->isEnabled() ) {
                 $addon->run();

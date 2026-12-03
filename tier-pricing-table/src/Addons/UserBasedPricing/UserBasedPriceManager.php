@@ -36,6 +36,7 @@ class UserBasedPriceManager {
 		
 		delete_post_meta( $productId, "_user_{$userId}_percentage_price_rules" );
 		delete_post_meta( $productId, "_user_{$userId}_fixed_price_rules" );
+		delete_post_meta( $productId, "_user_{$userId}_amount_price_rules" );
 		delete_post_meta( $productId, "_user_{$userId}_tiered_price_rules_type" );
 		
 		delete_post_meta( $productId, "_user_{$userId}_tiered_price_minimum_qty" );

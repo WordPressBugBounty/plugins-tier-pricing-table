@@ -351,13 +351,7 @@ class ProductCatalogLoop extends AbstractAddon {
             return $content;
         }
         if ( 'woocommerce/product-image' === $name ) {
-            $badge = $this->getBadgeHtml( $product );
-            return ( $badge ? preg_replace(
-                '/(<img\\b[^>]*>)/i',
-                '$1' . $badge,
-                $content,
-                1
-            ) : $content );
+            return $this->insertBlockBadge( (string) $content, $product, (array) $block );
         }
         if ( !$product->is_purchasable() ) {
             return $content;
@@ -396,20 +390,102 @@ class ProductCatalogLoop extends AbstractAddon {
     }
 
     /**
-     * The badge markup, or an empty string when the product's tiers give no saving.
+     * The badge text ("Save up to 20%"), or an empty string when the product's tiers give no saving.
      */
-    public function getBadgeHtml( WC_Product $product ) : string {
+    protected function getBadgeText( WC_Product $product ) : string {
         list( $lowest, $regular, $lowestQuantity ) = $this->getLowestTierPrice( $product );
         if ( null === $lowest || $regular <= 0 || $lowest >= $regular ) {
             return '';
         }
         $discount = (int) round( ($regular - (float) $lowest) / $regular * 100 );
-        $text = strtr( ProductCatalogLoopSettingsSection::getBadgeTemplate(), array(
+        return strtr( ProductCatalogLoopSettingsSection::getBadgeTemplate(), array(
             '{tp_max_discount}'    => $discount . '%',
             '{tp_lowest_price}'    => wc_price( (float) $lowest ),
             '{tp_lowest_quantity}' => $lowestQuantity,
             '{tp_max_saving}'      => wc_price( $regular - (float) $lowest ),
         ) );
+    }
+
+    /**
+     * The badge in a block product grid's image: drawn as the theme draws its own "Sale" badge (the same block
+     * classes, so the theme's badge style applies), in the image's badge area, with the template's badge margins.
+     * A product on sale shows both: ours under the Sale badge on the same side, or at the top of the other side.
+     * An image block without the badge area gets the classic badge on the image.
+     *
+     * @param  string  $content  The product image block's markup.
+     * @param  array  $block  The parsed product image block (its inner blocks hold the template's Sale badge).
+     */
+    protected function insertBlockBadge( string $content, WC_Product $product, array $block ) : string {
+        if ( false === strpos( $content, 'wc-block-components-product-image__inner-container' ) ) {
+            $badge = $this->getBadgeHtml( $product );
+            // a price in the badge ("from $4.20") must not read as a back reference
+            return ( $badge ? preg_replace(
+                '/(<img\\b[^>]*>)/i',
+                '$1' . str_replace( '$', '\\$', $badge ),
+                $content,
+                1
+            ) : $content );
+        }
+        $text = $this->getBadgeText( $product );
+        if ( '' === $text ) {
+            return $content;
+        }
+        $position = ProductCatalogLoopSettingsSection::getBadgePosition();
+        $side = ( 'top-right' === $position ? 'right' : 'left' );
+        // the margins the template gives its Sale badge, so both badges sit the same way
+        $margin = '';
+        foreach ( (array) ($block['innerBlocks'] ?? array()) as $inner ) {
+            if ( 'woocommerce/product-sale-badge' === ($inner['blockName'] ?? '') && !empty( $inner['attrs']['style']['spacing']['margin'] ) && function_exists( 'wp_style_engine_get_styles' ) ) {
+                $margin = (string) (wp_style_engine_get_styles( array(
+                    'spacing' => array(
+                        'margin' => $inner['attrs']['style']['spacing']['margin'],
+                    ),
+                ) )['css'] ?? '');
+                break;
+            }
+        }
+        // this card's Sale badge (shown when the product is on sale) and its side
+        $sale = preg_match(
+            '/<div\\b[^>]*\\bwp-block-woocommerce-product-sale-badge\\b[^>]*>.*?<\\/div>\\s*<\\/div>/s',
+            $content,
+            $saleMatch,
+            PREG_OFFSET_CAPTURE
+        );
+        $saleSide = ( $sale && preg_match( '/product-sale-badge--align-(left|center|right)/', $saleMatch[0][0], $alignMatch ) ? $alignMatch[1] : 'left' );
+        $stacked = $sale && $saleSide === $side;
+        $classes = 'wp-block-woocommerce-product-sale-badge tpt-bulk-badge-block tpt-bulk-badge-block--' . $position . (( $sale && !$stacked ? ' tpt-bulk-badge-block--overlay' : '' ));
+        // under the Sale badge, the gap is its bottom margin
+        $style = $margin . (( $stacked ? 'margin-top:0;' : '' ));
+        $color = ProductCatalogLoopSettingsSection::getBadgeColor();
+        if ( $color ) {
+            $style .= 'background-color:' . $color . ';border-color:' . $color . ';color:#fff;';
+        }
+        $badge = '<div class="' . esc_attr( $classes ) . '"><div class="wc-block-components-product-sale-badge tpt-bulk-badge-block__badge"' . (( $style ? ' style="' . esc_attr( $style ) . '"' : '' )) . '><span class="wc-block-components-product-sale-badge__text">' . wp_kses_post( $text ) . '</span></div></div>';
+        if ( $stacked ) {
+            $end = $saleMatch[0][1] + strlen( $saleMatch[0][0] );
+            return substr_replace(
+                $content,
+                $badge,
+                $end,
+                0
+            );
+        }
+        return preg_replace(
+            '/<div\\b[^>]*\\bwc-block-components-product-image__inner-container\\b[^>]*>/',
+            '$0' . str_replace( '$', '\\$', $badge ),
+            $content,
+            1
+        );
+    }
+
+    /**
+     * The badge markup, or an empty string when the product's tiers give no saving.
+     */
+    public function getBadgeHtml( WC_Product $product ) : string {
+        $text = $this->getBadgeText( $product );
+        if ( '' === $text ) {
+            return '';
+        }
         $color = ProductCatalogLoopSettingsSection::getBadgeColor();
         if ( !$color ) {
             $color = ( ProductCatalogLoopSettingsSection::isCustomLayoutSettings() ? ProductCatalogLoopSettingsSection::getSelectedQuantityColor() : (string) $this->getContainer()->getSettings()->get( 'selected_quantity_color', '#3858e9' ) );
