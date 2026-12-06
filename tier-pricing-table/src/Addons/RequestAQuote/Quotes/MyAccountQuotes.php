@@ -121,6 +121,7 @@ class MyAccountQuotes {
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 			'no_found_rows'  => false,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the customer's quotes are found by their own meta
 			'meta_query'     => array(
 				array(
 					'key'   => '_user_id',

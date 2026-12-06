@@ -181,7 +181,7 @@ class AdvanceOptionsForVariableProduct {
 		check_ajax_referer( 'search-products', 'security' );
 
 		if ( empty( $term ) && isset( $_GET['term'] ) ) {
-			$term = (string) wc_clean( wp_unslash( $_GET['term'] ) );
+			$term = sanitize_text_field( wp_unslash( $_GET['term'] ) );
 		}
 
 		if ( empty( $term ) ) {

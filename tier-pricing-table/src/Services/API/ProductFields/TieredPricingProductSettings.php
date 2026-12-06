@@ -23,19 +23,28 @@ class TieredPricingProductSettings extends ProductField {
 		);
 	}
 	
+	/**
+	 * Only the settings sent change: a request with the layout alone keeps the base unit name and the default variation.
+	 */
 	public function updateValue( $value, WC_Product $product ) {
-		$layout                          = $value['layout'] ?? '';
-		$productBaseUnitName             = $value['base_unit_name'] ? (array) $value['base_unit_name'] : [
-			'singular' => '',
-			'plural'   => '',
-		];
-		$productBaseUnitName['singular'] = $productBaseUnitName['singular'] ?? '';
-		$productBaseUnitName['plural']   = $productBaseUnitName['plural'] ?? '';
-		$defaultVariationId              = isset( $value['default_variation'] ) ? (int) $value['default_variation'] : null;
+		$value = is_array( $value ) ? $value : array();
 		
-		TieredPricingTab::updateProductTemplate( $product->get_id(), $layout );
-		TieredPricingTab::updateProductBaseUnitName( $product->get_id(), $productBaseUnitName );
-		AdvanceOptionsForVariableProduct::updateDefaultVariation( $product->get_id(), $defaultVariationId );
+		if ( array_key_exists( 'layout', $value ) ) {
+			TieredPricingTab::updateProductTemplate( $product->get_id(), is_string( $value['layout'] ) ? $value['layout'] : '' );
+		}
+		
+		if ( array_key_exists( 'base_unit_name', $value ) ) {
+			$baseUnitName = is_array( $value['base_unit_name'] ) ? $value['base_unit_name'] : array();
+			
+			TieredPricingTab::updateProductBaseUnitName( $product->get_id(), array(
+				'singular' => sanitize_text_field( (string) ( $baseUnitName['singular'] ?? '' ) ),
+				'plural'   => sanitize_text_field( (string) ( $baseUnitName['plural'] ?? '' ) ),
+			) );
+		}
+		
+		if ( array_key_exists( 'default_variation', $value ) ) {
+			AdvanceOptionsForVariableProduct::updateDefaultVariation( $product->get_id(), (int) $value['default_variation'] );
+		}
 	}
 	
 	public function getType(): string {

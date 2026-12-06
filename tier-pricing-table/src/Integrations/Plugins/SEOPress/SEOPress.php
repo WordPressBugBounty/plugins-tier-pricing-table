@@ -70,14 +70,14 @@ class SEOPress extends SeoIntegrationAbstract {
             // Register Lowest Price
             $tags['lowest_price'] = [
                 'class'       => SEOPressLowestPriceTag::class,
-                'name'        => __( 'Lowest Price', 'tier-pricig-table' ),
+                'name'        => __( 'Lowest Price', 'tier-pricing-table' ),
                 'description' => SEOPressLowestPriceTag::getDescription(),
                 'input'       => '%%lowest_price%%',
             ];
             // Register Price Range
             $tags['price_range'] = [
                 'class'       => SEOPressPriceRangeTag::class,
-                'name'        => __( 'Price Range', 'seopress' ),
+                'name'        => __( 'Price Range', 'tier-pricing-table' ),
                 'description' => SEOPressPriceRangeTag::getDescription(),
                 'input'       => '%%price_range%%',
             ];
@@ -97,7 +97,20 @@ class SEOPress extends SeoIntegrationAbstract {
     }
 
     public function getPrice( $type ) : ?string {
-        return $this->getFormattedProductPrice( $type, false );
+        return self::withCurrency( $this->getFormattedProductPrice( $type, false ) );
+    }
+
+    /**
+     * The lowest price (and the product price when there are no tiers) comes back as a bare number: shown with the
+     * currency and decimals, as the price range and Rank Math's variables are. Text without HTML, for titles.
+     *
+     * @param  string|null  $price
+     */
+    public static function withCurrency( ?string $price ) : string {
+        if ( is_numeric( $price ) ) {
+            return wp_strip_all_tags( wc_price( (float) $price ) );
+        }
+        return (string) $price;
     }
 
     public function getIconURL() : ?string {

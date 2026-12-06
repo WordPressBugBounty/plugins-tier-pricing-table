@@ -9,6 +9,7 @@ namespace TierPricingTable\Addons\TieredPricingCart;
  *
  * @package TierPricingTable\Addons\TieredPricingCart
  */
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\CalculationLogic;
 use TierPricingTable\Core\ServiceContainerTrait;
 use TierPricingTable\PriceManager;
@@ -201,6 +202,10 @@ class TieredPricingCartService {
         if ( empty( $cartItem['data'] ) || !$cartItem['data'] instanceof WC_Product ) {
             return false;
         }
+        // an offer's free line stays at zero: no tiered price, no saving
+        if ( GiftLines::isGift( $cartItem ) ) {
+            return false;
+        }
         $pricingRule = PriceManager::getPricingRule( $cartItem['data']->get_id() );
         $totalQuantity = $this->getTotalProductCount( $cartItem );
         $newPrice = $pricingRule->getTierPrice( $totalQuantity, false, 'cart' );
@@ -260,7 +265,7 @@ class TieredPricingCartService {
      */
     public function calculateCartItemPrice( $price, $cartItem ) {
         $calculateTieredPriceForItem = apply_filters( 'tiered_pricing_table/cart/need_price_recalculation/item', true, $cartItem );
-        if ( $cartItem['data'] instanceof WC_Product && $calculateTieredPriceForItem ) {
+        if ( $cartItem['data'] instanceof WC_Product && $calculateTieredPriceForItem && !GiftLines::isGift( $cartItem ) ) {
             $product = wc_get_product( $cartItem['data']->get_id() );
             $pricingRule = PriceManager::getPricingRule( $cartItem['data']->get_id() );
             $newPrice = $pricingRule->getTierPrice( $this->getTotalProductCount( $cartItem ), true, 'cart' );
@@ -309,7 +314,8 @@ class TieredPricingCartService {
         if ( CalculationLogic::considerProductVariationAsOneProduct() ) {
             $count = 0;
             foreach ( wc()->cart->cart_contents as $cart_content ) {
-                if ( $cart_content['product_id'] == $cartItem['product_id'] ) {
+                // an offer's free items never count towards the tiers
+                if ( $cart_content['product_id'] == $cartItem['product_id'] && !GiftLines::isGift( $cart_content ) ) {
                     $count += $cart_content['quantity'];
                 }
             }

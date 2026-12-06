@@ -2,6 +2,7 @@
 
 use TierPricingTable\Core\ServiceContainerTrait;
 use WC_Product;
+use WP_Error;
 
 abstract class ProductField {
 	
@@ -62,6 +63,31 @@ abstract class ProductField {
 		}
 
 		return $this->updateValue( $value, $object );
+	}
+
+	/**
+	 * Checks a value sent for the field before WooCommerce saves the product: an error stops the whole request, so
+	 * nothing of it is saved.
+	 *
+	 * @param  mixed  $value
+	 *
+	 * @return true|WP_Error
+	 */
+	public function validateValue( $value ) {
+		return true;
+	}
+
+	/**
+	 * @param  string  $message  What the field needs.
+	 * @param  string  $path  Where in the field's value the problem is, for a value with parts (roles data).
+	 */
+	protected function getInvalidValueError( string $message, string $path = '' ): WP_Error {
+		$param = $this->getFieldSlug() . ( $path ? '.' . $path : '' );
+
+		return new WP_Error( 'rest_invalid_param', $param . ': ' . $message, array(
+			'status' => 400,
+			'params' => array( $this->getFieldSlug() => $message ),
+		) );
 	}
 
 	public function getContext(): array {

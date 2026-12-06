@@ -93,7 +93,9 @@ class WholesaleApplication {
 			'posts_per_page' => 1,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a user's applications are found by their own meta
 			'meta_key'       => self::FIELDS['user_id'],
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a user's applications are found by their own meta
 			'meta_value'     => $userId,
 			'fields'         => 'ids',
 		) );

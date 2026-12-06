@@ -16,7 +16,9 @@ abstract class SectionAbstract {
 	
 	public function isActive(): bool {
 		
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section is open, read-only
 		if ( isset( $_GET['section'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section is open, read-only
 			return $_GET['section'] === $this->getSlug();
 		} else {
 			return $this->getSlug() === Settings::DEFAULT_SECTION;

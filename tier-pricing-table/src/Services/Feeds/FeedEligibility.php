@@ -67,7 +67,8 @@ class FeedEligibility {
 				return 'closed_store';
 			}
 
-			if ( GuestScope::isHidePricesOn() && GuestScope::covers( $mainId ) ) {
+			// a grouped product's price is its products' prices: hidden when one of theirs is
+			if ( GuestScope::isHidePricesOn() && GuestScope::coversPriceOf( $mainId ) ) {
 				return 'hidden_price';
 			}
 

@@ -381,12 +381,16 @@ class LayoutConfigurator {
 	public static function getDefaults(): array {
 		$defaults = self::OPTIONS;
 
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$defaults['options_option_text']         = __( '<strong>Buy {tp_quantity} pieces and save {tp_rounded_discount}%</strong>', 'tier-pricing-table' );
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$defaults['options_default_option_text'] = __( '<strong>Buy {tp_quantity} pieces</strong>', 'tier-pricing-table' );
 		$defaults['head_quantity_text']          = __( 'Quantity', 'tier-pricing-table' );
 		$defaults['head_discount_text']          = __( 'Discount', 'tier-pricing-table' );
 		$defaults['head_price_text']             = __( 'Price', 'tier-pricing-table' );
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$defaults['plain_text_template']         = __( '<strong>Buy {tp_quantity} pieces for {tp_price} each and save {tp_rounded_discount}%</strong>', 'tier-pricing-table' );
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$defaults['plain_text_first_tier_template'] = __( '<strong>Buy {tp_quantity} pieces for {tp_price} each</strong>', 'tier-pricing-table' );
 		// stores that used the old "tiered price at product page" switch keep the catalog format
 		$defaults['product_page_price_format'] = 'yes' === ServiceContainer::getInstance()->getSettings()->get( 'tiered_price_at_product_page', 'no' ) ? 'same_as_catalog' : 'custom';

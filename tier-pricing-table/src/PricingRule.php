@@ -7,6 +7,14 @@ class PricingRule {
 	protected ?int $minimum = null;
 	protected ?bool $mixAndMatchMinQuantity = null;
 	protected array $rules = array();
+
+	/**
+	 * The tiers in the store's currency while $rules holds them converted (see convertRules()).
+	 *
+	 * @var array|null
+	 */
+	protected ?array $storeCurrencyRules = null;
+
 	protected string $type = 'fixed';
 	protected int $productId;
 	
@@ -86,8 +94,39 @@ class PricingRule {
 	
 	public function setRules( array $rules ) {
 		$this->rules = $rules;
+
+		$this->storeCurrencyRules = null;
 	}
-	
+
+	/**
+	 * Convert the tiers into the shopper's currency (a currency switcher integration does it), keeping them as they
+	 * were in the store's currency for getInStoreCurrency().
+	 *
+	 * @param  callable  $convert  Gets a tier's value (price or amount), returns it converted.
+	 */
+	public function convertRules( callable $convert ) {
+		$storeCurrencyRules = $this->storeCurrencyRules ?? $this->rules;
+
+		$this->rules = array_map( $convert, $this->rules );
+
+		$this->storeCurrencyRules = $storeCurrencyRules;
+	}
+
+	/**
+	 * The pricing rule with its tiers in the store's currency, as they were before convertRules(). A switcher that
+	 * converts the cart price itself must get the cart price in the store's currency, so the cart prices from this.
+	 */
+	public function getInStoreCurrency(): PricingRule {
+		if ( null === $this->storeCurrencyRules ) {
+			return $this;
+		}
+
+		$pricingRule = clone $this;
+		$pricingRule->setRules( $this->storeCurrencyRules );
+
+		return $pricingRule;
+	}
+
 	public function getType(): string {
 		return $this->type;
 	}

@@ -1,0 +1,11 @@
+{
+    "name": "u2code/tier-pricing-table",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "TierPricingTable\\": "src"
+        }
+    },
+    "require": {}
+}

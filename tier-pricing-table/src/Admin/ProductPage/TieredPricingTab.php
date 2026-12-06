@@ -122,7 +122,7 @@ class TieredPricingTab {
 					<?php 
         $availableTemplates = TierPricingTablePlugin::getAvailablePricingLayouts();
         $availableTemplates = array_merge( array(
-            'default' => __( 'Default' ),
+            'default' => __( 'Default', 'tier-pricing-table' ),
         ), $availableTemplates );
         woocommerce_wp_select( array(
             'id'          => '_tiered_pricing_template',
@@ -226,8 +226,8 @@ class TieredPricingTab {
         if ( $icon ) {
             ?>
 						<span class="tpt-product-section__icon"><?php 
-            echo self::getSectionIcon( $icon );
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup
+            echo self::getSectionIcon( $icon );
             ?></span>
 					<?php 
         }
@@ -284,6 +284,7 @@ class TieredPricingTab {
         }
         global $wpdb;
         $like = $wpdb->esc_like( '_user_' ) . '%' . $wpdb->esc_like( '_tiered_price_rules_type' );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lists this product's customer price keys by pattern; no API finds meta keys by pattern
         $keys = (array) $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key LIKE %s", $productId, $like ) );
         foreach ( $keys as $key ) {
             if ( preg_match( '/^_user_\\d+_tiered_price_rules_type$/', (string) $key ) ) {
@@ -350,9 +351,9 @@ class TieredPricingTab {
             // as phpcs comments at Woo is not available, we have to do such a trash
             $woo = 'Woo, please add ignoring comments to your phpcs checker';
         }
-        $template = ( isset( $_POST['_tiered_pricing_template'] ) ? sanitize_text_field( $_POST['_tiered_pricing_template'] ) : 'default' );
+        $template = ( isset( $_POST['_tiered_pricing_template'] ) ? sanitize_text_field( wp_unslash( $_POST['_tiered_pricing_template'] ) ) : 'default' );
         self::updateProductTemplate( $productId, sanitize_text_field( $template ) );
-        $baseUnitName = ( isset( $_POST['_tiered_pricing_base_unit_name'] ) ? array_map( 'sanitize_text_field', $_POST['_tiered_pricing_base_unit_name'] ) : array() );
+        $baseUnitName = ( isset( $_POST['_tiered_pricing_base_unit_name'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['_tiered_pricing_base_unit_name'] ) ) : array() );
         self::updateProductBaseUnitName( $productId, $baseUnitName );
     }
 

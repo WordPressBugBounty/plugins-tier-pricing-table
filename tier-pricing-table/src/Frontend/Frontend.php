@@ -70,7 +70,7 @@ class Frontend {
 		$fileManager = ServiceContainer::getInstance()->getFileManager();
 
 		wp_register_script( self::SCRIPT_HANDLE, $fileManager->locateJSAsset( 'frontend/product-tiered-pricing-table' ),
-			array( 'jquery' ), TierPricingTablePlugin::VERSION );
+			array( 'jquery' ), TierPricingTablePlugin::VERSION, false );
 
 		wp_register_style( self::STYLE_HANDLE, $fileManager->locateCSSAsset( 'frontend/main.css' ), null,
 			TierPricingTablePlugin::VERSION );

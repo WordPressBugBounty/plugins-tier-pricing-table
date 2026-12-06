@@ -69,8 +69,8 @@ if ( !empty( $price_rules ) ) {
     ?>"
 
 		     <?php 
-    echo PricingTable::layoutStyleAttribute( $settings );
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper
+    echo PricingTable::layoutStyleAttribute( $settings );
     ?>
 			 id="<?php 
     echo esc_attr( $id );
@@ -399,8 +399,8 @@ if ( !empty( $price_rules ) ) {
     }
     ?>
 			<?php 
-    echo PricingTable::orderTiers( $tptTierRows, $settings );
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rows escaped when rendered above
+    echo PricingTable::orderTiers( $tptTierRows, $settings );
     ?>
 
 			<?php 

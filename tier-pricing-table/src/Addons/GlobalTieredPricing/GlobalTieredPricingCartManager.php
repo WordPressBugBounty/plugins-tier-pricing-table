@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\PriceManager;
 
@@ -39,6 +40,11 @@ class GlobalTieredPricingCartManager {
 		$quantity = 0;
 		
 		foreach ( wc()->cart->get_cart_contents() as $_cartItem ) {
+			
+			// an offer's free items never count towards the tiers
+			if ( GiftLines::isGift( $_cartItem ) ) {
+				continue;
+			}
 			
 			$_globalPricingData = $this->getGlobalPricingDataFromCartItem( $_cartItem );
 			

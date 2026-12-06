@@ -15,15 +15,16 @@ class WOOCS extends PluginIntegrationAbstract {
 
 	public function run() {
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by FOX.
+		// The cart starts from the amounts as stored (see below).
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {
 			global $WOOCS_STARTER;
 			
 			$product = $pricingRule->isAmount() && $WOOCS_STARTER ? wc_get_product( $pricingRule->getProductId() ) : null;
 			
 			if ( $product ) {
-				$pricingRule->setRules( array_map( function ( $amount ) use ( $WOOCS_STARTER, $product ) {
+				$pricingRule->convertRules( function ( $amount ) use ( $WOOCS_STARTER, $product ) {
 					return (float) $WOOCS_STARTER->get_actual_obj()->raw_woocommerce_price( $amount, $product );
-				}, $pricingRule->getRules() ) );
+				} );
 			}
 			
 			return $pricingRule;
@@ -53,9 +54,13 @@ class WOOCS extends PluginIntegrationAbstract {
 			function ( $price, $cartItem, $cartItemKey, $totalQuantity ) {
 				global $WOOCS_STARTER;
 				
+				// The cart price in the base currency ("edit" context), FOX converts it. So the amounts off are
+				// the stored ones too: the converted amounts would be converted a second time.
 				if ( $WOOCS_STARTER && $price ) {
-					return PriceManager::getPriceByRules( $totalQuantity, $cartItem['data']->get_id(), 'edit', 'cart',
-						false );
+					$productId = $cartItem['data']->get_id();
+
+					return PriceManager::getPriceByRules( $totalQuantity, $productId, 'edit', 'cart', false,
+						PriceManager::getPricingRule( $productId )->getInStoreCurrency() );
 				}
 				
 				return $price;

@@ -202,7 +202,10 @@ class QuoteListService {
 			// way the cart counts it; a single request below it is refused too
 			list( $minimum ) = self::getQuantityLimits( $product, $pricingRule );
 
-			if ( $combined < $minimum ) {
+			// the quote minimum holds for the line itself, as on the product's own form (not for the lines it counts with)
+			$lineMinimum = $product->is_sold_individually() ? 1 : self::getQuoteMinimum( $product, $pricingRule );
+
+			if ( $combined < $minimum || $item['qty'] < $lineMinimum ) {
 				return new WP_Error( 'quote_list_minimum',
 					// translators: 1: product name, 2: the smallest quantity.
 					sprintf( __( 'The smallest quantity for %1$s is %2$d. Please change it in your quote list.', 'tier-pricing-table' ), self::getDisplayName( $product ), $minimum ),
@@ -368,18 +371,38 @@ class QuoteListService {
 	}
 
 	/**
-	 * Minimum, maximum (null for none) and step, from the pricing rule. Stock does not limit a quote.
+	 * Minimum, maximum (null for none) and step, from the pricing rule. Stock does not limit a quote. The minimum is
+	 * also the product's quote minimum, as its single-product form asks for it.
 	 */
 	protected static function getQuantityLimits( WC_Product $product, PricingRule $pricingRule ): array {
+		$quoteMin = self::getQuoteMinimum( $product, $pricingRule );
+
 		$step = max( 1, (int) ( $pricingRule->data['group_of_quantity'] ?? 1 ) );
-		$min  = max( 1, (int) $pricingRule->getMinimum(), $step );
+		$min  = max( 1, (int) $pricingRule->getMinimum(), $step, $quoteMin );
 		$max  = (int) ( $pricingRule->data['maximum_quantity'] ?? 0 );
 
 		if ( $product->is_sold_individually() ) {
 			return array( 1, 1, 1 );
 		}
 
+		// an order maximum below the quote minimum is not used, as for a single-product quote: such a product is
+		// quoted above what can be ordered
+		if ( $max > 0 && $max < $quoteMin ) {
+			$max = 0;
+		}
+
 		return array( $min, $max > 0 ? max( $max, $min ) : null, $step );
+	}
+
+	/**
+	 * The smallest quantity the product's own quote form accepts (RequestQuoteForm::getQuantityMinimumFor(): the quote
+	 * minimum of the product, its pricing rule or the form, never below the minimum order quantity); 1 without a form.
+	 */
+	protected static function getQuoteMinimum( WC_Product $product, PricingRule $pricingRule ): int {
+		$formId = (string) ( $pricingRule->data['tier_pricing_table_quote_form_id'] ?? '' );
+		$form   = '' !== $formId ? RequestQuoteForm::get( $formId ) : null;
+
+		return $form ? RequestQuoteForm::getQuantityMinimumFor( $form, $product->get_id() ) : 1;
 	}
 
 	/**

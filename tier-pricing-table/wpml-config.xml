@@ -9,15 +9,65 @@
         <key name="tier_pricing_table_summary_total_label"/>
         <key name="tier_pricing_table_summary_each_label"/>
 
+        <!-- the unit names of the table, tooltip and blocks layouts -->
+        <key name="tier_pricing_table_table_quantity_measurement">
+            <key name="singular"/>
+            <key name="plural"/>
+        </key>
+        <key name="tier_pricing_table_blocks_quantity_measurement">
+            <key name="singular"/>
+            <key name="plural"/>
+        </key>
+
         <key name="tier_pricing_table_lowest_prefix"/>
+        <key name="tier_pricing_table_tiered_price_at_catalog_custom_template"/>
 
         <key name="tier_pricing_table_options_option_text"/>
         <key name="tier_pricing_table_options_default_option_text"/>
-        <key name="tier_pricing_table_options_cart_upsell_template"/>
-        <key name="tier_pricing_table_options_you_save_template"/>
+        <key name="tier_pricing_table_plain_text_template"/>
+        <key name="tier_pricing_table_plain_text_first_tier_template"/>
+        <key name="tier_pricing_table_you_save_template"/>
+        <key name="tier_pricing_table_cart_upsell_template"/>
+        <key name="tier_pricing_table_cart_total_savings_label"/>
+
+        <!-- the pricing on the shop and category pages -->
+        <key name="tier_pricing_table_shop_loop_display_title"/>
+        <key name="tier_pricing_table_shop_loop_display_quantity_column_title"/>
+        <key name="tier_pricing_table_shop_loop_display_price_column_title"/>
+        <key name="tier_pricing_table_shop_loop_display_discount_column_title"/>
+        <key name="tier_pricing_table_shop_loop_display_options_option_text"/>
+        <key name="tier_pricing_table_shop_loop_display_options_default_option_text"/>
+        <key name="tier_pricing_table_shop_loop_display_plain_text_template"/>
+        <key name="tier_pricing_table_shop_loop_display_plain_text_first_tier_template"/>
+        <key name="tier_pricing_table_shop_loop_display_badge_template"/>
+        <key name="tier_pricing_table_shop_loop_display_table_quantity_measurement">
+            <key name="singular"/>
+            <key name="plural"/>
+        </key>
+        <key name="tier_pricing_table_shop_loop_display_blocks_quantity_measurement">
+            <key name="singular"/>
+            <key name="plural"/>
+        </key>
+
+        <!-- cart rules: minimum order notices and the free shipping bar -->
+        <key name="tier_pricing_table_cart_rules_amount_message"/>
+        <key name="tier_pricing_table_cart_rules_quantity_message"/>
+        <key name="tier_pricing_table_order_discount_bar_message"/>
+        <key name="tier_pricing_table_order_discount_bar_reached_message"/>
 
         <key name="tier_pricing_table_non_logged_in_users_purchase_message"/>
         <key name="tier_pricing_table_non_logged_in_users_price_message"/>
+        <key name="tier_pricing_table_non_logged_in_users_other_roles_message"/>
+        <key name="tier_pricing_table_non_logged_in_users_add_to_cart_label"/>
+
+        <!-- wholesale registration -->
+        <key name="tier_pricing_table_wholesale_form_title"/>
+        <key name="tier_pricing_table_wholesale_form_intro"/>
+        <key name="tier_pricing_table_wholesale_submit_text"/>
+        <key name="tier_pricing_table_wholesale_login_form_link_text"/>
+        <key name="tier_pricing_table_wholesale_pending_message"/>
+        <key name="tier_pricing_table_wholesale_approved_message"/>
+        <key name="tier_pricing_table_wholesale_rejected_message"/>
 
         <key name="tier_pricing_table_quick_order_denied_message"/>
         <key name="tier_pricing_table_quick_order_my_account_title"/>

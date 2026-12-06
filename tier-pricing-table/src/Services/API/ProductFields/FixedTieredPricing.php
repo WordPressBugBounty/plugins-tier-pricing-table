@@ -9,15 +9,19 @@ class FixedTieredPricing extends ProductField {
 		return 'tiered_pricing_fixed_rules';
 	}
 	
+	/**
+	 * The tiers the product editor would keep (a request with others is refused before this runs, see validateValue()).
+	 */
 	public function sanitizeValue( $value ): array {
-		$rules = array();
-		$value = is_array( $value ) ? $value : array();
-		
-		foreach ( $value as $key => $val ) {
-			$rules[ (int) $key ] = (float) $val;
+		return TierRules::sanitize( $value, 'fixed' );
+	}
+	
+	public function validateValue( $value ) {
+		if ( ! TierRules::isValid( $value, 'fixed' ) ) {
+			return $this->getInvalidValueError( TierRules::getRequirement( 'fixed' ) );
 		}
 		
-		return $rules;
+		return true;
 	}
 	
 	public function getValue( array $product ): array {

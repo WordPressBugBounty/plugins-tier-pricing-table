@@ -36,7 +36,7 @@ class DuplicateAction {
 	}
 	
 	public function handle(): bool {
-		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( $_GET['_wpnonce'] ) : false;
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : false;
 		
 		if ( wp_verify_nonce( $nonce, self::ACTION ) ) {
 			$ruleId = isset( $_GET['rule_id'] ) ? intval( $_GET['rule_id'] ) : false;
@@ -63,6 +63,7 @@ class DuplicateAction {
 					
 					if ( ! is_wp_error( $newPostId ) && $newPostId ) {
 						// Copy all post meta directly using wpdb to avoid serialization and slashing issues
+						// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- copies the rule's meta rows as they are; the new rule's cache is cleaned below
 						global $wpdb;
 						$post_meta_infos = $wpdb->get_results( 
 							$wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d", $ruleId ) 
@@ -80,6 +81,7 @@ class DuplicateAction {
 								);
 							}
 						}
+						// phpcs:enable
 						
 						clean_post_cache( $newPostId );
 						

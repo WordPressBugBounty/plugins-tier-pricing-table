@@ -25,14 +25,14 @@ class RoleBasedRulesIntegration {
 
 		$taxStatusOptions = array(
 				''         => __( 'Default', 'tier-pricing-table' ),
-				'taxable'  => __( 'Taxable', 'woocommerce' ),
-				'shipping' => __( 'Shipping only', 'woocommerce' ),
-				'none'     => _x( 'None', 'Tax status', 'woocommerce' ),
+				'taxable'  => __( 'Taxable', 'tier-pricing-table' ),
+				'shipping' => __( 'Shipping only', 'tier-pricing-table' ),
+				'none'     => _x( 'None', 'Tax status', 'tier-pricing-table' ),
 		);
 
 		$taxClassOptions = array(
 				''         => __( 'Default', 'tier-pricing-table' ),
-				'standard' => __( 'Standard', 'woocommerce' ),
+				'standard' => __( 'Standard', 'tier-pricing-table' ),
 		);
 
 		if ( function_exists( 'wc_get_product_tax_class_options' ) ) {

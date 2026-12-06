@@ -84,8 +84,10 @@ class Settings {
                 TierPricingTablePlugin::VERSION,
                 true
             );
+            /* translators: 1: modules that are on, 2: all modules */
+            $countText = __( '%1$d of %2$d on', 'tier-pricing-table' );
             wp_localize_script( $assetName, 'tptModulesI18n', array(
-                'count' => __( '%1$d of %2$d on', 'tier-pricing-table' ),
+                'count' => $countText,
             ) );
             wp_enqueue_script( $assetName );
         } );
@@ -158,24 +160,24 @@ class Settings {
         // shipping…) use the same "section" parameter and must never see it rewritten.
         if ( $this->isOwnSettingsTab() ) {
             // The "Tools" tab merged into "Advanced" in 7.2.1; old links and bookmarks keep working.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section the link opens, read-only
             if ( isset( $_GET['section'] ) && 'tools' === $_GET['section'] ) {
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 $_GET['section'] = 'advanced';
             }
             // The "Multicurrency" tab is gone (8.4.10): its links open the integrations, where the currency plugins are.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section the link opens, read-only
             if ( isset( $_GET['section'] ) && 'multicurrency' === $_GET['section'] ) {
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 $_GET['section'] = 'integrations';
             }
             // A removed or unknown section in the URL (old links to the "Calculations" tab, for example)
             // opens the default section instead of an empty page. The sections read the request directly.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section the link opens, read-only
             if ( isset( $_GET['section'] ) ) {
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 $known = array_map( function ( $section ) {
                     return $section->getSlug();
                 }, $this->sections );
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings section the link opens, read-only
                 if ( !in_array( sanitize_text_field( wp_unslash( $_GET['section'] ) ), $known, true ) ) {
-                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                     unset($_GET['section']);
                 }
             }

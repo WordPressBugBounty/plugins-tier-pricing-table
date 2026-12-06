@@ -1,7 +1,11 @@
 <?php namespace TierPricingTable\Addons\Tools\PricingTest;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\BogoMessages;
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\BogoResolver;
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\BogoSummary;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
+use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRulesRepository;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\FreeShippingBar;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscount;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountResolver;
@@ -105,7 +109,49 @@ class CartTester {
 			'minimums'     => $this->minimums( $missed, $lines, $user, $resolver ),
 			'nextTier'     => $this->nextTierSummary( $next ),
 			'rules'        => PricingTester::rulesEnabled() ? $this->rules( $lines, $user, $inPlay, $discount, $highlightRuleId, $resolver ) : array(),
+			'offers'       => PricingTester::rulesEnabled() ? $this->offers( $lines, $user, $highlightRuleId ) : array(),
 		);
+	}
+
+	/**
+	 * The offers (BOGO & gifts) in force and what each gives this cart: the free items, or why none, and what is
+	 * left for the next ones. Free items are worked out before stock: the cart gives fewer when the stock is short.
+	 *
+	 * @return array<int, array>
+	 */
+	protected function offers( array $lines, WP_User $user, int $highlightRuleId ): array {
+		$rows = array();
+
+		foreach ( GlobalPricingRulesRepository::getInstance()->getBogoRules() as $rule ) {
+			$id       = $rule->getId();
+			$resolver = new BogoResolver( array( $rule ) );
+			$gifts    = $resolver->resolveLines( $lines, $user );
+			$progress = $resolver->progressForLines( $lines, $user );
+			$reason   = '';
+
+			if ( ! $rule->matchesUser( $user ) ) {
+				$reason = __( 'The offer does not cover this customer (Users & Roles tab).', 'tier-pricing-table' );
+			} elseif ( ! BogoResolver::countedLines( $rule, $lines ) ) {
+				$reason = __( 'None of the cart lines matches the offer\'s products.', 'tier-pricing-table' );
+			} elseif ( ! $gifts ) {
+				$reason = __( 'The cart does not reach the offer yet.', 'tier-pricing-table' );
+			}
+
+			$rows[] = array(
+				'rule'        => array( 'id' => $id, 'title' => PricingTester::ruleTitle( $id ), 'url' => self::editUrl( $id ) ),
+				'summary'     => BogoSummary::describe( $rule ),
+				'gifts'       => array_map( function ( array $gift ) {
+					return BogoSummary::gift( (int) $gift['quantity'], (int) $gift['product_id'] );
+				}, $gifts ),
+				'reason'      => $reason,
+				'next'        => array_values( array_map( function ( array $next ) {
+					return BogoMessages::messageFor( $next, false );
+				}, $progress ) ),
+				'highlighted' => $id === $highlightRuleId,
+			);
+		}
+
+		return $rows;
 	}
 
 	/**

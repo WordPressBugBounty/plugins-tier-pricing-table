@@ -15,8 +15,11 @@ class Settings {
 		}, 10, 2 );
 
 		add_action( 'woocommerce_settings_save_tax', function () {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the settings form nonce before woocommerce_settings_save_tax
 			if ( isset( $_POST['tpt_role_tax_settings'] ) ) {
-				$params = json_decode( stripslashes( $_POST['tpt_role_tax_settings'] ), true );
+				// WooCommerce verified the settings form nonce before woocommerce_settings_save_tax; a JSON object: each
+				// value is sanitised below, once decoded
+				$params = json_decode( wp_unslash( $_POST['tpt_role_tax_settings'] ), true ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 				$sanitized_settings = array();
 
@@ -50,9 +53,12 @@ class Settings {
 
 		add_action( 'admin_enqueue_scripts', function () {
 
-			$page        = isset( $_GET['page'] ) ? sanitize_text_field( $_GET['page'] ) : '';
-			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : '';
-			$section     = isset( $_GET['section'] ) ? sanitize_text_field( $_GET['section'] ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open, read-only
+			$page        = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open, read-only
+			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open, read-only
+			$section     = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '';
 
 			if ( 'wc-settings' !== $page || 'tax' !== $settingsTab || '' !== $section ) {
 				return;

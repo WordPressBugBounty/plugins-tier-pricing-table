@@ -161,18 +161,21 @@ class StatusReport {
 	 */
 	protected function getRulesRow(): array {
 		$rules = $this->getRules();
-		$help  = 'The published pricing rules (product prices) and cart rules (cart discounts, free shipping, order minimums). In brackets: rules that are not in force now.';
+		$help  = 'The published pricing rules (product prices), cart rules (cart discounts, free shipping, order minimums) and offers (BOGO & gifts). In brackets: rules that are not in force now.';
 
 		if ( ! $rules ) {
 			return self::row( 'Pricing rules', $help, 'none' );
 		}
 
 		$cart   = 0;
+		$offers = 0;
 		$paused = array();
 
 		foreach ( $rules as $rule ) {
 			if ( $rule->isOrderRule() ) {
 				$cart ++;
+			} elseif ( $rule->isBogoRule() ) {
+				$offers ++;
 			}
 
 			$status = $rule->getEffectiveStatus();
@@ -182,7 +185,12 @@ class StatusReport {
 			}
 		}
 
-		$value = self::count( count( $rules ) - $cart, 'pricing rule', 'pricing rules' ) . '; ' . self::count( $cart, 'cart rule', 'cart rules' );
+		$value = self::count( count( $rules ) - $cart - $offers, 'pricing rule', 'pricing rules' ) . '; ' . self::count( $cart, 'cart rule', 'cart rules' );
+
+		// offers only once a store has one, so the row reads as before for everyone else
+		if ( $offers ) {
+			$value .= '; ' . self::count( $offers, 'BOGO offer', 'BOGO offers' );
+		}
 
 		if ( $paused ) {
 			$value .= ' (' . implode( ' + ', array_map( function ( $status, $count ) {
@@ -202,7 +210,6 @@ class StatusReport {
 			'post_status'      => 'publish',
 			'numberposts'      => - 1,
 			'fields'           => 'ids',
-			'suppress_filters' => true,
 		) );
 
 		$rules = array();

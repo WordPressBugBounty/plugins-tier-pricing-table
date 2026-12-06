@@ -113,15 +113,23 @@ class OrderDiscount {
 	 * the same title, or an id-based code when the title is empty or a real coupon owns that code.
 	 */
 	public static function codeFor( GlobalPricingRule $rule ): string {
-		$code = sanitize_title( $rule->getTitle() );
+		// A cart asks for the code many times per page, and the check for a real coupon is a query WooCommerce
+		// does not keep when the answer is "none": worked out once per rule (and title) per request.
+		$key = $rule->getId() . '|' . $rule->getTitle();
 
-		if ( '' === $code || wc_get_coupon_id_by_code( $code ) ) {
-			$code = 'order-discount-' . $rule->getId();
-		} elseif ( self::titleShared( $rule, $code ) ) {
-			$code .= '-' . $rule->getId();
+		if ( ! isset( self::$codes[ $key ] ) ) {
+			$code = sanitize_title( $rule->getTitle() );
+
+			if ( '' === $code || wc_get_coupon_id_by_code( $code ) ) {
+				$code = 'order-discount-' . $rule->getId();
+			} elseif ( self::titleShared( $rule, $code ) ) {
+				$code .= '-' . $rule->getId();
+			}
+
+			self::$codes[ $key ] = $code;
 		}
 
-		return (string) apply_filters( 'tiered_pricing_table/global_pricing/order_discount/coupon_code', $code, $rule );
+		return (string) apply_filters( 'tiered_pricing_table/global_pricing/order_discount/coupon_code', self::$codes[ $key ], $rule );
 	}
 
 	/**
@@ -131,23 +139,43 @@ class OrderDiscount {
 	 */
 	protected static $rulesProvider = null;
 
+	/**
+	 * The codes worked out in this request: "rule id|title" => code (before the coupon_code filter).
+	 *
+	 * @var array<string, string>
+	 */
+	protected static $codes = array();
+
+	/**
+	 * The order rules per title slug, read once per request: slug => rule ids.
+	 *
+	 * @var array<string, int[]>|null
+	 */
+	protected static $titles = null;
+
 	public static function useRulesProvider( ?callable $provider ) {
 		self::$rulesProvider = $provider;
+		self::$codes         = array();
+		self::$titles        = null;
 	}
 
 	/**
 	 * Whether another published order rule slugs to the same code.
 	 */
 	protected static function titleShared( GlobalPricingRule $rule, string $code ): bool {
-		$rules = self::$rulesProvider ? call_user_func( self::$rulesProvider ) : GlobalTieredPricingCPT::getGlobalRules( false, false );
+		if ( null === self::$titles ) {
+			self::$titles = array();
 
-		foreach ( (array) $rules as $other ) {
-			if ( $other instanceof GlobalPricingRule && $other->isOrderRule() && $other->getId() !== $rule->getId() && sanitize_title( $other->getTitle() ) === $code ) {
-				return true;
+			$rules = self::$rulesProvider ? call_user_func( self::$rulesProvider ) : GlobalTieredPricingCPT::getGlobalRules( false, false );
+
+			foreach ( (array) $rules as $other ) {
+				if ( $other instanceof GlobalPricingRule && $other->isOrderRule() ) {
+					self::$titles[ sanitize_title( $other->getTitle() ) ][] = $other->getId();
+				}
 			}
 		}
 
-		return false;
+		return (bool) array_diff( self::$titles[ $code ] ?? array(), array( $rule->getId() ) );
 	}
 
 	/**

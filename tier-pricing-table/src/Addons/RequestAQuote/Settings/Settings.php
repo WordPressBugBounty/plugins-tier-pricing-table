@@ -38,8 +38,10 @@ class Settings {
 
 		add_action( 'admin_enqueue_scripts', function () {
 
-			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : '';
-			$section     = isset( $_GET['section'] ) ? sanitize_text_field( $_GET['section'] ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open, read-only
+			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open, read-only
+			$section     = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '';
 
 			if ( MainSettings::SETTINGS_PAGE !== $settingsTab ) {
 				return;

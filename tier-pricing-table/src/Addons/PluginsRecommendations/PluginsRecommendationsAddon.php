@@ -30,5 +30,6 @@ class PluginsRecommendationsAddon extends AbstractAddon {
 		new BulkPriceEditorPlugin();
 		new U2CodeProductAddonsPlugin();
 		new MulticurrencyHint();
+		new PaperworkHint();
 	}
 }

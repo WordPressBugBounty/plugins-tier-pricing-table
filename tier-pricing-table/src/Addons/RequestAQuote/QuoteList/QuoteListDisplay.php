@@ -364,7 +364,8 @@ class QuoteListDisplay {
 
 		return ServiceContainer::getInstance()->getFileManager()->renderTemplate( 'frontend/quote-list-loop-button.php', array(
 			'product'  => $product,
-			'quantity' => max( 1, (int) $pricingRule->getMinimum() ),
+			// the smallest quote quantity (never below the product's minimum order quantity), as the list asks for it
+			'quantity' => \TierPricingTable\Addons\RequestAQuote\Models\RequestQuoteForm::getQuantityMinimumFor( $form, $product->get_id() ),
 			'text'     => $form->getQuoteListButtonText(),
 			'classes'  => $classes,
 			'tag'      => $tag,

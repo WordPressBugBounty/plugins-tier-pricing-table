@@ -5,7 +5,7 @@ Tags: tiered pricing, bulk discount, quantity discount, wholesale, b2b
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.4.11
+Stable tag: 8.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -172,6 +172,37 @@ Yes. Orders you create or edit have a "Re-calculate with tiered pricing" button 
 Use the WooCommerce CSV importer or WP All Import. Tiers are written as quantity:price pairs, for example `10:20,20:18`: $20 from 10 pieces, $18 from 20 pieces. Use a dot for decimals, because a comma separates the tiers. To use another separator, return it from the `tiered_pricing_table/rules_separator` filter.
 
 == Changelog ==
+
+= 8.5.1 [2026-12-05] =
+* Improvement: stricter checks on layout templates, request data and database queries, after a WordPress.org Plugin Check review.
+* Improvement: the plugin's name in the Plugins list is now "Tiered Pricing Table for WooCommerce".
+* Improvement: clickable tiers can be chosen with the keyboard, and on phones prices in the layouts no longer break mid-number and the horizontal table fits four tiers.
+* Improvement: the product editor warns when a tier price is higher than the price of one item.
+* Improvement: the REST API accepts the role prices it returns and refuses invalid tiers.
+* Fix: role, customer and rule prices with percentage or amount-off tiers cost the same in the cart as on the product page with WOOCS, CURCY, WCCS and on subscription plans.
+* Fix: U2Code Multicurrency, CURCY, WOOCS and WCCS convert role, customer and rule prices and amount-off tiers exactly once.
+* Fix: a variable product keeps its price range on the product page until a variation is chosen.
+* Fix: a grouped product no longer shows the price of a product hidden from the visitor, in its price, its price range or the price filter.
+* Fix: Request a Quote refuses products the visitor may not see, the quote list keeps the smallest quote quantity, a quote has a largest quantity, and quote e-mails leave out empty answers.
+* Fix: a fixed cart rule limited to some products comes off those products only, the Cart and Checkout blocks show its label, and the free shipping bar shortcode shows nothing while cart rules are off.
+* Fix: the Cart block keeps the product's minimum quantity, and a quick edit of a product category keeps its tiers.
+* Fix: the shop badge works out "Save up to" per variation.
+* Fix: the clean-up tool also cleans the variations of chosen products, every role and customer price row, tier labels and custom columns.
+* Fix: WPML copies role and customer prices to translations, and WP All Import tells apart roles with similar names.
+* Fix: SEO schema prices follow the shop's tax display, SEOPress shows prices with the currency, and the roles tool keeps WooCommerce's own roles.
+* Fix: quick order takes a first pasted line without a quantity, the wholesale form's custom fields keep names of their own, and a few texts used other plugins' translations.
+
+= 8.5.0 [2026-12-04] =
+* New: BOGO & gifts, a third rule type next to product pricing rules and cart rules: "buy 2, get 1 free" or a free gift from an amount spent, added to the cart as free lines, with a progress message in the cart.
+* New: product pricing rules, cart rules and BOGO & gifts are modules of their own and can be switched off under Settings → Advanced → Modules.
+* New: a quick order form for chosen products can list single variations instead of all the options of a product.
+* New: the quick order tab in My Account can have its own address, in the store's language for example.
+* Improvement: quick order forms show out-of-stock products greyed out with "Out of stock", unless the store hides them from its catalog.
+* Improvement: product and cart pages are faster with many pricing rules: the rules in force and the cart rules' coupon codes are worked out once per page.
+* Improvement: the order screen suggests Paperwork for PDF invoices and packing slips; the suggestion can be hidden.
+* Fix: the Options layout shows the selected option's total in the layout preview and before the quantity is changed.
+* Fix: in the Blocks layout, the grid style frames the selected tier evenly, and the segmented style always shows the discount on its own line.
+* Fix: a grouped product no longer shows visitors the name and price of a product hidden from them with "Who can see", and a failed add to cart no longer sends back the address of a hidden product, or of any product while the store is closed. Thanks to Nathan Cross (CyberBadger) for reporting these.
 
 = 8.4.11 [2026-12-02] =
 * Improvement: the getting-started setup can be marked as done, and stores that used the plugin before version 8.2.1 no longer see it.
@@ -406,104 +437,5 @@ Use the WooCommerce CSV importer or WP All Import. Tiers are written as quantity
 * Improvement: the Guest Users options moved to the new Wholesale tab; the Tools tab merged into the Modules tab, now called Advanced.
 * Improvement: the experimental "WooCommerce Product Editor integration" module is no longer listed; a store that switched it on keeps it.
 * Fix: table styles #1 to #6 keep a quantity range on one line when a tier label sits in the row.
-
-= 7.2.0 [2026-09-23] =
-* New: layout configurator with a live preview for the product page, shop & category pages and the cart. It is a module: switch it off to get the classic settings back.
-* New: ten design styles: table "minimal" and "savings bar", blocks "cards" and "segmented", options "plan picker", "list with savings bar" and "steps", dropdown "pill", plain text "check list" and "one line". The former table style #1 is now #6.
-* New: layout options: discount format, tier order, spacing, cell padding, discount badge colour, active tier left border.
-* New: shop & category pages: a bulk savings badge on the product image, "Where it shows", Product Collection block support, and tiers per grid item with a "+N more" link.
-* New: cart: a one-click link to the next tier in the upsell message, an optional progress bar, and a "Total savings" row.
-* Improvement: the "Show total price" options are free; the Calculations tab became the Price Calculation group on the General tab; the "nowhere" position is gone (an existing setting behaves as automatic display switched off).
-* Improvement: default cell padding for themes that leave cells unpadded, smaller badges in the compact layout, new default texts for the "You Save" badge and the upsell message.
-* Fix: no crossed-out price or "0% off" badge for a tier at the regular price; quantity ranges use the site's number format; table styles #2 and #6 tint the active row correctly; the dropdown starts on the base option; the horizontal table keeps its row count with custom columns.
-
-= 7.1.8 [2026-09-08] =
-* Fix: the Request a Quote form for variations of products with many variations, the catalog price format of variable products with SEO integrations and caching, and the "Purge cache" button while caching is disabled.
-
-= 7.1.7 [2026-09-02] =
-* New: U2Code Multicurrency integration, and Multicurrency and Product Addons settings sections.
-* New: Mix & Match settings section: tiered pricing for the products inside Mix and Match containers.
-* Improvement: settings tabs ordered consistently.
-* Fix: the maximum order quantity in the block cart (Store API); a pricing rule matching a Mix and Match container no longer re-prices the container itself.
-
-= 7.1.6 [2026-08-25] =
-* New: U2Code Product Addons integration and a redesigned integrations page.
-
-= 7.1.5 [2026-08-14] =
-* Fix: WooCommerce Subscriptions: percentage tiers were calculated from an already modified price (double-prorated first payments, wrong sign-up fees and trials), and quantity switches ignored the tiered discount.
-
-= 7.1.4 [2026-08-13] =
-* Fix: cart prices ignored the exchange rate with the WPML Multicurrency integration (regression in 7.1.3).
-
-= 7.1.3 [2026-08-09] =
-* New: WooCommerce Subscriptions and YITH Multi Currency Switcher integrations.
-* New: WPML/Polylang support for role-based and customer-based pricing on translations; global rules match translated products, categories, tags and brands.
-* Fix: two possible fatal errors (a null product in the price filter, re-calculating a manual order whose product was deleted), a 100%-off tier charged at full price in manual orders, currency switchers converting percentage tiers twice, add-on costs dropped with a currency switcher, a division-by-zero warning in the Deposits integration, and the SEO structured data offers (Rank Math, Yoast, SEOPress).
-
-= 7.1.2 [2026-08-06] =
-* Improvement: Product Bundles integration for manually created orders.
-* Fix: WPML Multicurrency rounding, double conversion after lowering the quantity below the first tier, and prices with taxes for products without tiers.
-
-= 7.1.1 [2026-07-29] =
-* Fix: front-end totals script.
-
-= 7.1.0 [2026-07-27] =
-* New: Mix & Match minimum order quantity for variable products; WooPayments Multicurrency integration.
-* Improvement: role-based and customer-based pricing on their own product tab; updated settings texts.
-
-= 7.0.1 [2026-07-20] =
-* Fix: front-end script cache issue.
-
-= 7.0.0 [2026-07-18] =
-* New: Request a Quote.
-* New: totals and "You save" for products without tiered pricing rules.
-* Improvement: dropdown accessibility.
-
-= 6.5.0 [2026-07-02] =
-* New: Product level customer based pricing.
-* New: Custom template for pricing formatting on the shop page.
-* Enhance: CSS improvements.
-
-= 6.4.1 [2026-07-01] =
-* Fix: MCE JS issue in some languages.
-* Enhance: tier labels and custom columns friendly UI.
-* Enhance: Welcome page updated.
-* Enhance: Compact layout for all pricing templates.
-* Enhance: Import/Export as a module and can be deactivated.
-
-= 6.4.0 [2026-06-21] =
-* New: 4 new styles for pricing table.
-* Enhance: custom columns work for horizontal table template.
-* Enhance: Almost everything is a module: you can disable the features you do not need.
-* Enhance: CSS is now minimized.
-* Enhance: Cart upsells work for block based cart and checkout.
-
-= 6.3.0 [2026-06-20] =
-* New: Role-based tax options.
-* Update: Translations for 10 most popular languages.
-* Update: Frontend script improvements.
-* Update: Minor improvements and fixes.
-
-= 6.2.0 [2026-06-09] =
-* New: Percentage discount for "You save" template.
-* New: Tags and Brands for global pricing rules.
-* New: Duplicate global pricing rule action.
-* Fix: Fix UI with WordPress 7.0.
-* Update: Use WordPress color theme for the plugin UI.
-* Update: Minor improvements and fixes.
-
-= 6.1.0 [2026-05-17] =
-* New: Introducing "Tools" - manage user roles and clean up tiered pricing data.
-* Update: Welcome page updated.
-* Update: Minor improvements and fixes.
-
-= 6.0.1 [2026-05-11] =
-* Fix: Showing price range caused memory leak.
-
-= 6.0.0 [2026-05-09] =
-* New: Tier labels! Create custom labels for each pricing tier.
-* New: Integration with SEOPress plugin.
-* Update: Multiple improvements and fixes.
-* Update: Minimum PHP version is 7.4.
 
 Older versions are listed in changelog.txt in the plugin folder.

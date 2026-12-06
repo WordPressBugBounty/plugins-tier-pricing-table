@@ -123,7 +123,7 @@ class NonLoggedInUsersService {
 			return ! GuestScope::isSelected();
 		}
 
-		return GuestScope::covers( $product );
+		return GuestScope::coversPriceOf( $product );
 	}
 
 	/**

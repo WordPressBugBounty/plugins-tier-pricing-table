@@ -89,13 +89,13 @@ class RoleCustomerPricingUI {
 				'typeToSearch' => __( 'Type a name or e-mail to search customers', 'tier-pricing-table' ),
 				'noRoles'      => __( 'Every role already has a price', 'tier-pricing-table' ),
 				'productPrice' => __( 'Product price', 'tier-pricing-table' ),
-				'flat'         => __( 'Flat %s', 'tier-pricing-table' ),
-				'sale'         => __( 'Sale %s', 'tier-pricing-table' ),
-				'off'          => __( '%s%% off', 'tier-pricing-table' ),
+				'flat'         => /* translators: %s: price */ __( 'Flat %s', 'tier-pricing-table' ),
+				'sale'         => /* translators: %s: sale price */ __( 'Sale %s', 'tier-pricing-table' ),
+				'off'          => /* translators: %s: discount percentage */ __( '%s%% off', 'tier-pricing-table' ),
 				'noTiers'      => __( 'No tiers', 'tier-pricing-table' ),
-				'tier'         => __( '%d tier', 'tier-pricing-table' ),
-				'tiers'        => __( '%d tiers', 'tier-pricing-table' ),
-				'min'          => __( 'Min %d', 'tier-pricing-table' ),
+				'tier'         => /* translators: %d: number of tiers */ __( '%d tier', 'tier-pricing-table' ),
+				'tiers'        => /* translators: %d: number of tiers */ __( '%d tiers', 'tier-pricing-table' ),
+				'min'          => /* translators: %d: minimum quantity */ __( 'Min %d', 'tier-pricing-table' ),
 			),
 		);
 	}
@@ -109,19 +109,19 @@ class RoleCustomerPricingUI {
 		$parts = array();
 
 		if ( 'percentage' === $rule->getPricingType() && $rule->getDiscount() ) {
-			$parts[] = sprintf( __( '%s%% off', 'tier-pricing-table' ), self::number( $rule->getDiscount() ) );
+			$parts[] = sprintf( /* translators: %s: discount percentage */ __( '%s%% off', 'tier-pricing-table' ), self::number( $rule->getDiscount() ) );
 		} elseif ( 'flat' === $rule->getPricingType() && ( $rule->getSalePrice() || $rule->getRegularPrice() ) ) {
 			$price   = $rule->getSalePrice() ?: $rule->getRegularPrice();
-			$parts[] = sprintf( $rule->getSalePrice() ? __( 'Sale %s', 'tier-pricing-table' ) : __( 'Flat %s', 'tier-pricing-table' ), self::price( $price ) );
+			$parts[] = sprintf( $rule->getSalePrice() ? /* translators: %s: sale price */ __( 'Sale %s', 'tier-pricing-table' ) : /* translators: %s: price */ __( 'Flat %s', 'tier-pricing-table' ), self::price( $price ) );
 		} else {
 			$parts[] = __( 'Product price', 'tier-pricing-table' );
 		}
 
 		$tiers   = count( $rule->getTieredPricingRules() );
-		$parts[] = $tiers ? sprintf( _n( '%d tier', '%d tiers', $tiers, 'tier-pricing-table' ), $tiers ) : __( 'No tiers', 'tier-pricing-table' );
+		$parts[] = $tiers ? sprintf( /* translators: %d: number of tiers */ _n( '%d tier', '%d tiers', $tiers, 'tier-pricing-table' ), $tiers ) : __( 'No tiers', 'tier-pricing-table' );
 
 		if ( $rule->getMinimumOrderQuantity() ) {
-			$parts[] = sprintf( __( 'Min %d', 'tier-pricing-table' ), $rule->getMinimumOrderQuantity() );
+			$parts[] = sprintf( /* translators: %d: minimum quantity */ __( 'Min %d', 'tier-pricing-table' ), $rule->getMinimumOrderQuantity() );
 		}
 
 		return $parts;

@@ -29,7 +29,7 @@ class PricingTestLinks {
 		}
 
 		// a new tab: the test is a side trip from the list or the editor, and the editor may hold unsaved changes
-		$actions['tpt_pricing_test'] = sprintf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( PricingTester::getUrl( $post->ID, $rule->isOrderRule() ? 'cart' : 'product' ) ), esc_html__( 'Test', 'tier-pricing-table' ) );
+		$actions['tpt_pricing_test'] = sprintf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( PricingTester::getUrl( $post->ID, $rule->isProductRule() ? 'product' : 'cart' ) ), esc_html__( 'Test', 'tier-pricing-table' ) );
 
 		return $actions;
 	}
@@ -71,7 +71,7 @@ class PricingTestLinks {
 
 		$button = sprintf(
 			' <a href="%s" class="page-title-action" target="_blank" rel="noopener" title="%s">%s</a>',
-			esc_url( PricingTester::getUrl( $post->ID, $rule->isOrderRule() ? 'cart' : 'product' ) ),
+			esc_url( PricingTester::getUrl( $post->ID, $rule->isProductRule() ? 'product' : 'cart' ) ),
 			esc_attr__( 'Tests the saved rule: update the rule first to test your latest changes.', 'tier-pricing-table' ),
 			esc_html__( 'Test this rule', 'tier-pricing-table' )
 		);

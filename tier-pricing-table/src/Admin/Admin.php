@@ -41,6 +41,7 @@ class Admin {
 		
 		new WelcomePage();
 		new PluginInstaller();
+		new TrialNotice();
 		
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueueAssets' ], 10, 2 );
 	}
@@ -77,8 +78,11 @@ class Admin {
 
 		wp_enqueue_script( 'tiered-pricing-table-admin-js',
 			$this->getContainer()->getFileManager()->locateJSAsset( 'admin/main' ), [ 'jquery' ],
-			TierPricingTablePlugin::VERSION );
+			TierPricingTablePlugin::VERSION, false );
 		wp_localize_script( 'tiered-pricing-table-admin-js', 'tptRoleCustomerUI', RoleCustomerPricingUI::scriptData() );
+		wp_localize_script( 'tiered-pricing-table-admin-js', 'tptTierPrices', array(
+			'aboveSinglePrice' => __( 'A tier price is higher than the price of one item: buyers would pay more per item for buying more.', 'tier-pricing-table' ),
+		) );
 		wp_enqueue_style( 'tiered-pricing-table-admin-css',
 			$this->getContainer()->getFileManager()->locateCSSAsset( 'admin/style.css' ), array(),
 			TierPricingTablePlugin::VERSION );

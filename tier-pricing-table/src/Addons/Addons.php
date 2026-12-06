@@ -9,6 +9,8 @@ use TierPricingTable\Addons\CategoryTiers\CategoryTierAddon;
 use TierPricingTable\Addons\Coupons\CouponsAddon;
 use TierPricingTable\Addons\CustomColumns\CustomColumnsAddon;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalTieredPricingAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\Modules\BogoAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\Modules\CartRulesAddon;
 use TierPricingTable\Addons\LayoutConfigurator\LayoutConfiguratorAddon;
 use TierPricingTable\Addons\ManualOrders\ManualOrdersAddon;
 use TierPricingTable\Addons\MinQuantity\MinQuantity;
@@ -52,6 +54,8 @@ class Addons {
         $addons = array(
             ManualOrdersAddon::class                                         => new ManualOrdersAddon(),
             GlobalTieredPricingAddon::class                                  => new GlobalTieredPricingAddon(),
+            CartRulesAddon::class                                            => new CartRulesAddon(),
+            BogoAddon::class                                                 => new BogoAddon(),
             CouponsAddon::class                                              => new CouponsAddon(),
             RoleCustomerPricingAddon::class                                  => new RoleCustomerPricingAddon(),
             RoleBasedPricingAddon::class                                     => new RoleBasedPricingAddon(),

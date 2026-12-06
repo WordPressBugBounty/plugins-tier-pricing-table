@@ -35,9 +35,9 @@ class RuleTester {
 			$reasons[] = __( 'The product is listed under the excluded products.', 'tier-pricing-table' );
 		}
 		foreach ( array(
-			array( $categories, $rule->getEffectiveExcludedCategories(), 'product_cat', __( 'The product is in an excluded category: %s.', 'tier-pricing-table' ) ),
-			array( $tags, $rule->getExcludedProductTags(), 'product_tag', __( 'The product has an excluded tag: %s.', 'tier-pricing-table' ) ),
-			array( $brands, $rule->getExcludedProductBrands(), 'product_brand', __( 'The product has an excluded brand: %s.', 'tier-pricing-table' ) ),
+			array( $categories, $rule->getEffectiveExcludedCategories(), 'product_cat', /* translators: %s: category names */ __( 'The product is in an excluded category: %s.', 'tier-pricing-table' ) ),
+			array( $tags, $rule->getExcludedProductTags(), 'product_tag', /* translators: %s: tag names */ __( 'The product has an excluded tag: %s.', 'tier-pricing-table' ) ),
+			array( $brands, $rule->getExcludedProductBrands(), 'product_brand', /* translators: %s: brand names */ __( 'The product has an excluded brand: %s.', 'tier-pricing-table' ) ),
 		) as list( $productTerms, $excluded, $taxonomy, $message ) ) {
 			$hit = array_intersect( $productTerms, array_map( 'intval', $excluded ) );
 			if ( $hit ) {
@@ -58,7 +58,7 @@ class RuleTester {
 		}
 		$excludedRoles = array_intersect( $roles, $rule->getExcludedUserRoles() );
 		if ( $excludedRoles ) {
-			$reasons[] = sprintf( __( 'The customer has an excluded role: %s.', 'tier-pricing-table' ), $this->roleNames( $excludedRoles ) );
+			$reasons[] = sprintf( /* translators: %s: role names */ __( 'The customer has an excluded role: %s.', 'tier-pricing-table' ), $this->roleNames( $excludedRoles ) );
 		}
 
 		if ( $reasons ) {
@@ -70,9 +70,9 @@ class RuleTester {
 		$matched  = array();
 		$checks   = array(
 			array( $productIds, $rule->getIncludedProducts(), null, __( 'The product is listed under the rule\'s products.', 'tier-pricing-table' ) ),
-			array( $categories, $rule->getEffectiveIncludedCategories(), 'product_cat', __( 'The product is in the rule\'s category: %s.', 'tier-pricing-table' ) ),
-			array( $tags, $rule->getIncludedProductTags(), 'product_tag', __( 'The product has the rule\'s tag: %s.', 'tier-pricing-table' ) ),
-			array( $brands, $rule->getIncludedProductBrands(), 'product_brand', __( 'The product has the rule\'s brand: %s.', 'tier-pricing-table' ) ),
+			array( $categories, $rule->getEffectiveIncludedCategories(), 'product_cat', /* translators: %s: category names */ __( 'The product is in the rule\'s category: %s.', 'tier-pricing-table' ) ),
+			array( $tags, $rule->getIncludedProductTags(), 'product_tag', /* translators: %s: tag names */ __( 'The product has the rule\'s tag: %s.', 'tier-pricing-table' ) ),
+			array( $brands, $rule->getIncludedProductBrands(), 'product_brand', /* translators: %s: brand names */ __( 'The product has the rule\'s brand: %s.', 'tier-pricing-table' ) ),
 		);
 		foreach ( $checks as list( $productTerms, $included, $taxonomy, $message ) ) {
 			if ( empty( $included ) ) {
@@ -98,19 +98,19 @@ class RuleTester {
 				);
 			}
 			if ( $rule->getIncludedProductTags() ) {
-				$scope[] = sprintf( __( 'tags %s', 'tier-pricing-table' ), $this->termNames( $rule->getIncludedProductTags(), 'product_tag' ) );
+				$scope[] = sprintf( /* translators: %s: tag names */ __( 'tags %s', 'tier-pricing-table' ), $this->termNames( $rule->getIncludedProductTags(), 'product_tag' ) );
 			}
 			if ( $rule->getIncludedProductBrands() ) {
-				$scope[] = sprintf( __( 'brands %s', 'tier-pricing-table' ), $this->termNames( $rule->getIncludedProductBrands(), 'product_brand' ) );
+				$scope[] = sprintf( /* translators: %s: brand names */ __( 'brands %s', 'tier-pricing-table' ), $this->termNames( $rule->getIncludedProductBrands(), 'product_brand' ) );
 			}
 			if ( $rule->getIncludedProducts() ) {
-				$scope[] = sprintf( _n( '%d selected product', '%d selected products', count( $rule->getIncludedProducts() ), 'tier-pricing-table' ), count( $rule->getIncludedProducts() ) );
+				$scope[] = sprintf( /* translators: %d: number of products */ _n( '%d selected product', '%d selected products', count( $rule->getIncludedProducts() ), 'tier-pricing-table' ), count( $rule->getIncludedProducts() ) );
 			}
-			$own = $categories ? sprintf( __( 'The product is in %s.', 'tier-pricing-table' ), $this->termNames( $categories, 'product_cat' ) ) : __( 'The product has no category.', 'tier-pricing-table' );
+			$own = $categories ? sprintf( /* translators: %s: category names */ __( 'The product is in %s.', 'tier-pricing-table' ), $this->termNames( $categories, 'product_cat' ) ) : __( 'The product has no category.', 'tier-pricing-table' );
 
 			return array(
 				'matches' => false,
-				'reasons' => array( sprintf( __( 'The rule is limited to %s, and the product is in none of them.', 'tier-pricing-table' ), implode( '; ', $scope ) ), $own ),
+				'reasons' => array( sprintf( /* translators: %s: what the rule is limited to, a list */ __( 'The rule is limited to %s, and the product is in none of them.', 'tier-pricing-table' ), implode( '; ', $scope ) ), $own ),
 			);
 		}
 
@@ -155,25 +155,25 @@ class RuleTester {
 
 		$roleHit = array_intersect( $roles, $includedRoles );
 		if ( $roleHit ) {
-			$reasons[] = sprintf( __( 'The customer has the rule\'s role: %s.', 'tier-pricing-table' ), $this->roleNames( $roleHit ) );
+			$reasons[] = sprintf( /* translators: %s: role names */ __( 'The customer has the rule\'s role: %s.', 'tier-pricing-table' ), $this->roleNames( $roleHit ) );
 
 			return array( 'matches' => true, 'reasons' => $reasons );
 		}
 
 		$who = $user->ID
-			? ( $user->roles ? sprintf( __( 'This customer has the roles %s.', 'tier-pricing-table' ), $this->roleNames( $user->roles ) ) : __( 'This customer has no role.', 'tier-pricing-table' ) )
+			? ( $user->roles ? sprintf( /* translators: %s: role names */ __( 'This customer has the roles %s.', 'tier-pricing-table' ), $this->roleNames( $user->roles ) ) : __( 'This customer has no role.', 'tier-pricing-table' ) )
 			: __( 'A visitor who is not logged in only matches rules that include "Guests (not logged in)" or have no customer limits.', 'tier-pricing-table' );
 		$limits = array();
 		if ( $includedRoles ) {
-			$limits[] = sprintf( __( 'roles %s', 'tier-pricing-table' ), $this->roleNames( $includedRoles ) );
+			$limits[] = sprintf( /* translators: %s: role names */ __( 'roles %s', 'tier-pricing-table' ), $this->roleNames( $includedRoles ) );
 		}
 		if ( $includedUsers ) {
-			$limits[] = sprintf( _n( '%d selected customer', '%d selected customers', count( $includedUsers ), 'tier-pricing-table' ), count( $includedUsers ) );
+			$limits[] = sprintf( /* translators: %d: number of customers */ _n( '%d selected customer', '%d selected customers', count( $includedUsers ), 'tier-pricing-table' ), count( $includedUsers ) );
 		}
 
 		return array(
 			'matches' => false,
-			'reasons' => array( sprintf( __( 'The rule is limited to %s.', 'tier-pricing-table' ), implode( ' ' . __( 'and', 'tier-pricing-table' ) . ' ', $limits ) ), $who ),
+			'reasons' => array( sprintf( /* translators: %s: what the rule is limited to, joined with "and" */ __( 'The rule is limited to %s.', 'tier-pricing-table' ), implode( ' ' . __( 'and', 'tier-pricing-table' ) . ' ', $limits ) ), $who ),
 		);
 	}
 

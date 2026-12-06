@@ -16,12 +16,20 @@ class MinimumOrderQuantity extends ProductField {
     public function updateValue( $value, WC_Product $product ) {
     }
 
-    public function getType() : string {
-        return 'string';
+    public function validateValue( $value ) {
+        return true;
+    }
+
+    /**
+     * A number, as the field is read (null: no minimum). A numeric string is accepted as well, as the field was
+     * described as a string before.
+     */
+    public function getType() : array {
+        return array('integer', 'string', 'null');
     }
 
     public function getDescription() : string {
-        return 'Minimum order quantity.';
+        return 'Minimum order quantity: a whole number. 0 or an empty string removes it.';
     }
 
 }

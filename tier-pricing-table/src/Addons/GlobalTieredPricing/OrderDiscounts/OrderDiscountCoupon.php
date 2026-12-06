@@ -4,6 +4,7 @@ use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use WC_Cart;
 use WC_Coupon;
+use WC_Product;
 
 /**
  * The order discount reaches WooCommerce as a virtual coupon: WooCommerce computes it, shows one labelled
@@ -39,6 +40,7 @@ class OrderDiscountCoupon {
 		$this->rulesProvider = $rulesProvider;
 
 		add_filter( 'woocommerce_get_shop_coupon_data', array( $this, 'provide' ), 10, 2 );
+		add_filter( 'woocommerce_coupon_get_items_to_apply', array( $this, 'limitToCountedLines' ), 10, 2 );
 		add_filter( 'woocommerce_cart_totals_coupon_label', array( $this, 'label' ), 10, 2 );
 		add_filter( 'woocommerce_cart_totals_coupon_html', array( $this, 'removeRemoveLink' ), 10, 2 );
 		add_filter( 'woocommerce_coupon_message', array( $this, 'silence' ), 10, 3 );
@@ -114,6 +116,36 @@ class OrderDiscountCoupon {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * A fixed amount off a rule that covers only its matching products comes off those lines. WooCommerce spreads a
+	 * fixed cart coupon over every line whatever products it names (it limits only percentage and product coupons),
+	 * so the discount reached lines the rule does not count, and with another tax class among them the tax came out
+	 * wrong. Percentage discounts and rules covering the whole cart are left as WooCommerce spreads them.
+	 *
+	 * @param  mixed  $items  The cart lines the coupon is spread over (WC_Discounts items).
+	 * @param  mixed  $coupon
+	 *
+	 * @return mixed
+	 */
+	public function limitToCountedLines( $items, $coupon ) {
+		if ( ! is_array( $items ) || ! $coupon instanceof WC_Coupon || ! $this->wanted || ! $coupon->is_type( 'fixed_cart' ) ) {
+			return $items;
+		}
+
+		$productIds = array_map( 'intval', (array) $coupon->get_product_ids() );
+
+		if ( empty( $productIds ) || $this->wanted->getCode() !== wc_format_coupon_code( $coupon->get_code() ) ) {
+			return $items;
+		}
+
+		// the line's product or its parent, as WooCommerce matches the products of a percentage coupon
+		return array_values( array_filter( $items, function ( $item ) use ( $productIds ) {
+			$product = isset( $item->product ) ? $item->product : null;
+
+			return $product instanceof WC_Product && array_intersect( array( (int) $product->get_id(), (int) $product->get_parent_id() ), $productIds );
+		} ) );
 	}
 
 	/**

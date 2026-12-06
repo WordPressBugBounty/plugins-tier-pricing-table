@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name:       WooCommerce Tiered Price Table
+ * Plugin Name:       Tiered Pricing Table for WooCommerce
  * Requires Plugins:  woocommerce
  * Description:       Quantity-based discounts with nice-looking reflection on the product page.
- * Version:           8.4.11
+ * Version:           8.5.1
  * Author:            U2Code
  * Author URI:        https://tiered-pricing.com/
  * Plugin URI:        https://tiered-pricing.com/

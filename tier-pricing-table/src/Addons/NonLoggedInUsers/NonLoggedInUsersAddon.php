@@ -100,11 +100,9 @@ class NonLoggedInUsersAddon extends AbstractAddon {
             return '';
         }
         $url = admin_url( 'admin.php?page=wc-settings&tab=tiered_pricing_table_settings&section=wholesale' );
-        return '<p class="tpt-wholesale-disabled-note"><em>' . sprintf( 
-            /* translators: %s: link to the settings */
-            esc_html__( 'Wholesale registration is switched off. Enable it under %s. Only shop managers see this note.', 'tier-pricing-table' ),
-            '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Tiered Pricing → Wholesale', 'tier-pricing-table' ) . '</a>'
-         ) . '</em></p>';
+        /* translators: %s: link to the settings */
+        $note = esc_html__( 'Wholesale registration is switched off. Enable it under %s. Only shop managers see this note.', 'tier-pricing-table' );
+        return '<p class="tpt-wholesale-disabled-note"><em>' . sprintf( $note, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Tiered Pricing → Wholesale', 'tier-pricing-table' ) . '</a>' ) . '</em></p>';
     }
 
 }

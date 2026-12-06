@@ -36,6 +36,7 @@ class CatalogPricesService {
             return $defaultPriceHTML;
         }
         // Do not modify price in quick edit and inline edit in admin
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only reads which AJAX action is running
         if ( isset( $_POST['action'] ) && in_array( $_POST['action'], ['inline-save'], true ) ) {
             return $defaultPriceHTML;
         }

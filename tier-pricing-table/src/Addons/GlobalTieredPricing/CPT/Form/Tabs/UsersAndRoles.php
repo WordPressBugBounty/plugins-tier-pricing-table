@@ -19,11 +19,16 @@ class UsersAndRoles extends FormTab {
 		return __( 'Select the users or roles this rule applies to', 'tier-pricing-table' );
 	}
 
+	public function getKinds(): array {
+		return GlobalPricingRule::getKinds();
+	}
+
 	public function render( GlobalPricingRule $pricingRule ) {
 		$this->renderSectionTitle( __( 'Applies to users', 'tier-pricing-table' ) );
 
 		// one hint per rule type: the form shows the one matching the type picked in the status box
 		$this->renderKindNote( GlobalPricingRule::KIND_ORDER, __( 'The discount is given to these customers; leave roles and customers empty for everyone, except those in the Exclusions section. When several cart rules match a customer, the one with the higher priority applies, one discount per cart.', 'tier-pricing-table' ) );
+		$this->renderKindNote( GlobalPricingRule::KIND_BOGO, __( 'The free items are given to these customers; leave roles and customers empty for everyone, except those in the Exclusions section. Every offer that matches a cart gives its free items.', 'tier-pricing-table' ) );
 
 		$deletedRoles = $pricingRule->getDeletedIncludedRoles();
 

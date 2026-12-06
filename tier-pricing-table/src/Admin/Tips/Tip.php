@@ -24,8 +24,8 @@ abstract class Tip {
 			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
 		}
 		
-		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( $_REQUEST['nonce'] ) : false;
-		$slug  = isset( $_REQUEST['slug'] ) ? sanitize_text_field( $_REQUEST['slug'] ) : false;
+		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : false;
+		$slug  = isset( $_REQUEST['slug'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['slug'] ) ) : false;
 		
 		if ( ! wp_verify_nonce( $nonce, self::AJAX_ACTION ) ) {
 			wp_send_json_error( array( 'message' => 'Invalid nonce' ) );

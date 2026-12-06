@@ -52,8 +52,10 @@ class Settings {
 
 		add_action( 'admin_enqueue_scripts', function () {
 
-			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : '';
-			$section     = isset( $_GET['section'] ) ? sanitize_text_field( $_GET['section'] ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open and the Pricing test link parameters, read-only
+			$settingsTab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open and the Pricing test link parameters, read-only
+			$section     = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '';
 
 			if ( MainSettings::SETTINGS_PAGE !== $settingsTab ) {
 				return;
@@ -73,6 +75,7 @@ class Settings {
 					dirname( __FILE__, 5 ) . '/languages' );
 
 			// a rule to highlight in the Pricing test, from the links on the rules screens
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open and the Pricing test link parameters, read-only
 			$testRule = isset( $_GET[ PricingTester::RULE_PARAM ] ) ? absint( $_GET[ PricingTester::RULE_PARAM ] ) : 0;
 			$testRule = $testRule && GlobalTieredPricingCPT::SLUG === get_post_type( $testRule ) ? $testRule : 0;
 
@@ -82,6 +85,7 @@ class Settings {
 				'searchCustomersNonce' => wp_create_nonce( 'search-customers' ),
 				'cache'                => ToolsEndpoints::getCacheState(),
 				'pricingTest'          => array(
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which settings screen is open and the Pricing test link parameters, read-only
 					'mode'         => isset( $_GET[ PricingTester::MODE_PARAM ] ) && 'cart' === sanitize_key( $_GET[ PricingTester::MODE_PARAM ] ) ? 'cart' : 'product',
 					'rulesEnabled' => PricingTester::rulesEnabled(),
 					'rulesUrl'     => admin_url( 'edit.php?post_type=' . GlobalTieredPricingCPT::SLUG ),

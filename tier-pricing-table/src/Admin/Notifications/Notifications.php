@@ -82,13 +82,13 @@ class Notifications {
 	
 	public function handleClosingNotification() {
 		add_action( 'admin_post_' . self::CLOSE_NOTIFICATION_ACTION, function () {
-			$nonce = isset( $_GET['nonce'] ) ? sanitize_text_field( $_GET['nonce'] ) : false;
+			$nonce = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : false;
 			
 			if ( ! wp_verify_nonce( $nonce, self::CLOSE_NOTIFICATION_ACTION ) || ! self::canManage() ) {
 				return wp_safe_redirect( wp_get_referer() );
 			}
 			
-			$notificationID = isset( $_GET['notification_id'] ) ? sanitize_text_field( $_GET['notification_id'] ) : false;
+			$notificationID = isset( $_GET['notification_id'] ) ? sanitize_text_field( wp_unslash( $_GET['notification_id'] ) ) : false;
 			
 			if ( ! $notificationID ) {
 				return wp_safe_redirect( wp_get_referer() );

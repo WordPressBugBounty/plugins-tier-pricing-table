@@ -116,12 +116,89 @@ class GlobalPricingRule {
 	const KIND_ORDER = 'order';
 	
 	/**
-	 * What the rule changes: product prices (tiers and base prices per product) or the order total (a
-	 * discount on the cart once its subtotal reaches a tier).
+	 * An offer that adds free items to the cart: buy a number of items or spend an amount, get products free.
+	 */
+	const KIND_BOGO = 'bogo';
+	
+	/**
+	 * What the rule changes: product prices (tiers and base prices per product), the order total (a
+	 * discount on the cart once its subtotal reaches a tier) or free items in the cart (an offer).
 	 *
 	 * @var string
 	 */
 	public $kind = self::KIND_PRODUCT;
+	
+	/**
+	 * What earns an offer's free items: "quantity" (buy a number of the counted items) or "amount" (spend an
+	 * amount on the counted lines).
+	 *
+	 * @var string
+	 */
+	public $bogoTrigger = 'quantity';
+	
+	/**
+	 * Items to buy for the free items (the "quantity" trigger), null when not set.
+	 *
+	 * @var int|null
+	 */
+	public $bogoBuy = null;
+	
+	/**
+	 * Free items given each time (the "quantity" trigger), null when not set.
+	 *
+	 * @var int|null
+	 */
+	public $bogoGet = null;
+	
+	/**
+	 * What is free on the "quantity" trigger: "same" (more of the product bought) or "product" (a chosen product).
+	 *
+	 * @var string
+	 */
+	public $bogoReward = 'same';
+	
+	/**
+	 * The chosen free product or variation of the "product" reward, 0 for none.
+	 *
+	 * @var int
+	 */
+	public $bogoRewardProduct = 0;
+	
+	/**
+	 * Whether the free items repeat for every "buy" quantity (buy 2 get 1, buy 4 get 2) instead of once per order.
+	 *
+	 * @var bool
+	 */
+	public $bogoRepeat = false;
+	
+	/**
+	 * The most free items the offer gives in one order when it repeats, null for no limit.
+	 *
+	 * @var int|null
+	 */
+	public $bogoLimit = null;
+	
+	/**
+	 * The gifts of the "amount" trigger sorted by threshold: from a spend, a product and its quantity. The
+	 * highest threshold reached gives its gift.
+	 *
+	 * @var array<int, array{from: float, product: int, quantity: int}>
+	 */
+	public $bogoTiers = array();
+	
+	/**
+	 * The free line's label in the cart, empty for the default ("Free gift").
+	 *
+	 * @var string
+	 */
+	public $bogoLabel = '';
+	
+	/**
+	 * Whether the cart tells the customer what is left to earn the free items ("Buy 1 more to get 1 free").
+	 *
+	 * @var bool
+	 */
+	public $bogoProgress = true;
 	
 	/**
 	 * Order-total tiers sorted by threshold: each a "from" subtotal and the discount from it.
@@ -519,7 +596,41 @@ class GlobalPricingRule {
 	}
 	
 	public static function getKinds(): array {
-		return array( self::KIND_PRODUCT, self::KIND_ORDER );
+		return array( self::KIND_PRODUCT, self::KIND_ORDER, self::KIND_BOGO );
+	}
+	
+	/**
+	 * The rule types whose module is off (Cart rules, BOGO & gifts): their rules are kept and skipped.
+	 *
+	 * @var string[]
+	 */
+	protected static $disabledKinds = array();
+	
+	/**
+	 * Switch a rule type on or off: its module does this when the plugin loads.
+	 */
+	public static function setKindEnabled( string $kind, bool $enabled ) {
+		self::$disabledKinds = array_values( array_diff( self::$disabledKinds, array( $kind ) ) );
+		
+		if ( ! $enabled ) {
+			self::$disabledKinds[] = $kind;
+		}
+	}
+	
+	/**
+	 * Whether a rule type works in this store: while its module (Product pricing rules, Cart rules, BOGO & gifts) is on.
+	 */
+	public static function isKindEnabled( string $kind ): bool {
+		return ! in_array( $kind, self::$disabledKinds, true );
+	}
+	
+	/**
+	 * The rule types that work in this store, in the order the type picker lists them.
+	 *
+	 * @return string[]
+	 */
+	public static function getEnabledKinds(): array {
+		return array_values( array_filter( self::getKinds(), array( self::class, 'isKindEnabled' ) ) );
 	}
 	
 	public function getKind(): string {
@@ -535,6 +646,202 @@ class GlobalPricingRule {
 	 */
 	public function isOrderRule(): bool {
 		return self::KIND_ORDER === $this->kind;
+	}
+	
+	/**
+	 * Whether the rule prices products (tiers, base prices, quantity limits). Neither cart rules nor offers do.
+	 */
+	public function isProductRule(): bool {
+		return self::KIND_PRODUCT === $this->kind;
+	}
+	
+	/**
+	 * Whether the rule is an offer that adds free items to the cart (BOGO & gifts).
+	 */
+	public function isBogoRule(): bool {
+		return self::KIND_BOGO === $this->kind;
+	}
+	
+	public function getBogoTrigger(): string {
+		return $this->bogoTrigger;
+	}
+	
+	public function setBogoTrigger( string $trigger ) {
+		$this->bogoTrigger = in_array( $trigger, array( 'quantity', 'amount' ), true ) ? $trigger : 'quantity';
+	}
+	
+	public function isBogoAmountTrigger(): bool {
+		return 'amount' === $this->bogoTrigger;
+	}
+	
+	public function getBogoBuy(): ?int {
+		return $this->bogoBuy;
+	}
+	
+	public function setBogoBuy( $buy ) {
+		$this->bogoBuy = is_numeric( $buy ) && (int) $buy > 0 ? (int) $buy : null;
+	}
+	
+	public function getBogoGet(): ?int {
+		return $this->bogoGet;
+	}
+	
+	public function setBogoGet( $get ) {
+		$this->bogoGet = is_numeric( $get ) && (int) $get > 0 ? (int) $get : null;
+	}
+	
+	public function getBogoReward(): string {
+		return $this->bogoReward;
+	}
+	
+	public function setBogoReward( string $reward ) {
+		$this->bogoReward = in_array( $reward, array( 'same', 'product' ), true ) ? $reward : 'same';
+	}
+	
+	public function getBogoRewardProduct(): int {
+		return $this->bogoRewardProduct;
+	}
+	
+	public function setBogoRewardProduct( $productId ) {
+		$this->bogoRewardProduct = max( 0, (int) $productId );
+	}
+	
+	public function isBogoRepeat(): bool {
+		return $this->bogoRepeat;
+	}
+	
+	/**
+	 * @param  bool|string  $repeat  A boolean, or the stored "yes" / "no".
+	 */
+	public function setBogoRepeat( $repeat ) {
+		$this->bogoRepeat = is_string( $repeat ) ? in_array( $repeat, array( 'yes', '1' ), true ) : (bool) $repeat;
+	}
+	
+	public function getBogoLimit(): ?int {
+		return $this->bogoLimit;
+	}
+	
+	public function setBogoLimit( $limit ) {
+		$this->bogoLimit = is_numeric( $limit ) && (int) $limit > 0 ? (int) $limit : null;
+	}
+	
+	public function getBogoTiers(): array {
+		return $this->bogoTiers;
+	}
+	
+	public function setBogoTiers( array $tiers ) {
+		$this->bogoTiers = self::normalizeBogoTiers( $tiers );
+	}
+	
+	/**
+	 * Gift tiers as the form hands them: a threshold of zero or more (zero gives the gift with any purchase of the
+	 * counted products), a product and a quantity of one or more; one row per threshold, sorted by threshold.
+	 *
+	 * @return array<int, array{from: float, product: int, quantity: int}>
+	 */
+	public static function normalizeBogoTiers( array $tiers ): array {
+		$byThreshold = array();
+		
+		foreach ( $tiers as $tier ) {
+			if ( ! is_array( $tier ) || ! isset( $tier['from'] ) || ! is_numeric( $tier['from'] ) || (float) $tier['from'] < 0 ) {
+				continue;
+			}
+			
+			$product = (int) ( $tier['product'] ?? 0 );
+			
+			if ( $product <= 0 ) {
+				continue;
+			}
+			
+			$from = (float) $tier['from'];
+			
+			$byThreshold[ (string) $from ] = array(
+				'from'     => $from,
+				'product'  => $product,
+				'quantity' => max( 1, (int) ( $tier['quantity'] ?? 1 ) ),
+			);
+		}
+		
+		$tiers = array_values( $byThreshold );
+		
+		usort( $tiers, function ( array $a, array $b ) {
+			return $a['from'] <=> $b['from'];
+		} );
+		
+		return $tiers;
+	}
+	
+	public function getBogoLabel(): string {
+		return $this->bogoLabel;
+	}
+	
+	public function setBogoLabel( string $label ) {
+		$this->bogoLabel = trim( $label );
+	}
+	
+	public function isBogoProgressEnabled(): bool {
+		return $this->bogoProgress;
+	}
+	
+	/**
+	 * @param  bool|string  $enabled  A boolean, or the stored "yes" / "no".
+	 */
+	public function setBogoProgress( $enabled ) {
+		$this->bogoProgress = is_string( $enabled ) ? ! in_array( $enabled, array( 'no', '0' ), true ) : (bool) $enabled;
+	}
+	
+	/**
+	 * Whether the cart shows the offer's progress messages ("Buy 1 more to get 1 free"), on every plan.
+	 */
+	public function showsBogoProgress(): bool {
+		return $this->bogoProgress;
+	}
+	
+	/**
+	 * The free products the offer can give: the chosen product of the "product" reward, the products of the tiers.
+	 *
+	 * @return int[]
+	 */
+	public function getBogoGiftProducts(): array {
+		if ( $this->isBogoAmountTrigger() ) {
+			return array_values( array_unique( array_map( function ( array $tier ) {
+				return (int) $tier['product'];
+			}, $this->bogoTiers ) ) );
+		}
+		
+		return 'product' === $this->bogoReward && $this->bogoRewardProduct > 0 ? array( $this->bogoRewardProduct ) : array();
+	}
+	
+	/**
+	 * The premium options an offer uses that the current plan cannot apply: a chosen "reward_product" for bought
+	 * items, the "repeat" for every bought quantity and more than one gift tier ("tiers"). Empty on the premium plan.
+	 *
+	 * @return string[]
+	 */
+	public function getUnavailableBogoOptions(): array {
+		if ( tpt_fs()->can_use_premium_code() ) {
+			return array();
+		}
+		
+		$unavailable = array();
+		
+		if ( $this->isBogoAmountTrigger() ) {
+			if ( count( $this->bogoTiers ) > 1 ) {
+				$unavailable[] = 'tiers';
+			}
+			
+			return $unavailable;
+		}
+		
+		if ( 'product' === $this->bogoReward ) {
+			$unavailable[] = 'reward_product';
+		}
+		
+		if ( $this->bogoRepeat ) {
+			$unavailable[] = 'repeat';
+		}
+		
+		return $unavailable;
 	}
 	
 	public function getOrderTiers(): array {
@@ -887,6 +1194,18 @@ class GlobalPricingRule {
 		$self->setOrderMinimumAmount( $data['order_minimum_amount'] ?? null );
 		$self->setOrderMinimumQuantity( $data['order_minimum_quantity'] ?? null );
 		
+		// Offer (BOGO & gifts)
+		$self->setBogoTrigger( (string) ( $data['bogo_trigger'] ?? 'quantity' ) );
+		$self->setBogoBuy( $data['bogo_buy'] ?? null );
+		$self->setBogoGet( $data['bogo_get'] ?? null );
+		$self->setBogoReward( (string) ( $data['bogo_reward'] ?? 'same' ) );
+		$self->setBogoRewardProduct( $data['bogo_reward_product'] ?? 0 );
+		$self->setBogoRepeat( $data['bogo_repeat'] ?? false );
+		$self->setBogoLimit( $data['bogo_limit'] ?? null );
+		$self->setBogoTiers( isset( $data['bogo_tiers'] ) && is_array( $data['bogo_tiers'] ) ? $data['bogo_tiers'] : array() );
+		$self->setBogoLabel( (string) ( $data['bogo_label'] ?? '' ) );
+		$self->setBogoProgress( $data['bogo_progress'] ?? true );
+		
 		$self->setPriority( $data['priority'] ?? self::DEFAULT_PRIORITY );
 		$self->setStartDate( $data['start_date'] ?? null );
 		$self->setEndDate( $data['end_date'] ?? null );
@@ -900,6 +1219,25 @@ class GlobalPricingRule {
 	 * @throws Exception
 	 */
 	public function validatePricing() {
+		
+		// a rule of a type whose module is off is kept as it is, and skipped
+		if ( ! self::isKindEnabled( $this->kind ) ) {
+			if ( $this->isBogoRule() ) {
+				throw new Exception( esc_html__( 'The BOGO & gifts module is off, so the storefront skips the offer. Switch the module on under Settings → Advanced → Modules.', 'tier-pricing-table' ) );
+			}
+
+			throw new Exception( $this->isOrderRule()
+				? esc_html__( 'The Cart rules module is off, so the storefront skips the rule. Switch the module on under Settings → Advanced → Modules.', 'tier-pricing-table' )
+				: esc_html__( 'The Product pricing rules module is off, so the storefront skips the rule. Switch the module on under Settings → Advanced → Modules.', 'tier-pricing-table' ) );
+		}
+		
+		// an offer is about what earns the free items and what they are; the gift products themselves are checked in
+		// the cart (reading them here would load products for every offer on every page)
+		if ( $this->isBogoRule() ) {
+			$this->validateBogo();
+			
+			return;
+		}
 		
 		// an order rule is about its tiers and its minimum
 		if ( $this->isOrderRule() ) {
@@ -955,6 +1293,41 @@ class GlobalPricingRule {
 		if ( ! $valid ) {
 			throw new Exception( esc_html__( 'The pricing rule does not affect either prices or product quantity. The rule will be skipped.',
 				'tier-pricing-table' ) );
+		}
+	}
+	
+	/**
+	 * @throws Exception
+	 */
+	protected function validateBogo() {
+		$unavailable = $this->getUnavailableBogoOptions();
+		
+		if ( $this->isBogoAmountTrigger() ) {
+			if ( empty( $this->bogoTiers ) ) {
+				throw new Exception( esc_html__( 'The offer has no spend amount with a gift, so the storefront skips it. Set them on the Offer tab.', 'tier-pricing-table' ) );
+			}
+			
+			if ( in_array( 'tiers', $unavailable, true ) ) {
+				throw new Exception( esc_html__( 'The offer has more than one gift tier, which the premium version applies, so the storefront skips it. Keep one tier, or upgrade.', 'tier-pricing-table' ) );
+			}
+			
+			return;
+		}
+		
+		if ( ! $this->bogoBuy || ! $this->bogoGet ) {
+			throw new Exception( esc_html__( 'The offer has no "Buy" and "Get" quantities, so the storefront skips it. Set them on the Offer tab.', 'tier-pricing-table' ) );
+		}
+		
+		if ( 'product' === $this->bogoReward && $this->bogoRewardProduct <= 0 ) {
+			throw new Exception( esc_html__( 'The offer gives a chosen product, but no product is chosen, so the storefront skips it. Choose it on the Offer tab.', 'tier-pricing-table' ) );
+		}
+		
+		if ( in_array( 'reward_product', $unavailable, true ) ) {
+			throw new Exception( esc_html__( 'The offer gives a different product than the one bought, which the premium version applies, so the storefront skips it. Give more of the same product, or upgrade.', 'tier-pricing-table' ) );
+		}
+		
+		if ( in_array( 'repeat', $unavailable, true ) ) {
+			throw new Exception( esc_html__( 'The offer repeats for every bought quantity, which the premium version applies, so the storefront skips it. Give the free items once per order, or upgrade.', 'tier-pricing-table' ) );
 		}
 	}
 	
@@ -1365,6 +1738,18 @@ class GlobalPricingRule {
 			'order_minimum_amount'  => $this->getOrderMinimumAmount(),
 			'order_minimum_quantity' => $this->getOrderMinimumQuantity(),
 			
+			// Offer (BOGO & gifts)
+			'bogo_trigger'          => $this->getBogoTrigger(),
+			'bogo_buy'              => $this->getBogoBuy(),
+			'bogo_get'              => $this->getBogoGet(),
+			'bogo_reward'           => $this->getBogoReward(),
+			'bogo_reward_product'   => $this->getBogoRewardProduct(),
+			'bogo_repeat'           => $this->isBogoRepeat(),
+			'bogo_limit'            => $this->getBogoLimit(),
+			'bogo_tiers'            => $this->getBogoTiers(),
+			'bogo_label'            => $this->getBogoLabel(),
+			'bogo_progress'         => $this->isBogoProgressEnabled(),
+			
 			// MOQ
 			'minimum'               => $this->getMinimum(),
 			'mix_and_match_minimum' => $this->getMixAndMatchMinQuantity(),
@@ -1430,6 +1815,18 @@ class GlobalPricingRule {
 			'_tpt_order_shipping_bar_reached' => $this->getOrderShippingBarReached(),
 			'_tpt_order_minimum_amount'  => is_null( $this->getOrderMinimumAmount() ) ? '' : $this->getOrderMinimumAmount(),
 			'_tpt_order_minimum_quantity' => is_null( $this->getOrderMinimumQuantity() ) ? '' : $this->getOrderMinimumQuantity(),
+			
+			// Offer (BOGO & gifts)
+			'_tpt_bogo_trigger'          => $this->getBogoTrigger(),
+			'_tpt_bogo_buy'              => is_null( $this->getBogoBuy() ) ? '' : $this->getBogoBuy(),
+			'_tpt_bogo_get'              => is_null( $this->getBogoGet() ) ? '' : $this->getBogoGet(),
+			'_tpt_bogo_reward'           => $this->getBogoReward(),
+			'_tpt_bogo_reward_product'   => $this->getBogoRewardProduct() ? $this->getBogoRewardProduct() : '',
+			'_tpt_bogo_repeat'           => $this->isBogoRepeat() ? 'yes' : 'no',
+			'_tpt_bogo_limit'            => is_null( $this->getBogoLimit() ) ? '' : $this->getBogoLimit(),
+			'_tpt_bogo_tiers'            => $this->getBogoTiers(),
+			'_tpt_bogo_label'            => $this->getBogoLabel(),
+			'_tpt_bogo_progress'         => $this->isBogoProgressEnabled() ? 'yes' : 'no',
 			
 			// MOQ
 			'_tpt_minimum'               => $this->getMinimum(),
@@ -1498,6 +1895,17 @@ class GlobalPricingRule {
 			'_tpt_order_minimum_amount'  => 'order_minimum_amount',
 			'_tpt_order_minimum_quantity' => 'order_minimum_quantity',
 			
+			// Offer (BOGO & gifts)
+			'_tpt_bogo_trigger'          => 'bogo_trigger',
+			'_tpt_bogo_buy'              => 'bogo_buy',
+			'_tpt_bogo_get'              => 'bogo_get',
+			'_tpt_bogo_reward'           => 'bogo_reward',
+			'_tpt_bogo_reward_product'   => 'bogo_reward_product',
+			'_tpt_bogo_repeat'           => 'bogo_repeat',
+			'_tpt_bogo_limit'            => 'bogo_limit',
+			'_tpt_bogo_label'            => 'bogo_label',
+			'_tpt_bogo_progress'         => 'bogo_progress',
+			
 			// Moq
 			'_tpt_minimum'               => 'minimum',
 			'_tpt_mix_and_match_minimum' => 'mix_and_match_minimum',
@@ -1522,6 +1930,14 @@ class GlobalPricingRule {
 		
 		$orderTiers          = get_post_meta( $ruleId, '_tpt_order_tiers', true );
 		$data['order_tiers'] = is_array( $orderTiers ) ? $orderTiers : array();
+		
+		$bogoTiers          = get_post_meta( $ruleId, '_tpt_bogo_tiers', true );
+		$data['bogo_tiers'] = is_array( $bogoTiers ) ? $bogoTiers : array();
+		
+		// a rule saved before offers existed has no progress setting: the default (on) applies
+		if ( '' === $data['bogo_progress'] ) {
+			unset( $data['bogo_progress'] );
+		}
 		
 		$priceRule = self::fromArray( $data );
 		$priceRule->setCreatedAt( (string) get_post_field( 'post_date_gmt', $ruleId ) );

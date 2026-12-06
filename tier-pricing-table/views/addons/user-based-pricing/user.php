@@ -22,8 +22,8 @@
 	try {
 		$customer = new WC_Customer( $user->ID );
 
-		$displayName = sprintf( /* translators: $1: customer name, $2 customer id, $3: customer email */ esc_html__( '%1$s (#%2$s &ndash; %3$s)',
-				'woocommerce' ), $customer->get_first_name() . ' ' . $customer->get_last_name(), $customer->get_id(),
+		$displayName = sprintf( /* translators: 1: customer name, 2: customer ID, 3: customer e-mail */ esc_html__( '%1$s (#%2$s &ndash; %3$s)',
+				'tier-pricing-table' ), $customer->get_first_name() . ' ' . $customer->get_last_name(), $customer->get_id(),
 				$customer->get_email() );
 
 	} catch ( Exception $e ) {
@@ -44,7 +44,7 @@
 		<div class="tpt-user-based-user__actions">
 			<span class="tpt-user-based-user__action-toggle-view tpt-user-based-user__action-toggle-view--open"></span>
 			<button type="button" class="button-link tpt-rc__edit"><?php esc_html_e( 'Edit', 'tier-pricing-table' ); ?></button>
-			<a href="#" class="tpt-user-based-user-action--delete"><?php esc_attr_e( 'Remove', 'woocommerce' ); ?></a>
+			<a href="#" class="tpt-user-based-user-action--delete"><?php esc_attr_e( 'Remove', 'tier-pricing-table' ); ?></a>
 		</div>
 	</div>
 	<div class="tpt-user-based-user__content">

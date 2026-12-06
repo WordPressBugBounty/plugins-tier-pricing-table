@@ -14,10 +14,17 @@ class Curcy extends PluginIntegrationAbstract {
 	}
 
 	public function run() {
+		// CURCY converts the product price at priority 99, hooked before this plugin's role, customer and rule prices
+		// (also at 99): those would replace the converted price unconverted. Put them in first.
+		add_filter( 'tiered_pricing_table/services/regular_pricing/priority', function () {
+			return 98;
+		} );
+
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by CURCY.
+		// The cart starts from the amounts as stored (see below).
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {
 			if ( $pricingRule->isAmount() && function_exists( 'wmc_get_price' ) ) {
-				$pricingRule->setRules( array_map( 'wmc_get_price', $pricingRule->getRules() ) );
+				$pricingRule->convertRules( 'wmc_get_price' );
 			}
 			
 			return $pricingRule;
@@ -49,9 +56,13 @@ class Curcy extends PluginIntegrationAbstract {
 					return $price;
 				}
 				
+				// The cart price in the base currency ("edit" context), CURCY converts it. So the amounts off are
+				// the stored ones too: the converted amounts would be converted a second time.
 				if ( $price ) {
-					return PriceManager::getPriceByRules( $totalQuantity, $cartItem['data']->get_id(), 'edit', 'cart',
-						false );
+					$productId = $cartItem['data']->get_id();
+
+					return PriceManager::getPriceByRules( $totalQuantity, $productId, 'edit', 'cart', false,
+						PriceManager::getPricingRule( $productId )->getInStoreCurrency() );
 				}
 				
 				return $price;

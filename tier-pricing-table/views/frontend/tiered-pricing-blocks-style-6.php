@@ -228,8 +228,11 @@
 		}
 		?>
 
+		<?php // a 2px frame over the grid lines: the cell's own right and bottom lines take the colour, the top and left ones (its neighbours') are covered ?>
 		<?php echo esc_attr('#' . $id); ?> .tiered-pricing--active {
-			box-shadow: inset 0 0 0 1px <?php echo esc_attr($settings['active_tier_color']); ?>, 0 0 0 1px <?php echo esc_attr($settings['active_tier_color']); ?> !important;
+			border-right-color: <?php echo esc_attr($settings['active_tier_color']); ?>;
+			border-bottom-color: <?php echo esc_attr($settings['active_tier_color']); ?>;
+			box-shadow: inset 1px 1px 0 0 <?php echo esc_attr($settings['active_tier_color']); ?>, 0 0 0 1px <?php echo esc_attr($settings['active_tier_color']); ?> !important;
 		}
 
 	</style>

@@ -84,12 +84,17 @@ class RuleSettings {
 	}
 	
 	public static function updateFromPOST( $ruleId ) {
-		$tieredPricingPriority         = isset( $_POST['_tpt_settings_tiered_pricing_priority_type'] ) ? sanitize_text_field( $_POST['_tpt_settings_tiered_pricing_priority_type'] ) : 'prefer-product';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- savePricingRule() verified the rule form's nonce before calling this
+		$tieredPricingPriority         = isset( $_POST['_tpt_settings_tiered_pricing_priority_type'] ) ? sanitize_text_field( wp_unslash( $_POST['_tpt_settings_tiered_pricing_priority_type'] ) ) : 'prefer-product';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- savePricingRule() verified the rule form's nonce before calling this
 		$allowTieredPricingMixAndMatch = isset( $_POST['_tpt_settings_tiered_pricing_allow_mix_and_match'] );
 		
-		$regularPricingPriority = isset( $_POST['_tpt_settings_regular_pricing_priority_type'] ) ? sanitize_text_field( $_POST['_tpt_settings_regular_pricing_priority_type'] ) : 'prefer-role-based-product';
-		$quantityLimitsPriority = isset( $_POST['_tpt_settings_quantity_limits_priority_type'] ) ? sanitize_text_field( $_POST['_tpt_settings_quantity_limits_priority_type'] ) : 'prefer-product';
-		$priorityType           = isset( $_POST['_tpt_settings_priority_type'] ) ? sanitize_text_field( $_POST['_tpt_settings_priority_type'] ) : 'default';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- savePricingRule() verified the rule form's nonce before calling this
+		$regularPricingPriority = isset( $_POST['_tpt_settings_regular_pricing_priority_type'] ) ? sanitize_text_field( wp_unslash( $_POST['_tpt_settings_regular_pricing_priority_type'] ) ) : 'prefer-role-based-product';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- savePricingRule() verified the rule form's nonce before calling this
+		$quantityLimitsPriority = isset( $_POST['_tpt_settings_quantity_limits_priority_type'] ) ? sanitize_text_field( wp_unslash( $_POST['_tpt_settings_quantity_limits_priority_type'] ) ) : 'prefer-product';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- savePricingRule() verified the rule form's nonce before calling this
+		$priorityType           = isset( $_POST['_tpt_settings_priority_type'] ) ? sanitize_text_field( wp_unslash( $_POST['_tpt_settings_priority_type'] ) ) : 'default';
 		
 		
 		update_post_meta( $ruleId, '_tpt_settings_tiered_pricing_priority_type', $tieredPricingPriority );

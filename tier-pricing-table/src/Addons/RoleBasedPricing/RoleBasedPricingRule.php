@@ -265,8 +265,23 @@ class RoleBasedPricingRule {
 		return apply_filters( 'tiered_pricing_table/role_based/after_built_rule', $rule );
 	}
 	
+	/**
+	 * Build the rule from an array: the keys buildFromArray() has always read, or the keys asArray() gives (what the
+	 * REST API returns), so data read from the API can be written back as it is. The first ones win when both are set.
+	 */
 	public static function buildFromArray( int $productId, string $role, array $data ): self {
 		$rule = new self( $productId, $role );
+		
+		foreach ( array(
+			'percentage_tiered_pricing_rules' => 'percentage_rules',
+			'fixed_tiered_pricing_rules'      => 'fixed_rules',
+			'amount_tiered_pricing_rules'     => 'amount_rules',
+			'minimum_order_quantity'          => 'minimum',
+		) as $key => $asArrayKey ) {
+			if ( ! isset( $data[ $key ] ) && isset( $data[ $asArrayKey ] ) ) {
+				$data[ $key ] = $data[ $asArrayKey ];
+			}
+		}
 		
 		// Regular pricing
 		$rule->setPricingType( isset( $data['pricing_type'] ) ? (string) $data['pricing_type'] : 'flat' );

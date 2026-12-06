@@ -150,14 +150,14 @@ class ApplicationValidator {
 
 	protected static function text( $value ): string {
 		$value = is_scalar( $value ) ? (string) $value : '';
-		$value = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $value ) : trim( strip_tags( $value ) );
+		$value = sanitize_text_field( $value );
 
 		return mb_substr( $value, 0, 200 );
 	}
 
 	protected static function textarea( $value ): string {
 		$value = is_scalar( $value ) ? (string) $value : '';
-		$value = function_exists( 'sanitize_textarea_field' ) ? sanitize_textarea_field( $value ) : trim( strip_tags( $value ) );
+		$value = sanitize_textarea_field( $value );
 
 		return mb_substr( $value, 0, 2000 );
 	}

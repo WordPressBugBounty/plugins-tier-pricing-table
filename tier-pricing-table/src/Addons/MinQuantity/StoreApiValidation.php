@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\MinQuantity;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\PriceManager;
 use WC_Product;
 
@@ -18,13 +19,13 @@ class StoreApiValidation {
 		$parentQuantities = array();
 
 		foreach ( $cart->get_cart_contents() as $cartItem ) {
-			if ( $cartItem['data'] instanceof WC_Product ) {
+			if ( $cartItem['data'] instanceof WC_Product && ! GiftLines::isGift( $cartItem ) ) {
 				$itemPricingRule = PriceManager::getPricingRule( $cartItem['data']->get_id() );
 				$itemMin = $itemPricingRule->getMinimum();
 				if ( $itemMin && $cartItem['quantity'] < $itemMin ) {
 					$errorContext->add(
 						'tier_pricing_table_min_qty',
-						sprintf( __( 'Minimum quantity for %1$s is %2$s.', 'tier-pricing-table' ),
+						sprintf( /* translators: 1: product name, 2: minimum quantity */ __( 'Minimum quantity for %1$s is %2$s.', 'tier-pricing-table' ),
 							$cartItem['data']->get_name(), $itemMin )
 					);
 				}
@@ -46,7 +47,7 @@ class StoreApiValidation {
 					$product = wc_get_product( $parentId );
 					$errorContext->add(
 						'tier_pricing_table_mix_match_min_qty',
-						sprintf( __( 'You need to order at least %1$s items of %2$s to meet the minimum order quantity.', 'tier-pricing-table' ),
+						sprintf( /* translators: 1: minimum quantity, 2: product name */ __( 'You need to order at least %1$s items of %2$s to meet the minimum order quantity.', 'tier-pricing-table' ),
 							$pricingRule->getMinimum(), $product ? $product->get_name() : '' )
 					);
 				}

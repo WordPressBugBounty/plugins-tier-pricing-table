@@ -76,6 +76,12 @@ abstract class SeoIntegrationAbstract extends PluginIntegrationAbstract {
 				'use_cache'          => false,
 			) );
 
+			// the low price is on the basis the shop displays (as WooCommerce's own schema): the high price too, as
+			// the SEO plugin may have given it on the basis the prices are entered in
+			if ( isset( $data['offers']['highPrice'] ) ) {
+				$data['offers']['highPrice'] = $product->get_variation_price( 'max', true );
+			}
+
 			return $data;
 		}
 
@@ -99,7 +105,7 @@ abstract class SeoIntegrationAbstract extends PluginIntegrationAbstract {
 			'html'               => false,
 			'display_type'       => 'lowest_price',
 		) );
-		$data['offers']['highPrice']  = $product->get_price();
+		$data['offers']['highPrice']  = wc_get_price_to_display( $product );
 		$data['offers']['offers']     = $this->buildOffers( $product, $pricingRule );
 
 		return $data;
@@ -117,9 +123,11 @@ abstract class SeoIntegrationAbstract extends PluginIntegrationAbstract {
 
 		$rules = $pricingRule->getRules();
 
-		// Default offer for the base price: applies from the product minimum up to the first tier.
+		// Default offer for the base price: applies from the product minimum (1 without one) up to the first tier.
+		// Every price is on the basis the shop displays, including or excluding tax, as in WooCommerce's own schema
+		// and as the tier prices below.
 		$offers = array(
-			$this->buildOffer( $product, $product->get_price(), $pricingRule->getMinimum(),
+			$this->buildOffer( $product, wc_get_price_to_display( $product ), $pricingRule->getMinimum( true ),
 				array_keys( $rules )[0] - 1 ),
 		);
 

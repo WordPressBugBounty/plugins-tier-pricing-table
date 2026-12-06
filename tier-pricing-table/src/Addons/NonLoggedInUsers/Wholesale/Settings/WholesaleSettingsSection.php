@@ -20,6 +20,15 @@ class WholesaleSettingsSection extends SectionAbstract {
 		$premium  = tpt_fs()->can_use_premium_code__premium_only();
 		$settings = array();
 
+		// the texts with placeholders, each in a statement of its own (Freemius re-prints this file for the free build
+		// and keeps only the comments that lead a statement)
+		/* translators: %s: link to Roles Management */
+		$roleText = __( 'The role approved applicants get. Create roles under %s, then set up prices for the role on products or in a global pricing rule.', 'tier-pricing-table' );
+		/* translators: %s: shortcode */
+		$pageText = __( 'The page that contains the %s shortcode. Used for the link on the login form and in e-mails.', 'tier-pricing-table' );
+		/* translators: %s: link to the Google reCAPTCHA admin console */
+		$spamText = __( 'The form already has a honeypot. For reCAPTCHA v3, create a key pair of type "Score based (v3)" in the %s and enter it here; these keys are separate from the Request a Quote keys.', 'tier-pricing-table' );
+
 		$settings[] = array(
 				'title' => __( 'Wholesale registration', 'tier-pricing-table' ),
 				'desc'  => $this->getIntro( $premium ),
@@ -44,8 +53,7 @@ class WholesaleSettingsSection extends SectionAbstract {
 				'options'  => $this->getRoleOptions(),
 				'default'  => Settings::getRole(),
 				'desc'     => sprintf(
-				/* translators: %s: link to Roles Management */
-					__( 'The role approved applicants get. Create roles under %s, then set up prices for the role on products or in a global pricing rule.', 'tier-pricing-table' ),
+					$roleText,
 					'<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=tiered_pricing_table_settings&section=advanced#roles' ) ) . '">' . esc_html__( 'Advanced → Roles Management', 'tier-pricing-table' ) . '</a>'
 				),
 				'desc_tip' => false,
@@ -70,9 +78,7 @@ class WholesaleSettingsSection extends SectionAbstract {
 				'class'   => 'wc-enhanced-select',
 				'default' => '',
 				'desc'    => sprintf(
-				/* translators: %s: shortcode */
-					__( 'The page that contains the %s shortcode. Used for the link on the login form and in e-mails.',
-						'tier-pricing-table' ),
+					$pageText,
 					'<code>[tiered_pricing_wholesale_registration]</code>'
 				),
 			),
@@ -155,8 +161,7 @@ class WholesaleSettingsSection extends SectionAbstract {
 			array(
 				'title' => __( 'Spam protection', 'tier-pricing-table' ),
 				'desc'  => sprintf(
-				/* translators: %s: link to the Google reCAPTCHA admin console */
-					__( 'The form already has a honeypot. For reCAPTCHA v3, create a key pair of type "Score based (v3)" in the %s and enter it here; these keys are separate from the Request a Quote keys.', 'tier-pricing-table' ),
+					$spamText,
 					'<a href="https://www.google.com/recaptcha/admin" target="_blank" rel="noopener">' . esc_html__( 'reCAPTCHA admin console', 'tier-pricing-table' ) . '</a>'
 				),
 				'id'    => Settings::optionId( 'section_spam' ),

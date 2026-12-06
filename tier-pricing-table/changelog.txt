@@ -1,6 +1,105 @@
-*** Tiered Pricing Table for WooCommerce: changelog before 6.0.0 ***
+*** Tiered Pricing Table for WooCommerce: changelog before 8.0.0 ***
 
-The releases from 6.0.0 on are listed in readme.txt.
+The releases from 8.0.0 on are listed in readme.txt.
+
+= 7.2.0 [2026-09-23] =
+* New: layout configurator with a live preview for the product page, shop & category pages and the cart. It is a module: switch it off to get the classic settings back.
+* New: ten design styles: table "minimal" and "savings bar", blocks "cards" and "segmented", options "plan picker", "list with savings bar" and "steps", dropdown "pill", plain text "check list" and "one line". The former table style #1 is now #6.
+* New: layout options: discount format, tier order, spacing, cell padding, discount badge colour, active tier left border.
+* New: shop & category pages: a bulk savings badge on the product image, "Where it shows", Product Collection block support, and tiers per grid item with a "+N more" link.
+* New: cart: a one-click link to the next tier in the upsell message, an optional progress bar, and a "Total savings" row.
+* Improvement: the "Show total price" options are free; the Calculations tab became the Price Calculation group on the General tab; the "nowhere" position is gone (an existing setting behaves as automatic display switched off).
+* Improvement: default cell padding for themes that leave cells unpadded, smaller badges in the compact layout, new default texts for the "You Save" badge and the upsell message.
+* Fix: no crossed-out price or "0% off" badge for a tier at the regular price; quantity ranges use the site's number format; table styles #2 and #6 tint the active row correctly; the dropdown starts on the base option; the horizontal table keeps its row count with custom columns.
+
+= 7.1.8 [2026-09-08] =
+* Fix: the Request a Quote form for variations of products with many variations, the catalog price format of variable products with SEO integrations and caching, and the "Purge cache" button while caching is disabled.
+
+= 7.1.7 [2026-09-02] =
+* New: U2Code Multicurrency integration, and Multicurrency and Product Addons settings sections.
+* New: Mix & Match settings section: tiered pricing for the products inside Mix and Match containers.
+* Improvement: settings tabs ordered consistently.
+* Fix: the maximum order quantity in the block cart (Store API); a pricing rule matching a Mix and Match container no longer re-prices the container itself.
+
+= 7.1.6 [2026-08-25] =
+* New: U2Code Product Addons integration and a redesigned integrations page.
+
+= 7.1.5 [2026-08-14] =
+* Fix: WooCommerce Subscriptions: percentage tiers were calculated from an already modified price (double-prorated first payments, wrong sign-up fees and trials), and quantity switches ignored the tiered discount.
+
+= 7.1.4 [2026-08-13] =
+* Fix: cart prices ignored the exchange rate with the WPML Multicurrency integration (regression in 7.1.3).
+
+= 7.1.3 [2026-08-09] =
+* New: WooCommerce Subscriptions and YITH Multi Currency Switcher integrations.
+* New: WPML/Polylang support for role-based and customer-based pricing on translations; global rules match translated products, categories, tags and brands.
+* Fix: two possible fatal errors (a null product in the price filter, re-calculating a manual order whose product was deleted), a 100%-off tier charged at full price in manual orders, currency switchers converting percentage tiers twice, add-on costs dropped with a currency switcher, a division-by-zero warning in the Deposits integration, and the SEO structured data offers (Rank Math, Yoast, SEOPress).
+
+= 7.1.2 [2026-08-06] =
+* Improvement: Product Bundles integration for manually created orders.
+* Fix: WPML Multicurrency rounding, double conversion after lowering the quantity below the first tier, and prices with taxes for products without tiers.
+
+= 7.1.1 [2026-07-29] =
+* Fix: front-end totals script.
+
+= 7.1.0 [2026-07-27] =
+* New: Mix & Match minimum order quantity for variable products; WooPayments Multicurrency integration.
+* Improvement: role-based and customer-based pricing on their own product tab; updated settings texts.
+
+= 7.0.1 [2026-07-20] =
+* Fix: front-end script cache issue.
+
+= 7.0.0 [2026-07-18] =
+* New: Request a Quote.
+* New: totals and "You save" for products without tiered pricing rules.
+* Improvement: dropdown accessibility.
+
+= 6.5.0 [2026-07-02] =
+* New: Product level customer based pricing.
+* New: Custom template for pricing formatting on the shop page.
+* Enhance: CSS improvements.
+
+= 6.4.1 [2026-07-01] =
+* Fix: MCE JS issue in some languages.
+* Enhance: tier labels and custom columns friendly UI.
+* Enhance: Welcome page updated.
+* Enhance: Compact layout for all pricing templates.
+* Enhance: Import/Export as a module and can be deactivated.
+
+= 6.4.0 [2026-06-21] =
+* New: 4 new styles for pricing table.
+* Enhance: custom columns work for horizontal table template.
+* Enhance: Almost everything is a module: you can disable the features you do not need.
+* Enhance: CSS is now minimized.
+* Enhance: Cart upsells work for block based cart and checkout.
+
+= 6.3.0 [2026-06-20] =
+* New: Role-based tax options.
+* Update: Translations for 10 most popular languages.
+* Update: Frontend script improvements.
+* Update: Minor improvements and fixes.
+
+= 6.2.0 [2026-06-09] =
+* New: Percentage discount for "You save" template.
+* New: Tags and Brands for global pricing rules.
+* New: Duplicate global pricing rule action.
+* Fix: Fix UI with WordPress 7.0.
+* Update: Use WordPress color theme for the plugin UI.
+* Update: Minor improvements and fixes.
+
+= 6.1.0 [2026-05-17] =
+* New: Introducing "Tools" - manage user roles and clean up tiered pricing data.
+* Update: Welcome page updated.
+* Update: Minor improvements and fixes.
+
+= 6.0.1 [2026-05-11] =
+* Fix: Showing price range caused memory leak.
+
+= 6.0.0 [2026-05-09] =
+* New: Tier labels! Create custom labels for each pricing tier.
+* New: Integration with SEOPress plugin.
+* Update: Multiple improvements and fixes.
+* Update: Minimum PHP version is 7.4.
 
 = 5.6.2 [2026-03-26] =
 * Update: Freemius SDK updated to the latest version.

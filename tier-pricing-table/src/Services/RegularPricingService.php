@@ -32,41 +32,51 @@ class RegularPricingService {
 			return;
 		}
 		
+		/**
+		 * The priority of the product price filters below. The role, customer and rule prices they put in are in the
+		 * store's currency: a currency switcher that converts the price at the same priority but was hooked earlier
+		 * (CURCY, U2Code Multicurrency) would convert the product's own price and then see it replaced unconverted.
+		 * Those integrations lower it, so the price is complete before it is converted.
+		 *
+		 * @param  int  $priority
+		 */
+		$priority = (int) apply_filters( 'tiered_pricing_table/services/regular_pricing/priority', 99 );
+
 		add_filter( 'woocommerce_product_get_regular_price', array(
 			$this,
 			'adjustRegularPrice',
-		), 99, 2 );
+		), $priority, 2 );
 		add_filter( 'woocommerce_product_get_sale_price', array(
 			$this,
 			'adjustSalePrice',
-		), 99, 2 );
-		add_filter( 'woocommerce_product_get_price', array( $this, 'adjustPrice' ), 99, 2 );
+		), $priority, 2 );
+		add_filter( 'woocommerce_product_get_price', array( $this, 'adjustPrice' ), $priority, 2 );
 		
 		// Variations
 		add_filter( 'woocommerce_product_variation_get_regular_price', array(
 			$this,
 			'adjustRegularPrice',
-		), 99, 2 );
+		), $priority, 2 );
 		add_filter( 'woocommerce_product_variation_get_sale_price', array(
 			$this,
 			'adjustSalePrice',
-		), 99, 2 );
+		), $priority, 2 );
 		add_filter( 'woocommerce_product_variation_get_price', array(
 			$this,
 			'adjustPrice',
-		), 99, 2 );
+		), $priority, 2 );
 		
 		// Variable (price range)
-		add_filter( 'woocommerce_variation_prices_price', array( $this, 'adjustPrice' ), 99, 3 );
+		add_filter( 'woocommerce_variation_prices_price', array( $this, 'adjustPrice' ), $priority, 3 );
 		// Variation
 		add_filter( 'woocommerce_variation_prices_regular_price', array(
 			$this,
 			'adjustRegularPrice',
-		), 99, 3 );
+		), $priority, 3 );
 		add_filter( 'woocommerce_variation_prices_sale_price', array(
 			$this,
 			'adjustSalePrice',
-		), 99, 3 );
+		), $priority, 3 );
 		
 		// Price caching: WooCommerce keeps a variable product's price range per role, and apart for a customer
 		// whose prices differ from their role's (named in a pricing rule, or with customer prices)

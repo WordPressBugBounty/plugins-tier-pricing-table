@@ -36,8 +36,9 @@ class QuickOrderDisplay {
 		}
 
 		if ( QuickOrderSettingsSection::isMyAccountEnabled() ) {
+			// the tab is known by its key everywhere (menu, title, content); its address can be the store's own
 			add_filter( 'woocommerce_get_query_vars', function ( $vars ) {
-				$vars[ self::ENDPOINT ] = self::ENDPOINT;
+				$vars[ self::ENDPOINT ] = QuickOrderSettingsSection::getMyAccountSlug();
 
 				return $vars;
 			} );
@@ -311,8 +312,11 @@ class QuickOrderDisplay {
 				'checkout'       => __( 'Checkout', 'tier-pricing-table' ),
 				/* translators: %s: list of SKUs */
 				'notFound'       => __( 'Not found: %s', 'tier-pricing-table' ),
+				/* translators: %s: the SKUs of products that are out of stock, separated by commas */
+				'outOfStock'     => __( 'Out of stock: %s', 'tier-pricing-table' ),
 				/* translators: %d: number of products */
 				'pasteAdded'     => __( '%d products added to the order.', 'tier-pricing-table' ),
+				'pasteAddedOne'  => __( '1 product added to the order.', 'tier-pricing-table' ),
 				'pasteEmpty'     => __( 'Paste at least one line: a SKU, then a quantity.', 'tier-pricing-table' ),
 				// translators: %s: the SKUs of the lines without a quantity.
 				'noQuantity'     => __( 'No quantity on the line, 1 added: %s', 'tier-pricing-table' ),

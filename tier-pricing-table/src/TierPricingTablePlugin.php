@@ -40,7 +40,7 @@ class TierPricingTablePlugin {
 	 */
 	private Freemius $licence;
 	
-	const VERSION = '8.4.11';
+	const VERSION = '8.5.1';
 	
 	/**
 	 * TierPricingTablePlugin constructor.
@@ -184,11 +184,36 @@ class TierPricingTablePlugin {
 	}
 	
 	/**
-	 * Load plugin translations
+	 * Load plugin translations, as load_plugin_textdomain() does: tell WordPress where the bundled files are, so it
+	 * loads them when a string is first needed (since WordPress 6.7), or load them now (before 6.7, when WordPress
+	 * loaded only what a plugin loaded itself). A language pack from WordPress.org comes first either way, see
+	 * BundledTranslations.
 	 */
 	public function loadTextDomain() {
-		$name = $this->getContainer()->getFileManager()->getPluginName();
-		load_plugin_textdomain( 'tier-pricing-table', false, $name . '/languages/' );
+		global $wp_textdomain_registry, $l10n, $wp_version;
+		
+		$path = WP_PLUGIN_DIR . '/' . $this->getContainer()->getFileManager()->getPluginName() . '/languages';
+		
+		if ( $wp_textdomain_registry instanceof \WP_Textdomain_Registry ) {
+			$wp_textdomain_registry->set_custom_path( 'tier-pricing-table', $path );
+		}
+		
+		if ( version_compare( (string) $wp_version, '6.7', '<' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, as load_plugin_textdomain() applies it
+			$locale = apply_filters( 'plugin_locale', determine_locale(), 'tier-pricing-table' );
+			$mofile = 'tier-pricing-table-' . $locale . '.mo';
+			
+			if ( ! load_textdomain( 'tier-pricing-table', WP_LANG_DIR . '/plugins/' . $mofile, $locale ) ) {
+				load_textdomain( 'tier-pricing-table', $path . '/' . $mofile, $locale );
+			}
+			
+			return;
+		}
+		
+		// a string asked for before this point left an empty entry: let WordPress try again
+		if ( isset( $l10n['tier-pricing-table'] ) && $l10n['tier-pricing-table'] instanceof \NOOP_Translations ) {
+			unset( $l10n['tier-pricing-table'] );
+		}
 	}
 	
 	/**

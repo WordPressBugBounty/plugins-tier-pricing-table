@@ -1260,6 +1260,13 @@
 				var already = target.id ? Store.find(target.id) : null;
 				var before = already ? already.qty : 0;
 
+				// the product's smallest quote quantity: the line starts there, as the product's own form does
+				var minimum = toInt(trigger.getAttribute('data-min-quantity'), 0);
+
+				if (before + qty < minimum) {
+					qty = minimum - before;
+				}
+
 				if (target.id && addLines([{id: target.id, qty: qty, parent: target.parentId}])) {
 					// a product that was already in the list: its quantities are added up, so say the new one
 					var message = before ? t('nowInList', String(before + qty)) : t('added');
@@ -1396,8 +1403,25 @@
 		fetch(config.cartUrl, {credentials: 'same-origin'}).then(function (response) {
 			return response.json();
 		}).then(function (cart) {
-			var lines = (cart && cart.items ? cart.items : []).map(function (item) {
-				return {id: toInt(item.id, 0), qty: toInt(item.quantity, 0)};
+			// the paid lines only: an offer's free items (BOGO & gifts) are not for a quote; lines of the same
+			// product (other item data) are added up, as the list keeps one line per product
+			var byId = {};
+			var lines = [];
+
+			(cart && cart.items ? cart.items : []).forEach(function (item) {
+				var bogo = item.extensions && item.extensions['tiered-pricing-bogo'];
+				var id = toInt(item.id, 0);
+
+				if ((bogo && bogo.gift) || id < 1) {
+					return;
+				}
+
+				if (byId[id]) {
+					byId[id].qty += toInt(item.quantity, 0);
+				} else {
+					byId[id] = {id: id, qty: toInt(item.quantity, 0)};
+					lines.push(byId[id]);
+				}
 			});
 
 			lines = Store.clean(lines);

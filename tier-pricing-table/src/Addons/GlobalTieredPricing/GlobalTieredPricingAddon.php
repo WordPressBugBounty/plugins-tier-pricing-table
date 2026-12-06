@@ -2,31 +2,53 @@
 
 use TierPricingTable\Settings\Settings;
 
-use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\FreeShippingBar;
-use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\MinimumsMigration;
-use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountCartService;
-use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderRulesCustomizer;
-use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderRulesSettingsSection;
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\AbstractAddon;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalRulesIndex;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
-use TierPricingTable\Addons\GlobalTieredPricing\CPT\PricingTestLinks;
 
 class GlobalTieredPricingAddon extends AbstractAddon {
 	
+	/**
+	 * The module's slug, kept from when it held every rule type (the stored on/off choice stays valid).
+	 */
+	const SLUG = 'global-tier-pricing';
+	
 	public function getName(): string {
-		return __( 'Pricing rules', 'tier-pricing-table' );
+		return __( 'Product pricing rules', 'tier-pricing-table' );
 	}
 	
 	public function __construct() {
 		parent::__construct();
 
+		GlobalPricingRule::setKindEnabled( GlobalPricingRule::KIND_PRODUCT, $this->isEnabled() );
+
 		// the cached list of rule ids follows every change of the rules, also while the module is off
 		GlobalRulesIndex::watch( GlobalTieredPricingCPT::SLUG );
-		add_action( 'update_option_' . Settings::SETTINGS_PREFIX . '_addon_' . $this->getSlug(), array( GlobalRulesIndex::class, 'clear' ) );
+		foreach ( array( $this->getSlug(), 'cart-rules', 'bogo-gifts' ) as $module ) {
+			add_action( 'update_option_' . Settings::SETTINGS_PREFIX . '_addon_' . $module, array( GlobalRulesIndex::class, 'clear' ) );
+		}
+
+		// while the BOGO & gifts module is off no offer gives anything: free lines left in a cart go, rather than turn
+		// into paid lines the customer cannot change
+		add_action( 'woocommerce_cart_loaded_from_session', function ( $cart ) {
+			if ( ! GiftLines::isActive() && $cart instanceof \WC_Cart ) {
+				GiftLines::removeAll( $cart );
+			}
+		}, 20 );
+
+		// "Order again" keeps a free line marked as one whether the module is on or not: on, the offers decide; off,
+		// the cleanup above removes it, so a once free item never comes back as a paid line
+		add_filter( 'woocommerce_order_again_cart_item_data', array( GiftLines::class, 'orderAgainItemData' ), 10, 2 );
 	}
 
+	/**
+	 * Product prices from rules: the rules screen (shared with cart rules and offers, PricingRulesCore) and the
+	 * pricing of products by the product rules in force.
+	 */
 	public function run() {
+		
+		PricingRulesCore::boot();
 		
 		// Enable pricing service
 		add_filter( 'tiered_pricing_table/services/pricing_service_enabled', '__return_true' );
@@ -36,28 +58,8 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 			return $has || (bool) GlobalRulesIndex::getIds( GlobalTieredPricingCPT::SLUG );
 		} );
 
-		new LookupService();
-		new GlobalTieredPricingCPT();
-		new PricingTestLinks();
 		new GlobalTieredPricingCartManager();
 		new PricingService();
-		
-		// order rules: a discount on the cart as an automatic coupon, and the minimum order
-		new OrderDiscountCartService();
-		new FreeShippingBar();
-		new MinimumsMigration();
-		
-		// the store-wide options of the order rules: the "Order rules settings" section, listed in the settings
-		// navigation only while it is open, reached from the rule editor and the rules list, a customizer with
-		// a live preview
-		new OrderRulesCustomizer();
-		add_filter( 'tiered_pricing_table/settings/sections', function ( $sections ) {
-			$sections[] = new OrderRulesSettingsSection();
-			
-			return $sections;
-		} );
-		
-		GlobalPricingRulesRepository::getInstance();
 		
 		add_action( 'tiered_pricing_table/admin/pricing_tab_end', array(
 			$this,
@@ -88,14 +90,24 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 	 * The rules in force right now with their priorities, as one string.
 	 */
 	public static function getActiveRulesFingerprint(): string {
-		return implode( ',', array_map( function ( GlobalPricingRule $rule ) {
-			return $rule->getId() . ':' . $rule->getPriority();
-		}, GlobalTieredPricingCPT::getGlobalRules() ) );
+		// asked for every variation price hash: worked out again only when the rules in force change
+		static $rulesSeen = null, $fingerprint = '';
+
+		$rules = GlobalTieredPricingCPT::getGlobalRules();
+
+		if ( $rules !== $rulesSeen ) {
+			$rulesSeen   = $rules;
+			$fingerprint = implode( ',', array_map( function ( GlobalPricingRule $rule ) {
+				return $rule->getId() . ':' . $rule->getPriority();
+			}, $rules ) );
+		}
+
+		return $fingerprint;
 	}
 	
 	/**
-	 * Whether a pricing rule in force names the customer among its customers or its excluded customers. Order
-	 * rules price the cart only, which is not cached.
+	 * Whether a pricing rule in force names the customer among its customers or its excluded customers. Cart
+	 * rules and offers change the cart only, which is not cached.
 	 *
 	 * @param  int  $userId
 	 * @param  GlobalPricingRule[]|null  $rules  The rules to look in; the rules in force when null.
@@ -104,9 +116,31 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 		if ( $userId < 1 ) {
 			return false;
 		}
-		
-		foreach ( null === $rules ? GlobalTieredPricingCPT::getGlobalRules() : $rules as $rule ) {
-			if ( $rule->isOrderRule() ) {
+
+		// the rules in force: the people they name, collected once while those rules stay the same
+		if ( null === $rules ) {
+			static $rulesSeen = null, $named = array();
+
+			$rules = GlobalTieredPricingCPT::getGlobalRules();
+
+			if ( $rules !== $rulesSeen ) {
+				$rulesSeen = $rules;
+				$named     = array();
+
+				foreach ( $rules as $rule ) {
+					if ( $rule->isProductRule() ) {
+						foreach ( array_merge( (array) $rule->getIncludedUsers(), (array) $rule->getExcludedUsers() ) as $id ) {
+							$named[ (int) $id ] = true;
+						}
+					}
+				}
+			}
+
+			return isset( $named[ $userId ] );
+		}
+
+		foreach ( $rules as $rule ) {
+			if ( ! $rule->isProductRule() ) {
 				continue;
 			}
 			
@@ -129,7 +163,7 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 	}
 	
 	public function getDescription(): string {
-		return __( 'Price whole categories, tags or brands at once, by role or customer, plus cart rules for order discounts and free shipping. Under WooCommerce → Pricing rules.', 'tier-pricing-table' );
+		return __( 'Price whole categories, tags or brands at once, by role or customer. Under WooCommerce → Pricing rules, next to cart rules and BOGO offers.', 'tier-pricing-table' );
 	}
 	
 	public function getIcon(): string {
@@ -137,7 +171,7 @@ class GlobalTieredPricingAddon extends AbstractAddon {
 	}
 	
 	public function getSlug(): string {
-		return 'global-tier-pricing';
+		return self::SLUG;
 	}
 
 	public function getGroup(): string {

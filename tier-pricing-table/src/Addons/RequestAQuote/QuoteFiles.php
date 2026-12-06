@@ -181,7 +181,9 @@ class QuoteFiles {
 	 * Send a request's file to a store manager. Always as a download, never shown in the browser.
 	 */
 	public static function download() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a download link for store managers: edit_post is checked below and nothing changes
 		$quoteId   = isset( $_GET['quote'] ) ? absint( $_GET['quote'] ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a download link for store managers: edit_post is checked below and nothing changes
 		$fieldName = isset( $_GET['field'] ) ? sanitize_text_field( wp_unslash( $_GET['field'] ) ) : '';
 
 		if ( ! $quoteId || QuoteRequestCPT::POST_TYPE !== get_post_type( $quoteId ) || ! current_user_can( 'edit_post', $quoteId ) ) {

@@ -37,7 +37,7 @@ class ReactivateAction {
 	}
 
 	public function handle(): bool {
-		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( $_GET['_wpnonce'] ) : false;
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : false;
 
 		if ( wp_verify_nonce( $nonce, self::ACTION ) ) {
 			$ruleId = isset( $_GET['rule_id'] ) ? intval( $_GET['rule_id'] ) : false;

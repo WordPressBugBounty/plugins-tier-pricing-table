@@ -58,7 +58,7 @@ class QuickOrderSettings {
 			update_option( 'woocommerce_queue_flush_rewrite_rules', 'yes' );
 		};
 
-		foreach ( array( 'my_account', 'enabled' ) as $option ) {
+		foreach ( array( 'my_account', 'my_account_slug', 'enabled' ) as $option ) {
 			add_action( 'update_option_' . QuickOrderSettingsSection::getOptionID( $option ), $flush );
 			add_action( 'add_option_' . QuickOrderSettingsSection::getOptionID( $option ), $flush );
 		}

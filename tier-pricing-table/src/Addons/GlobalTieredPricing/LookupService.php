@@ -30,7 +30,8 @@ class LookupService {
 			wp_send_json( array() );
 		}
 
-		$term = isset( $_GET['term'] ) ? sanitize_text_field( $_GET['term'] ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search for a select field; the capability is checked above
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : false;
 
 		if ( $term ) {
 			$wp_user_query = new WP_User_Query(
@@ -75,7 +76,8 @@ class LookupService {
 			wp_send_json( array() );
 		}
 
-		$term = isset( $_GET['term'] ) ? sanitize_text_field( $_GET['term'] ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search for a select field; the capability is checked above
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : false;
 
 		if ( $term ) {
 			$args = array(
@@ -111,7 +113,8 @@ class LookupService {
 			wp_send_json( array() );
 		}
 
-		$term = isset( $_GET['term'] ) ? sanitize_text_field( $_GET['term'] ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search for a select field; the capability is checked above
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : false;
 
 		if ( $term ) {
 			$args = array(
@@ -147,7 +150,8 @@ class LookupService {
 			wp_send_json( array() );
 		}
 
-		$term = isset( $_GET['term'] ) ? sanitize_text_field( $_GET['term'] ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search for a select field; the capability is checked above
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : false;
 
 		if ( $term ) {
 			if ( taxonomy_exists( 'product_brand' ) ) {
@@ -189,6 +193,7 @@ class LookupService {
 			wp_send_json( array() );
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search for a select field; the capability is checked above
 		$search     = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
 		$taxonomies = array_values( array_filter( wc_get_attribute_taxonomy_names(), 'taxonomy_exists' ) );
 

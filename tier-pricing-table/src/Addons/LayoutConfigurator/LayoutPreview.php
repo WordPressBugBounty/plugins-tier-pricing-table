@@ -178,10 +178,17 @@ class LayoutPreview {
 	 * and .summary) so theme rules written for WooCommerce product pages apply.
 	 */
 	public function getDocument( string $fragment ): string {
-		$links = '';
-		foreach ( $this->getStylesheetURLs() as $url ) {
-			$links .= '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
+		// the frame is a document of its own: its stylesheets are printed by a WP_Styles instance of its own, so
+		// nothing the admin screen enqueued ends up in it
+		$styles = new \WP_Styles();
+		foreach ( $this->getStylesheetURLs() as $index => $url ) {
+			$styles->add( 'tpt-layout-preview-' . $index, $url, array(), null );
+			$styles->enqueue( 'tpt-layout-preview-' . $index );
 		}
+
+		ob_start();
+		$styles->do_items();
+		$links = (string) ob_get_clean();
 
 		return '<!doctype html><html><head><meta charset="utf-8">' . $links
 		       . '<style>html,body{margin:0;background:#fff}body{padding:16px}.tpt-preview-note{margin:0;color:#646970}</style></head>'

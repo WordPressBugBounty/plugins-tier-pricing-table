@@ -43,11 +43,11 @@ class TPTSwitchOption {
 		}
 
 		if ( ! isset( $value['on_label'] ) ) {
-			$value['on_label'] = __( 'On', 'role-and-customer-based-pricing-for-woocommerce' );
+			$value['on_label'] = __( 'On', 'tier-pricing-table' );
 		}
 
 		if ( ! isset( $value['off_label'] ) ) {
-			$value['off_label'] = __( 'Off', 'role-and-customer-based-pricing-for-woocommerce' );
+			$value['off_label'] = __( 'Off', 'tier-pricing-table' );
 		}
 		if ( ! isset( $value['desc'] ) ) {
 			$value['desc'] = '';

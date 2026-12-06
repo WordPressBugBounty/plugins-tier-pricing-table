@@ -9,6 +9,7 @@ use TierPricingTable\Addons\RequestAQuote\QuoteFiles;
 use TierPricingTable\Addons\RequestAQuote\QuoteList\QuoteListService;
 use TierPricingTable\Addons\RequestAQuote\QuoteList\QuoteListSettings;
 use TierPricingTable\PriceManager;
+use TierPricingTable\Services\ProductAccess;
 use WP_REST_Controller;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -232,7 +233,9 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
             $productId = ( isset( $params['product_id'] ) ? intval( $params['product_id'] ) : 0 );
             $form = RequestQuoteForm::get( $formId );
             $product = wc_get_product( $productId );
-            if ( !$product || !$form ) {
+            // a product the visitor may not see (a draft, a private product, one hidden from their role) is answered
+            // like a missing one, so the answer does not tell which product IDs exist
+            if ( !$product || !$form || !ProductAccess::canView( $product ) ) {
                 return new WP_Error('invalid_data', __( 'Form ID or Product ID is missing.', 'tier-pricing-table' ), array(
                     'status' => 400,
                 ));
@@ -309,11 +312,13 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         // until every other field is valid.
         // a list has a quantity per line, so the form's quantity field is not part of it
         $quantityMinimum = ( $isList ? 1 : RequestQuoteForm::getQuantityMinimumFor( $form, $productId ) );
+        $quantityMaximum = ( $isList ? QuoteListService::MAX_QUANTITY : self::getQuantityMaximumFor( $productId, $quantityMinimum ) );
         $customFields = $this->readFields(
             $form,
             $params,
             $isList,
-            $quantityMinimum
+            $quantityMinimum,
+            $quantityMaximum
         );
         if ( is_wp_error( $customFields ) ) {
             return $customFields;
@@ -346,12 +351,14 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         if ( $isList ) {
             $quote->setItems( $listItems );
             $more = count( $listItems ) - 1;
-            $title = ( $more ? sprintf( _n(
+            // translators: 1: the first product's name, 2: how many other products.
+            $moreText = _n(
                 '%1$s and %2$d more product',
                 '%1$s and %2$d more products',
                 $more,
                 'tier-pricing-table'
-            ), $listItems[0]['name'], $more ) : $listItems[0]['name'] );
+            );
+            $title = ( $more ? sprintf( $moreText, $listItems[0]['name'], $more ) : $listItems[0]['name'] );
             // translators: 1: Product name, 2: Date.
             $quote->setTitle( sprintf( __( '%1$s - %2$s', 'tier-pricing-table' ), $title, wp_date( 'Y-m-d H:i:s' ) ) );
             $content = "Quote Request for Products:\n";
@@ -407,6 +414,16 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
     }
 
     /**
+     * The largest quantity a quote for one product can ask for: the product's maximum order quantity when it has one,
+     * else the most a quote list line can ask for. An order maximum below the quote minimum is not used: such a
+     * product is quoted above what can be ordered, and no quantity would be left.
+     */
+    protected static function getQuantityMaximumFor( int $productId, int $minimum ) : int {
+        $maximum = (int) (PriceManager::getPricingRule( $productId )->data['maximum_quantity'] ?? 0);
+        return ( $maximum >= $minimum ? $maximum : max( QuoteListService::MAX_QUANTITY, $minimum ) );
+    }
+
+    /**
      * A variable product a customer could buy a variation of.
      */
     protected static function hasVariationsToChoose( \WC_Product $product ) : bool {
@@ -435,7 +452,8 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
         RequestQuoteForm $form,
         array $params,
         bool $skipQuantity = false,
-        int $quantityMinimum = 1
+        int $quantityMinimum = 1,
+        int $quantityMaximum = QuoteListService::MAX_QUANTITY
     ) {
         $fields = array();
         $errors = array();
@@ -513,6 +531,12 @@ class SubmitQuoteEndpoint extends WP_REST_Controller {
                         if ( (int) $value < $quantityMinimum ) {
                             // translators: 1: field title, 2: the smallest quantity a quote can be requested for.
                             $errors[$name] = sprintf( __( '%1$s needs to be at least %2$d.', 'tier-pricing-table' ), $label, $quantityMinimum );
+                            continue 2;
+                        }
+                        if ( (int) $value > $quantityMaximum ) {
+                            // translators: 1: field title, 2: the largest quantity a quote can be requested for.
+                            $tooMany = __( '%1$s can be at most %2$d.', 'tier-pricing-table' );
+                            $errors[$name] = sprintf( $tooMany, $label, $quantityMaximum );
                             continue 2;
                         }
                         $value = (string) (int) $value;

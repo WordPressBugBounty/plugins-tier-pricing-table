@@ -53,6 +53,7 @@ class ActivationNotification extends Notification {
 			return false;
 		}
 		
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin screen is open, read-only
 		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 		
 		if ( WelcomePage::PAGE_SLUG === $page ) {

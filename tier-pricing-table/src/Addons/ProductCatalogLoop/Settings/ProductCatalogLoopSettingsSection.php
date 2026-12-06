@@ -439,6 +439,7 @@ class ProductCatalogLoopSettingsSection extends SectionAbstract {
 			array(
 				'title'        => __( 'Option template', 'tier-pricing-table' ),
 				'id'           => self::getOptionID( 'options_option_text' ),
+				// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 				'default'      => __( '<strong>Buy {tp_quantity} pieces and save {tp_rounded_discount}%</strong>',
 					'tier-pricing-table' ),
 				'placeholders' => array(
@@ -458,6 +459,7 @@ class ProductCatalogLoopSettingsSection extends SectionAbstract {
 			array(
 				'title'        => __( '"No discount" option template', 'tier-pricing-table' ),
 				'id'           => self::getOptionID( 'options_default_option_text' ),
+				// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 				'default'      => __( '<strong>Buy {tp_quantity} pieces</strong>', 'tier-pricing-table' ),
 				'placeholders' => array(
 					'tp_quantity',
@@ -467,6 +469,7 @@ class ProductCatalogLoopSettingsSection extends SectionAbstract {
 			array(
 				'title'        => __( 'Template', 'tier-pricing-table' ),
 				'id'           => self::getOptionID( 'plain_text_template' ),
+				// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 				'default'      => __( '<strong>Buy {tp_quantity} pieces for {tp_price} each and save {tp_rounded_discount}%</strong>',
 					'tier-pricing-table' ),
 				'placeholders' => array(
@@ -489,6 +492,7 @@ class ProductCatalogLoopSettingsSection extends SectionAbstract {
 			array(
 				'title'        => __( '"No discount" template', 'tier-pricing-table' ),
 				'id'           => self::getOptionID( 'plain_text_first_tier_template' ),
+				// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 				'default'      => __( '<strong>Buy {tp_quantity} pieces for {tp_price} each</strong>',
 					'tier-pricing-table' ),
 				'placeholders' => array(

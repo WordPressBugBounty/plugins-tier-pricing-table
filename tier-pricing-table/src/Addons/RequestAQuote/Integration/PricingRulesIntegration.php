@@ -242,7 +242,7 @@ class PricingRulesIntegration {
 				}
 			</style>
 			<div class="tpt-global-pricing-title">
-				<?php esc_html_e( 'Request a Quote', 'tiered-pricing-table' ); ?>
+				<?php esc_html_e( 'Request a Quote', 'tier-pricing-table' ); ?>
 			</div>
 			<?php
 			$this->renderSelectField( $currentFormId, $entityId, $role, $loop, $prefix, $inherited );
@@ -641,6 +641,7 @@ class PricingRulesIntegration {
 
 	private function saveMeta( $postId ) {
 		$prefix = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- a product or rule save: WooCommerce or the rule form verified the nonce
 		if ( isset( $_POST['product-type'] ) && 'variable' === $_POST['product-type'] ) {
 			$prefix = '_variable';
 		}

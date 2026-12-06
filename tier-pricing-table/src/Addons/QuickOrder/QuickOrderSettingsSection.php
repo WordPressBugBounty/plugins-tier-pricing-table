@@ -290,10 +290,56 @@ class QuickOrderSettingsSection extends SectionAbstract {
 		return self::isEnabled() && 'yes' === self::get( 'my_account', 'no' ) && QuickOrderForms::exists( self::getStoredMyAccountFormId() );
 	}
 
+	/**
+	 * Out-of-stock products stay in the form (greyed out, not orderable) unless the store hides them from its
+	 * catalog (WooCommerce → Settings → Products → Inventory).
+	 */
+	public static function showsOutOfStock(): bool {
+		return 'yes' !== get_option( 'woocommerce_hide_out_of_stock_items', 'no' );
+	}
+
 	public static function getMyAccountTitle(): string {
 		$title = trim( (string) self::get( 'my_account_title', '' ) );
 
 		return '' !== $title ? $title : __( 'Quick order', 'tier-pricing-table' );
+	}
+
+	/**
+	 * The tab's address in My Account (my-account/<slug>/): "quick-order" unless the store chose another, in its own
+	 * language for example.
+	 */
+	public static function getMyAccountSlug(): string {
+		// read as saved: WooCommerce's list of addresses (checked on save) asks for this one
+		$slug = sanitize_title( (string) self::get( 'my_account_slug', '' ) );
+
+		return '' !== $slug ? $slug : QuickOrderDisplay::ENDPOINT;
+	}
+
+	/**
+	 * A slug as WooCommerce writes its own My Account addresses. One that another My Account page uses keeps the saved
+	 * slug; an empty one is the default.
+	 */
+	public static function sanitizeMyAccountSlug( string $value ): string {
+		$slug = function_exists( 'wc_sanitize_endpoint_slug' ) ? wc_sanitize_endpoint_slug( $value ) : sanitize_title( $value );
+
+		if ( '' !== $slug && in_array( $slug, self::getTakenAccountSlugs(), true ) ) {
+			return sanitize_title( (string) self::get( 'my_account_slug', '' ) );
+		}
+
+		return QuickOrderDisplay::ENDPOINT === $slug ? '' : $slug;
+	}
+
+	/**
+	 * The addresses of WooCommerce's (and other plugins') My Account pages and actions, which the tab cannot take.
+	 *
+	 * @return string[]
+	 */
+	public static function getTakenAccountSlugs(): array {
+		$vars = function_exists( 'WC' ) && WC()->query ? WC()->query->get_query_vars() : array();
+
+		unset( $vars[ QuickOrderDisplay::ENDPOINT ] );
+
+		return array_values( array_filter( array_map( 'strval', $vars ) ) );
 	}
 
 	/**

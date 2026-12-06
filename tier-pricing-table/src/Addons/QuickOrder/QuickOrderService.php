@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\QuickOrder;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\NonLoggedInUsers\GuestScope;
 use TierPricingTable\CalculationLogic;
 use TierPricingTable\PriceManager;
@@ -24,6 +25,11 @@ class QuickOrderService {
 
 	// a SKU shared by many variations lists a few of them, then the product itself
 	const SEARCH_VARIATIONS_PER_PRODUCT = 5;
+
+	/**
+	 * Out-of-stock results, after the ones that can be ordered (an exact SKU is not counted: it always shows).
+	 */
+	const SEARCH_OUT_OF_STOCK_LIMIT = 5;
 
 	/**
 	 * Quantities already in the cart by count key (see getCountKey()).
@@ -162,12 +168,17 @@ class QuickOrderService {
 			return array( $a['score'], $a['order'] ) <=> array( $b['score'], $b['order'] );
 		} );
 
-		$entries    = array();
-		$products   = array();
-		$variations = array();
+		// Out-of-stock results (a store that shows them) come after the ones that can be ordered, a few at most, so they
+		// never push those out; an exact SKU keeps its place first (Enter on it adds nothing, it says "Out of stock").
+		$entries     = array();
+		$products    = array();
+		$variations  = array();
+		$orderable   = 0;
+		$outOfStock  = 0;
+		$position    = 0;
 
 		foreach ( $matches as $match ) {
-			if ( count( $entries ) >= self::SEARCH_LIMIT ) {
+			if ( $orderable >= self::SEARCH_LIMIT ) {
 				break;
 			}
 
@@ -205,10 +216,50 @@ class QuickOrderService {
 				$entry['selected'] = $variationId;
 			}
 
-			$entries[ $key ] = $entry;
+			$available = $this->isEntryAvailable( $entry );
+			$exact     = 0 === $match['score'];
+
+			if ( ! $available && ! $exact ) {
+				if ( $outOfStock >= self::SEARCH_OUT_OF_STOCK_LIMIT ) {
+					continue;
+				}
+
+				$outOfStock ++;
+			} elseif ( $available ) {
+				$orderable ++;
+			}
+
+			$entries[ $key ] = array(
+				'entry' => $entry,
+				'rank'  => array( $exact ? 0 : 1, $available ? 0 : 1, $position ++ ),
+			);
 		}
 
-		return array_values( $entries );
+		uasort( $entries, function ( $a, $b ) {
+			return $a['rank'] <=> $b['rank'];
+		} );
+
+		return array_slice( array_values( array_column( $entries, 'entry' ) ), 0, self::SEARCH_LIMIT );
+	}
+
+	/**
+	 * Whether a result can be added: a product in stock, the variation it names in stock, or a variable product with an
+	 * option in stock (entries without the flag predate it and can).
+	 */
+	protected function isEntryAvailable( array $entry ): bool {
+		$available = function ( $item ) {
+			return is_array( $item ) && false !== ( $item['available'] ?? true );
+		};
+
+		if ( 'variable' !== ( $entry['type'] ?? '' ) ) {
+			return $available( $entry );
+		}
+
+		if ( ! empty( $entry['selected'] ) ) {
+			return $available( $this->findEntryVariation( $entry, (int) $entry['selected'] ) );
+		}
+
+		return (bool) array_filter( $entry['variations'] ?? array(), $available );
 	}
 
 	protected function findEntryVariation( array $entry, int $variationId ): ?array {
@@ -360,8 +411,9 @@ class QuickOrderService {
 		$scope = $this->getProductScope();
 
 		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS === $scope ) {
-			// no product chosen yet: an empty sheet, never every product
-			$args['include'] = QuickOrderSettingsSection::getProducts() ?: array( 0 );
+			// no product chosen yet: an empty sheet, never every product; a chosen variation is listed through its
+			// product (the sheet asks for products only)
+			$args['include'] = $this->getChosenProductIds() ?: array( 0 );
 		} elseif ( QuickOrderSettingsSection::PRODUCT_SCOPE_CATEGORIES === $scope ) {
 			$slugs = $this->getScopeCategorySlugs();
 
@@ -460,6 +512,11 @@ class QuickOrderService {
 
 		// A variation is offered through its product, with that variation chosen.
 		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
+			// a variation the form does not cover (not chosen while others of its product are) is not offered
+			if ( ! $this->isVariationInScope( $product->get_id(), $product->get_parent_id() ) ) {
+				return null;
+			}
+
 			$parent = wc_get_product( $product->get_parent_id() );
 			$entry  = $parent ? $this->getEntry( $parent ) : null;
 
@@ -486,7 +543,12 @@ class QuickOrderService {
 		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariableProductTypes() ) ) {
 			$variations = array();
 
-			foreach ( array_slice( $product->get_children(), 0, self::VARIATIONS_LIMIT ) as $variationId ) {
+			// the variations the form covers (all of them, or the chosen ones), before the limit
+			$children = array_values( array_filter( array_map( 'intval', $product->get_children() ), function ( $variationId ) use ( $product ) {
+				return $this->isVariationInScope( $variationId, $product->get_id() );
+			} ) );
+
+			foreach ( array_slice( $children, 0, self::VARIATIONS_LIMIT ) as $variationId ) {
 				$variation = wc_get_product( $variationId );
 				$item      = $variation ? $this->getItem( $variation ) : null;
 
@@ -529,11 +591,14 @@ class QuickOrderService {
 	}
 
 	/**
-	 * One orderable product or variation: its display prices for this customer at every tier, and its limits.
+	 * One orderable product or variation: its display prices for this customer at every tier, and its limits. An
+	 * out-of-stock one the store shows is an item too, marked not available (listed greyed out, never ordered).
 	 */
 	public function getItem( WC_Product $product ): ?array {
 
-		if ( ! $this->isOrderable( $product ) ) {
+		$available = $this->isOrderable( $product );
+
+		if ( ! $available && ! $this->isShownOutOfStock( $product ) ) {
 			return null;
 		}
 
@@ -571,6 +636,7 @@ class QuickOrderService {
 			'url'        => $product->get_permalink(),
 			'image'      => $this->getImage( $product ),
 			'stock'      => wp_strip_all_tags( wc_get_stock_html( $product ) ),
+			'available'  => $available,
 			'min'        => $min,
 			'max'        => $max,
 			'step'       => $step,
@@ -729,26 +795,41 @@ class QuickOrderService {
 	 * An item the form may price and add: a listable simple product, or an enabled variation of a listable one.
 	 */
 	public function isOrderable( WC_Product $product ): bool {
+		return $this->isOfferable( $product ) && $product->is_in_stock();
+	}
+
+	/**
+	 * An item out of stock that the form still lists (greyed out), because the store shows out-of-stock products.
+	 */
+	public function isShownOutOfStock( WC_Product $product ): bool {
+		return QuickOrderSettingsSection::showsOutOfStock() && ! $product->is_in_stock() && $this->isOfferable( $product );
+	}
+
+	/**
+	 * Everything an orderable item needs but stock: listable (a variation: of a listable product, visible and in the
+	 * form's scope), for sale and with a price.
+	 */
+	protected function isOfferable( WC_Product $product ): bool {
 
 		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
 			$parent = wc_get_product( $product->get_parent_id() );
 
-			if ( ! $parent || ! $this->isListable( $parent ) || ! $product->variation_is_visible() ) {
+			if ( ! $parent || ! $this->isListable( $parent ) || ! $product->variation_is_visible() || ! $this->isVariationInScope( $product->get_id(), $parent->get_id() ) ) {
 				return false;
 			}
 		} elseif ( ! $this->isListable( $product ) ) {
 			return false;
 		}
 
-		return $product->is_purchasable() && '' !== (string) $product->get_price() && $product->is_in_stock();
+		return $product->is_purchasable() && '' !== (string) $product->get_price();
 	}
 
 	public function isInScope( int $productId ): bool {
 		$scope = $this->getProductScope();
 
-		// chosen products: only those (none chosen: none)
+		// chosen products: only those, and the products of chosen variations (none chosen: none)
 		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS === $scope ) {
-			return in_array( $productId, QuickOrderSettingsSection::getProducts(), true );
+			return in_array( $productId, $this->getChosenProductIds(), true );
 		}
 
 		$categories = $this->getScopeCategories();
@@ -761,29 +842,108 @@ class QuickOrderService {
 	}
 
 	/**
-	 * The chosen products and their variations (a variation is found by its own SKU).
+	 * What a form for chosen products searches: the chosen products with all their variations, and the chosen
+	 * variations with their products (a variation is found by its own SKU, a product by its name).
 	 *
 	 * @return int[]
 	 */
 	protected function getScopeProductIdsWithVariations(): array {
-		$ids = QuickOrderSettingsSection::getProducts();
+		$chosen = $this->getChosen();
 
-		if ( ! $ids ) {
+		if ( ! $chosen['products'] && ! $chosen['variations'] ) {
 			return array();
 		}
 
 		// every variation of the chosen products in one query (not one product load per chosen product)
-		$variations = get_posts( array(
+		$variations = $chosen['products'] ? get_posts( array(
 			'post_type'        => 'product_variation',
 			'post_status'      => array( 'publish', 'private' ),
-			'post_parent__in'  => $ids,
+			'post_parent__in'  => $chosen['products'],
 			'fields'           => 'ids',
 			'posts_per_page'   => -1,
 			'no_found_rows'    => true,
-			'suppress_filters' => true,
-		) );
+		) ) : array();
 
-		return array_values( array_unique( array_merge( $ids, array_map( 'intval', $variations ) ) ) );
+		return array_values( array_unique( array_merge(
+			$this->getChosenProductIds(),
+			array_map( 'intval', $variations ),
+			array_merge( array(), ...array_values( $chosen['variations'] ) )
+		) ) );
+	}
+
+	/**
+	 * The products a form for chosen products lists: the chosen products and the products of chosen variations.
+	 *
+	 * @return int[]
+	 */
+	protected function getChosenProductIds(): array {
+		$chosen = $this->getChosen();
+
+		return array_values( array_unique( array_merge( $chosen['products'], array_keys( $chosen['variations'] ) ) ) );
+	}
+
+	/**
+	 * Whether the form covers a variation: every variation of a product it covers, unless it is a form for chosen
+	 * products where only some variations of that product were chosen (and not the product itself).
+	 */
+	public function isVariationInScope( int $variationId, int $parentId ): bool {
+		if ( QuickOrderSettingsSection::PRODUCT_SCOPE_PRODUCTS !== $this->getProductScope() ) {
+			return true;
+		}
+
+		$chosen = $this->getChosen();
+
+		if ( in_array( $parentId, $chosen['products'], true ) ) {
+			return true;
+		}
+
+		return in_array( $variationId, $chosen['variations'][ $parentId ] ?? array(), true );
+	}
+
+	/**
+	 * The chosen list split into products and variations (by product), read once per list: forms with other lists
+	 * (several forms on one page) get their own.
+	 *
+	 * @return array{products: int[], variations: array<int, int[]>}
+	 */
+	protected function getChosen(): array {
+		static $known = array();
+
+		$ids = QuickOrderSettingsSection::getProducts();
+		$key = implode( ',', $ids );
+
+		if ( isset( $known[ $key ] ) ) {
+			return $known[ $key ];
+		}
+
+		$chosen = array( 'products' => $ids, 'variations' => array() );
+
+		if ( $ids ) {
+			// the variations among the chosen ids, with their products, in one query
+			$parents = get_posts( array(
+				'post_type'        => 'product_variation',
+				'post_status'      => array( 'publish', 'private' ),
+				'post__in'         => $ids,
+				'fields'           => 'id=>parent',
+				'posts_per_page'   => -1,
+				'no_found_rows'    => true,
+			) );
+
+			// WordPress answers "id=>parent" as a map of ids to parent ids
+			foreach ( (array) $parents as $postId => $parent ) {
+				$variationId = (int) ( is_object( $parent ) ? $parent->ID : $postId );
+				$parentId    = (int) ( is_object( $parent ) ? $parent->post_parent : $parent );
+
+				if ( $variationId && $parentId ) {
+					$chosen['variations'][ $parentId ][] = $variationId;
+				}
+			}
+
+			$variationIds       = array_merge( array(), ...array_values( $chosen['variations'] ) );
+			$chosen['products'] = array_values( array_diff( $ids, $variationIds ) );
+		}
+
+		return $known[ $key ] = $chosen;
 	}
 
 	/**
@@ -876,7 +1036,7 @@ class QuickOrderService {
 
 			if ( function_exists( 'WC' ) && WC()->cart ) {
 				foreach ( WC()->cart->get_cart_contents() as $cartItem ) {
-					if ( empty( $cartItem['data'] ) || ! $cartItem['data'] instanceof WC_Product ) {
+					if ( empty( $cartItem['data'] ) || ! $cartItem['data'] instanceof WC_Product || GiftLines::isGift( $cartItem ) ) {
 						continue;
 					}
 

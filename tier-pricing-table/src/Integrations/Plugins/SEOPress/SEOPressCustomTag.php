@@ -25,13 +25,13 @@ abstract class SEOPressCustomTag implements GetTagValue {
 			return '';
 		}
 		
-		return FormatPriceManager::getFormattedPrice( $product, array(
+		return SEOPress::withCurrency( FormatPriceManager::getFormattedPrice( $product, array(
 			'for_display'        => true,
 			'with_suffix'        => false,
 			'with_default_price' => true,
 			'with_lowest_prefix' => false,
 			'html'               => false,
 			'display_type'       => $type,
-		) );
+		) ) );
 	}
 }

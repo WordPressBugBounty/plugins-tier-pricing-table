@@ -4,6 +4,19 @@ use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Core\ServiceContainerTrait;
 
 abstract class FormTab {
+	
+	/**
+	 * What WooCommerce's help tip may contain when it is escaped with wp_kses(): the icon keeps its tabindex
+	 * (wp_kses_post() would drop it), so the tip still opens from the keyboard.
+	 */
+	const HELP_TIP_HTML = array(
+		'span' => array(
+			'class'      => true,
+			'tabindex'   => true,
+			'aria-label' => true,
+			'data-tip'   => true,
+		),
+	);
 
 	use ServiceContainerTrait;
 
@@ -29,12 +42,14 @@ abstract class FormTab {
 	abstract public function render( GlobalPricingRule $pricingRule );
 
 	/**
-	 * The rule types the tab belongs to: "product" (prices per product) and/or "order" (order-total discount).
+	 * The rule types the tab belongs to: "product" (prices per product), "order" (cart rules) and/or "bogo"
+	 * (offers). Tabs that do not say belong to product prices and cart rules, as before offers existed; a tab of
+	 * an offer names the type.
 	 *
 	 * @return string[]
 	 */
 	public function getKinds(): array {
-		return GlobalPricingRule::getKinds();
+		return array( GlobalPricingRule::KIND_PRODUCT, GlobalPricingRule::KIND_ORDER );
 	}
 
 	/**
@@ -50,7 +65,7 @@ abstract class FormTab {
 		<div class="tiered-pricing-form-block">
 			<label for="tpt_tiered_pricing_type">
 				<?php echo esc_html( $args['title'] ); ?>
-				<?php if ( $args['description'] && $args['desc_tip'] ) { echo wc_help_tip( $args['description'] ); } ?>
+				<?php if ( $args['description'] && $args['desc_tip'] ) { echo wp_kses( wc_help_tip( $args['description'] ), self::HELP_TIP_HTML ); } ?>
 			</label>
 			<div style="min-height: 25px">
 				<?php if ( $inline ) : ?>
@@ -147,7 +162,7 @@ abstract class FormTab {
 			<?php echo esc_attr( $sectionTitle ); ?>
 			<?php
 				if ( $args['description'] ) {
-					echo wc_help_tip( $args['description'] );
+					echo wp_kses( wc_help_tip( $args['description'] ), self::HELP_TIP_HTML );
 				}
 
 				if ( $args['only_for_premium'] && ! tpt_fs()->can_use_premium_code() ) {
@@ -276,7 +291,7 @@ abstract class FormTab {
 
 			<?php if ( $args['description'] ) : ?>
 				<?php if ( $args['desc_tip'] ) : ?>
-					<?php echo wp_kses_post( wc_help_tip( $args['description'] ) ); ?>
+					<?php echo wp_kses( wc_help_tip( $args['description'] ), self::HELP_TIP_HTML ); ?>
 				<?php elseif ( is_callable( $args['description'] ) ): ?>
 					<?php call_user_func( $args['description'] ); ?>
 				<?php else : ?>

@@ -177,6 +177,7 @@ class GeneralSection extends SectionAbstract {
 	}
 	
 	public static function getOptionText() {
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$default = __( '<strong>Buy {tp_quantity} pieces and save {tp_rounded_discount}%</strong>',
 			'tier-pricing-table' );
 		
@@ -184,6 +185,7 @@ class GeneralSection extends SectionAbstract {
 	}
 	
 	public static function getPlainTextTemplate() {
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$default = __( '<strong>Buy {tp_quantity} pieces for {tp_price} each and save {tp_rounded_discount}%</strong>',
 			'tier-pricing-table' );
 		
@@ -191,6 +193,7 @@ class GeneralSection extends SectionAbstract {
 	}
 	
 	public static function getPlainTextFirstTierTemplate() {
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$default = __( '<strong>Buy {tp_quantity} pieces for {tp_price}</strong>', 'tier-pricing-table' );
 		
 		return ServiceContainer::getInstance()->getSettings()->get( 'plain_text_first_tier_template', $default );
@@ -208,6 +211,7 @@ class GeneralSection extends SectionAbstract {
 	}
 	
 	public static function getDefaultOptionText() {
+		// phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings -- the default text of a layout the store owner edits, markup included
 		$default = __( '<strong>Buy {tp_quantity} pieces</strong>', 'tier-pricing-table' );
 		
 		return ServiceContainer::getInstance()->getSettings()->get( 'options_default_option_text', $default );

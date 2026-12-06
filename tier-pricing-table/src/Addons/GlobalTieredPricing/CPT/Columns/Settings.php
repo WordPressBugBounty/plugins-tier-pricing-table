@@ -20,6 +20,12 @@ class Settings {
 			return;
 		}
 
+		if ( $rule->isBogoRule() ) {
+			$this->renderOffer( $rule );
+
+			return;
+		}
+
 		$settings = $rule->getSettings();
 		$labels   = array(
 			'prefer-product'            => __( 'product kept', 'tier-pricing-table' ),
@@ -62,6 +68,32 @@ class Settings {
 		if ( '' !== $rule->getOrderLabel() ) {
 			/* translators: %s: the discount line label */
 			$tags[] = array( sprintf( __( 'Label: %s', 'tier-pricing-table' ), $rule->getOrderLabel() ), __( 'The discount line in the cart, at checkout and in e-mails.', 'tier-pricing-table' ) );
+		}
+
+		if ( ! $tags ) {
+			echo '<span class="tpt-rules-list__muted">' . esc_html__( 'Default', 'tier-pricing-table' ) . '</span>';
+
+			return;
+		}
+
+		foreach ( $tags as $tag ) {
+			self::renderTag( $tag[0], $tag[1] );
+		}
+	}
+
+	/**
+	 * An offer's settings that differ from the defaults (the progress message on, the label that describes the offer).
+	 */
+	protected function renderOffer( GlobalPricingRule $rule ) {
+		$tags = array();
+
+		if ( ! $rule->isBogoProgressEnabled() ) {
+			$tags[] = array( __( 'No progress message', 'tier-pricing-table' ), __( 'The cart does not tell the customer what is left to get the free items.', 'tier-pricing-table' ) );
+		}
+
+		if ( '' !== $rule->getBogoLabel() ) {
+			/* translators: %s: the free line label */
+			$tags[] = array( sprintf( __( 'Label: %s', 'tier-pricing-table' ), $rule->getBogoLabel() ), __( 'Shown under the free item in the cart, at checkout and in e-mails.', 'tier-pricing-table' ) );
 		}
 
 		if ( ! $tags ) {

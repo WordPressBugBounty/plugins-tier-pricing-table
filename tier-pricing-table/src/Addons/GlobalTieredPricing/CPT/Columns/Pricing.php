@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing\CPT\Columns;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\BogoSummary;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscount;
 use Exception;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
@@ -34,6 +35,12 @@ class Pricing {
 			return;
 		}
 
+		if ( $rule->isBogoRule() ) {
+			$this->renderOffer( $rule );
+
+			return;
+		}
+
 		$this->renderBasePrice( $rule );
 		$this->renderTiers( $rule );
 		$this->renderQuantityLimits( $rule );
@@ -61,7 +68,7 @@ class Pricing {
 
 		if ( $rule->hasOrderFreeShipping() ) {
 			if ( 'always' === $rule->getOrderFreeShipping() ) {
-				$chip = __( '<b>always</b>', 'tier-pricing-table' );
+				$chip = '<b>' . __( 'always', 'tier-pricing-table' ) . '</b>';
 			} else {
 				$from = 'quantity' === $rule->getOrderFreeShipping()
 					? esc_html( OrderDiscount::formatThreshold( (float) $rule->getOrderFreeShippingFrom(), true ) )
@@ -106,6 +113,49 @@ class Pricing {
 				<tr>
 					<td><?php echo $items ? esc_html( number_format_i18n( (int) ceil( $tier['from'] ) ) ) : wp_kses_post( wc_price( $tier['from'] ) ); ?>+</td>
 					<td class="is-tier"><?php echo $percentage ? esc_html( OrderDiscount::formatDiscount( (float) $tier['discount'], true ) ) : wp_kses_post( wc_price( $tier['discount'] ) ); ?></td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+	}
+
+	/**
+	 * An offer: what it gives, in words, or its gift tiers as a small table.
+	 */
+	protected function renderOffer( GlobalPricingRule $rule ) {
+		$tiers = $rule->isBogoAmountTrigger() ? $rule->getBogoTiers() : array();
+
+		if ( count( $tiers ) < 2 ) {
+			$text = BogoSummary::describe( $rule );
+
+			if ( '' !== $text ) {
+				?>
+				<div class="tpt-rules-list__line">
+					<span class="dashicons dashicons-products"></span>
+					<span><?php echo esc_html( $text ); ?></span>
+				</div>
+				<?php
+			}
+
+			return;
+		}
+		?>
+		<div class="tpt-rules-list__line tpt-rules-list__line--chips">
+			<span class="tpt-rules-list__muted"><?php esc_html_e( 'Free gifts by amount spent', 'tier-pricing-table' ); ?></span>
+		</div>
+		<table class="tpt-rules-list__tiers">
+			<thead>
+			<tr>
+				<th><?php esc_html_e( 'Spend', 'tier-pricing-table' ); ?></th>
+				<th><?php esc_html_e( 'Gift', 'tier-pricing-table' ); ?></th>
+			</tr>
+			</thead>
+			<tbody>
+			<?php foreach ( $tiers as $tier ) : ?>
+				<tr>
+					<td><?php echo wp_kses_post( wc_price( $tier['from'] ) ); ?>+</td>
+					<td class="is-tier"><?php echo esc_html( BogoSummary::gift( (int) $tier['quantity'], (int) $tier['product'] ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>

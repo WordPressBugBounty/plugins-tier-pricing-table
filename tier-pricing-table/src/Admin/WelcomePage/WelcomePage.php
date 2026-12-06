@@ -3,6 +3,8 @@
 use TierPricingTable\Core\Install;
 use TierPricingTable\Core\MetaKeyQuery;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
+use TierPricingTable\Addons\GlobalTieredPricing\CPT\KindFilter;
+use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Settings\Settings as WholesaleSettings;
 use TierPricingTable\Admin\Notifications\Notifications\ActivationNotification;
 use TierPricingTable\Admin\PluginInstaller\PluginInstaller;
@@ -305,6 +307,14 @@ class WelcomePage {
 					'url'   => TierPricingTablePlugin::getDocumentationURL() . '#order-rules',
 				),
 				array(
+					'title' => __( 'BOGO & gifts', 'tier-pricing-table' ),
+					'text'  => __( 'Buy 2, get 1 free, or a free gift from an amount spent: free items in the cart, next to your tiered prices.', 'tier-pricing-table' ),
+					// a new offer straight away while its module is on (the rule type exists only then)
+					'url'   => GlobalPricingRule::isKindEnabled( GlobalPricingRule::KIND_BOGO )
+						? admin_url( 'post-new.php?post_type=' . GlobalTieredPricingCPT::SLUG . '&' . KindFilter::QUERY_VAR . '=' . GlobalPricingRule::KIND_BOGO )
+						: TierPricingTablePlugin::getDocumentationURL(),
+				),
+				array(
 					'title' => __( 'Request a quote', 'tier-pricing-table' ),
 					'text'  => __( 'A quote form for customers who want a price on a large order.', 'tier-pricing-table' ),
 					'url'   => $settings . '&section=request-a-quote',
@@ -344,6 +354,7 @@ class WelcomePage {
 	protected static function latestProductWithTiers(): ?array {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a few counts for the getting-started page; no API counts these
 		$row = $wpdb->get_row(
 			"SELECT p.ID, p.post_type, p.post_parent FROM {$wpdb->postmeta} pm
 			 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
@@ -367,6 +378,7 @@ class WelcomePage {
 	protected static function hasProductWithTiers(): bool {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a few counts for the getting-started page; no API counts these
 		return (bool) $wpdb->get_var(
 			"SELECT pm.post_id FROM {$wpdb->postmeta} pm
 			 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
@@ -379,6 +391,7 @@ class WelcomePage {
 	protected static function publishedRules(): int {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a few counts for the getting-started page; no API counts these
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish'", GlobalTieredPricingCPT::SLUG ) );
 	}
 
@@ -389,6 +402,7 @@ class WelcomePage {
 		global $wpdb;
 
 		// the role and customer keys by name and prefix: a pattern starting with "%" would read the whole table
-		return (bool) $wpdb->get_var( "SELECT meta_id FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_pricing_type' ), false ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared
+		// a check for the getting-started page; the condition is prepared
+		return (bool) $wpdb->get_var( "SELECT meta_id FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_pricing_type' ), false ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 }

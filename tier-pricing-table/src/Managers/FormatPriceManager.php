@@ -56,7 +56,7 @@ class FormatPriceManager {
                 }
             }
             if ( isset( $args['html'] ) && !$args['html'] ) {
-                $priceHTML = strip_tags( $priceHTML );
+                $priceHTML = wp_strip_all_tags( $priceHTML );
             }
             return $priceHTML;
         } finally {
@@ -150,7 +150,7 @@ class FormatPriceManager {
             $range .= $product->get_price_suffix();
         }
         if ( isset( $args['html'] ) && !$args['html'] ) {
-            $range = strip_tags( $range );
+            $range = wp_strip_all_tags( $range );
         }
         return $range;
     }

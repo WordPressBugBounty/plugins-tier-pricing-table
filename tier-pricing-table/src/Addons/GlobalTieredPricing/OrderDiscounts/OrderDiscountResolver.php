@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRulesRepository;
 use TierPricingTable\TierPricingTablePlugin;
@@ -228,7 +229,8 @@ class OrderDiscountResolver {
 		foreach ( $cart->get_cart() as $key => $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product ) {
+			// an offer's free items never count towards cart rules (nor other offers)
+			if ( ! $product instanceof WC_Product || GiftLines::isGift( $item ) ) {
 				continue;
 			}
 

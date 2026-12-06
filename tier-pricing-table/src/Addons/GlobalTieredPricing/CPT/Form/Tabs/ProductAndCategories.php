@@ -18,11 +18,16 @@ class ProductAndCategories extends FormTab {
 		return __( 'Products, categories, tags, brands or attribute values this rule covers', 'tier-pricing-table' );
 	}
 	
+	public function getKinds(): array {
+		return GlobalPricingRule::getKinds();
+	}
+	
 	public function render( GlobalPricingRule $pricingRule ) {
 		$this->renderSectionTitle( __( 'Applies to products', 'tier-pricing-table' ) );
 		
 		// one hint per rule type: the form shows the one matching the type picked in the status box
 		$this->renderKindNote( GlobalPricingRule::KIND_ORDER, __( 'For a cart rule these lists decide which cart lines count towards the tiers and the minimum, and which lines get the discount. Leave them empty to count the whole cart, except the products in the Exclusions section.', 'tier-pricing-table' ) );
+		$this->renderKindNote( GlobalPricingRule::KIND_BOGO, __( 'For an offer these lists decide which cart lines count towards it: the items to buy, or the amount to spend. Leave them empty to count the whole cart, except the products in the Exclusions section. Free items never count.', 'tier-pricing-table' ) );
 		
 		if ( empty( $pricingRule->getIncludedProductCategories() ) && empty( $pricingRule->getIncludedProducts() ) ) {
 			$this->renderKindNote( GlobalPricingRule::KIND_PRODUCT, __( 'Leave these empty to apply the rule to all products, except the exclusions.', 'tier-pricing-table' ) );

@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'mynewvk/tier-pricing-table',
-        'pretty_version' => 'v8.4.11',
-        'version' => '8.4.11.0',
-        'reference' => '7293df341d5d07da9a3c4b48207f408ff836c4a5',
+        'pretty_version' => 'dev-master',
+        'version' => 'dev-master',
+        'reference' => '44cd1b552507b0bc2ff1f1e665f8779e10abd0d5',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'mynewvk/tier-pricing-table' => array(
-            'pretty_version' => 'v8.4.11',
-            'version' => '8.4.11.0',
-            'reference' => '7293df341d5d07da9a3c4b48207f408ff836c4a5',
+            'pretty_version' => 'dev-master',
+            'version' => 'dev-master',
+            'reference' => '44cd1b552507b0bc2ff1f1e665f8779e10abd0d5',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

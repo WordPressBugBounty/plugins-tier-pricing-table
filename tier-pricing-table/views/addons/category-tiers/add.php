@@ -76,7 +76,7 @@
 				esc_attr_e( 'Assign percentage discounts for products that have this category. Rules can be overridden
                 in product.', 'tier-pricing-table' );
 				?>
-			<?php echo wc_help_tip( 'if you are not using this feature you can disable this functionality in the settings to do not complicate the interface' ); ?>
+			<?php echo wp_kses( wc_help_tip( __( 'If you do not use this feature, you can turn it off in the settings to keep the screen simple.', 'tier-pricing-table' ) ), \TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\FormTab::HELP_TIP_HTML ); ?>
 		</p>
 		<br>
 	</td>

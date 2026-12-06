@@ -385,24 +385,23 @@ class ProductCatalogLoop extends AbstractAddon {
         if ( !$item || !$this->mayShowTiers( $item->get_id(), $item ) || !$this->shouldRender( $item ) ) {
             return;
         }
-        echo $this->getBadgeHtml( $item );
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper
+        echo $this->getBadgeHtml( $item );
     }
 
     /**
      * The badge text ("Save up to 20%"), or an empty string when the product's tiers give no saving.
      */
     protected function getBadgeText( WC_Product $product ) : string {
-        list( $lowest, $regular, $lowestQuantity ) = $this->getLowestTierPrice( $product );
-        if ( null === $lowest || $regular <= 0 || $lowest >= $regular ) {
+        $best = self::getBestTierSaving( $this->getTierPrices( $product ) );
+        if ( $best['saving'] <= 0 ) {
             return '';
         }
-        $discount = (int) round( ($regular - (float) $lowest) / $regular * 100 );
         return strtr( ProductCatalogLoopSettingsSection::getBadgeTemplate(), array(
-            '{tp_max_discount}'    => $discount . '%',
-            '{tp_lowest_price}'    => wc_price( (float) $lowest ),
-            '{tp_lowest_quantity}' => $lowestQuantity,
-            '{tp_max_saving}'      => wc_price( $regular - (float) $lowest ),
+            '{tp_max_discount}'    => (int) round( $best['discount'] ) . '%',
+            '{tp_lowest_price}'    => wc_price( (float) $best['lowest'] ),
+            '{tp_lowest_quantity}' => $best['quantity'],
+            '{tp_max_saving}'      => wc_price( $best['saving'] ),
         ) );
     }
 
@@ -494,41 +493,62 @@ class ProductCatalogLoop extends AbstractAddon {
     }
 
     /**
-     * The lowest tier price a product (or any of its variations) reaches, the price it is compared with and
-     * the quantity that price starts at, all as displayed.
+     * The product's price and its lowest tier price (with the quantity that price starts at), as displayed. A variable
+     * product gives one entry per variation the shopper can buy, each with the variation's own price.
      *
-     * @return array{0: float|null, 1: float, 2: int|string}
+     * @return array<array{regular: float, lowest: float, quantity: int}>
      */
-    protected function getLowestTierPrice( WC_Product $product ) : array {
-        $lowest = null;
-        $lowestQuantity = '';
-        if ( $product->is_type( 'variable' ) ) {
-            $regular = (float) $product->get_variation_price( 'max', true );
-            foreach ( $product->get_children() as $childId ) {
-                $rules = PriceManager::getPricingRule( (int) $childId )->getRules();
-                if ( !$rules ) {
-                    continue;
-                }
-                $child = wc_get_product( $childId );
-                $price = ( $child ? (float) wc_get_price_to_display( $child, array(
-                    'price' => PriceManager::getPricingRule( (int) $childId )->getTierPrice( PHP_INT_MAX, false ),
-                ) ) : null );
-                if ( null !== $price && (null === $lowest || $price < $lowest) ) {
-                    $lowest = $price;
-                    $lowestQuantity = (int) max( array_keys( $rules ) );
-                }
+    protected function getTierPrices( WC_Product $product ) : array {
+        $prices = array();
+        $ids = ( $product->is_type( 'variable' ) ? $product->get_visible_children() : array($product->get_id()) );
+        foreach ( $ids as $id ) {
+            $pricingRule = PriceManager::getPricingRule( (int) $id );
+            $rules = $pricingRule->getRules();
+            if ( !$rules ) {
+                continue;
             }
-        } else {
-            $regular = (float) wc_get_price_to_display( $product );
-            $rules = PriceManager::getPricingRule( $product->get_id() )->getRules();
-            if ( $rules ) {
-                $lowest = (float) wc_get_price_to_display( $product, array(
-                    'price' => PriceManager::getPricingRule( $product->get_id() )->getTierPrice( PHP_INT_MAX, false ),
-                ) );
-                $lowestQuantity = (int) max( array_keys( $rules ) );
+            $item = ( (int) $id === $product->get_id() ? $product : wc_get_product( $id ) );
+            if ( !$item ) {
+                continue;
+            }
+            $prices[] = array(
+                'regular'  => (float) wc_get_price_to_display( $item ),
+                'lowest'   => (float) wc_get_price_to_display( $item, array(
+                    'price' => $pricingRule->getTierPrice( PHP_INT_MAX, false ),
+                ) ),
+                'quantity' => (int) max( array_keys( $rules ) ),
+            );
+        }
+        return $prices;
+    }
+
+    /**
+     * The best the tiers give: the lowest tier price and its quantity, the biggest discount (percent) and the biggest
+     * saving per item. A discount is only ever worked out within one product or variation: the highest price of one
+     * variation against the lowest tier price of another is a discount nobody gets.
+     *
+     * @param  array<array{regular: float, lowest: float, quantity: int}>  $prices  From getTierPrices().
+     *
+     * @return array{lowest: float|null, quantity: int|string, discount: float, saving: float}
+     */
+    public static function getBestTierSaving( array $prices ) : array {
+        $best = array(
+            'lowest'   => null,
+            'quantity' => '',
+            'discount' => 0.0,
+            'saving'   => 0.0,
+        );
+        foreach ( $prices as $price ) {
+            if ( null === $best['lowest'] || $price['lowest'] < $best['lowest'] ) {
+                $best['lowest'] = $price['lowest'];
+                $best['quantity'] = $price['quantity'];
+            }
+            if ( $price['regular'] > 0 && $price['lowest'] < $price['regular'] ) {
+                $best['discount'] = max( $best['discount'], ($price['regular'] - $price['lowest']) / $price['regular'] * 100 );
+                $best['saving'] = max( $best['saving'], $price['regular'] - $price['lowest'] );
             }
         }
-        return array($lowest, $regular, $lowestQuantity);
+        return $best;
     }
 
     public function registerTemplateVariables( $variables ) {

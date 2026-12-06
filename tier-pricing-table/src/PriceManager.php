@@ -209,7 +209,7 @@ class PriceManager {
 
     public static function getProductPriceWithPercentageDiscount( WC_Product $product, $discount, $context = 'view' ) {
         $discount = floatval( $discount );
-        $productPrice = ( CalculationLogic::calculateDiscountBasedOnRegularPrice() ? $product->get_regular_price( $context ) : $product->get_price( $context ) );
+        $productPrice = self::getDiscountBasePrice( $product, $context );
         return self::getPriceByPercentDiscount( $productPrice, $discount );
     }
 
@@ -226,8 +226,36 @@ class PriceManager {
     public static function getProductPriceWithAmountDiscount( WC_Product $product, $amount, ?string $context = 'view' ) : float {
         // layout templates ask without a context (null), as they do for percentage tiers
         $context = $context ?? 'view';
-        $productPrice = ( CalculationLogic::calculateDiscountBasedOnRegularPrice() ? $product->get_regular_price( $context ) : $product->get_price( $context ) );
+        $productPrice = self::getDiscountBasePrice( $product, $context );
         return self::getPriceByAmountDiscount( $productPrice, $amount );
+    }
+
+    /**
+     * The price a percentage or amount-off tier is taken off: the sale price, or the regular price when the setting
+     * says so.
+     *
+     * The "edit" context is the price in the store's currency, without the display filters: the cart of a currency
+     * switcher (WOOCS, CURCY, WCCS) and of a subscription plan prices in it and lets the filters run on the result.
+     * The shopper's role, customer or rule price comes in through those filters too (RegularPricingService), so it
+     * is put in here, or the tier would be taken off the product's own price.
+     *
+     * @param  WC_Product  $product
+     * @param  ?string  $context
+     *
+     * @return mixed
+     */
+    public static function getDiscountBasePrice( WC_Product $product, ?string $context = 'view' ) {
+        $regular = CalculationLogic::calculateDiscountBasedOnRegularPrice();
+        $price = ( $regular ? $product->get_regular_price( $context ) : $product->get_price( $context ) );
+        if ( 'edit' !== $context ) {
+            return $price;
+        }
+        try {
+            $service = Core\ServiceContainer::getInstance()->get( Services\RegularPricingService::class );
+        } catch ( \Exception $e ) {
+            return $price;
+        }
+        return ( $regular ? $service->adjustRegularPrice( $price, $product ) : $service->adjustPrice( $price, $product ) );
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace TierPricingTable\Addons\CartUpsells;
 
 use ArrayIterator;
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Core\ServiceContainerTrait;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
@@ -22,7 +23,8 @@ class CartUpsellsService {
     }
 
     public function showUpsell( $cartItem, $cartItemKey = '' ) {
-        if ( !$this->isCartUpsellEnabled() ) {
+        // an offer's free line (BOGO & gifts) has no price to lower and a quantity the offer sets
+        if ( !$this->isCartUpsellEnabled() || GiftLines::isGift( $cartItem ) ) {
             return;
         }
         $nextPriceData = $this->getNextPriceData( $cartItem );
@@ -63,7 +65,7 @@ class CartUpsellsService {
     }
 
     public function showUpsellInBlock( $itemData, $cartItem ) {
-        if ( !$this->isCartUpsellEnabled() ) {
+        if ( !$this->isCartUpsellEnabled() || GiftLines::isGift( $cartItem ) ) {
             return $itemData;
         }
         $isStoreApi = false;

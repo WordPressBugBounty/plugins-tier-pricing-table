@@ -34,7 +34,7 @@ $fileManager = ServiceContainer::getInstance()->getFileManager();
 		<div class="tpt-role-based-role__actions">
 			<span class="tpt-role-based-role__action-toggle-view tpt-role-based-role__action-toggle-view--open"></span>
 			<button type="button" class="button-link tpt-rc__edit"><?php esc_html_e( 'Edit', 'tier-pricing-table' ); ?></button>
-			<a href="#" class="tpt-role-based-role-action--delete"><?php esc_attr_e( 'Remove', 'woocommerce' ); ?></a>
+			<a href="#" class="tpt-role-based-role-action--delete"><?php esc_attr_e( 'Remove', 'tier-pricing-table' ); ?></a>
 		</div>
 	</div>
 	<div class="tpt-role-based-role__content">

@@ -73,13 +73,13 @@ class Freemius {
 	public function initPages() {
 
 		// Account
-		add_submenu_page( '__freemius', __( 'Freemius Account', 'tier-price-table' ),
-				__( 'Freemius Account', 'tier-price-table' ), 'manage_options', 'tiered-pricing-table-account',
+		add_submenu_page( '__freemius', __( 'Freemius Account', 'tier-pricing-table' ),
+				__( 'Freemius Account', 'tier-pricing-table' ), 'manage_options', 'tiered-pricing-table-account',
 				[ $this, 'renderAccountPage' ] );
 
 		// Contact us
-		add_submenu_page( '__freemius', __( 'Contact Us', 'tiered-price-table' ),
-				__( 'Contact Us', 'tier-price-table' ), 'manage_options', 'tiered-pricing-table-contact-us',
+		add_submenu_page( '__freemius', __( 'Contact Us', 'tier-pricing-table' ),
+				__( 'Contact Us', 'tier-pricing-table' ), 'manage_options', 'tiered-pricing-table-contact-us',
 				[ $this, 'renderContactUsPage' ] );
 	}
 

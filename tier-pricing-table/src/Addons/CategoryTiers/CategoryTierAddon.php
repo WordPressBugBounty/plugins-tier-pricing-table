@@ -66,7 +66,7 @@ class CategoryTierAddon extends AbstractAddon {
             'edit_term',
             array($this, 'saveTermFields'),
             10,
-            1
+            3
         );
         add_action(
             'create_product_cat',
@@ -134,15 +134,23 @@ class CategoryTierAddon extends AbstractAddon {
     }
 
     /**
-     * Save metadata to custom attributes terms
+     * Save the tiers of the product category form (the add and the edit screen)
      *
      * @param  int  $termId
+     * @param  int  $termTaxonomyId
+     * @param  string  $taxonomy  create_product_cat passes no taxonomy
      */
-    public function saveTermFields( $termId ) {
-        $data = $_REQUEST;
+    public function saveTermFields( $termId, $termTaxonomyId = 0, $taxonomy = 'product_cat' ) {
         $prefix = 'category';
-        $percentageAmounts = ( isset( $data['tiered_price_percent_quantity_' . $prefix] ) ? (array) $data['tiered_price_percent_quantity_' . $prefix] : array() );
-        $percentagePrices = ( !empty( $data['tiered_price_percent_discount_' . $prefix] ) ? (array) $data['tiered_price_percent_discount_' . $prefix] : array() );
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the category form: WordPress verified its nonce before the edited/created term hooks
+        // Only the category form carries the tier fields (an emptied form still posts its empty row). A quick edit, a
+        // rename through code or the REST API and an import edit the term without them: its tiers stay. Terms of
+        // other taxonomies have no tiers.
+        if ( 'product_cat' !== $taxonomy || !isset( $_POST['tiered_price_percent_quantity_' . $prefix] ) ) {
+            return;
+        }
+        $percentageAmounts = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['tiered_price_percent_quantity_' . $prefix] ) );
+        $percentagePrices = ( !empty( $_POST['tiered_price_percent_discount_' . $prefix] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['tiered_price_percent_discount_' . $prefix] ) ) : array() );
     }
 
     /**

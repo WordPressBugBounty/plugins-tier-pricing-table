@@ -111,6 +111,8 @@ class AdvancedSection extends SectionAbstract {
 		delete_option( Settings::SETTINGS_PREFIX . '_addon_user-based-rules' );
 		delete_option( Settings::SETTINGS_PREFIX . '_addon_role-customer-prices' );
 		delete_option( Settings::SETTINGS_PREFIX . '_addon_global-tier-pricing' );
+		delete_option( Settings::SETTINGS_PREFIX . '_addon_cart-rules' );
+		delete_option( Settings::SETTINGS_PREFIX . '_addon_bogo-gifts' );
 		delete_option( Settings::SETTINGS_PREFIX . '_addon_minimum-quantity' );
 		delete_option( Settings::SETTINGS_PREFIX . 'advanced' );
 	}

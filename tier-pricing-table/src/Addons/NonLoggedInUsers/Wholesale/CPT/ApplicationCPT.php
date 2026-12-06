@@ -22,7 +22,9 @@ class ApplicationCPT {
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a user's applications are found by their own meta
 			'meta_key'       => WholesaleApplication::FIELDS['user_id'],
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a user's applications are found by their own meta
 			'meta_value'     => (int) $userId,
 		) );
 

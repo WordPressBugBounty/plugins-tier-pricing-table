@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\QuickOrder;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountCartService;
 use TierPricingTable\Addons\GlobalTieredPricing\OrderDiscounts\OrderDiscountResolver;
@@ -200,7 +201,7 @@ class QuickOrderMinimums {
 			foreach ( $cart ? $cart->get_cart_contents() : array() as $cartItem ) {
 				$product = $cartItem['data'] ?? null;
 
-				if ( ! $product instanceof WC_Product || ! $product->get_parent_id() ) {
+				if ( ! $product instanceof WC_Product || ! $product->get_parent_id() || GiftLines::isGift( $cartItem ) ) {
 					continue;
 				}
 

@@ -23,8 +23,11 @@
 			&mdash;
 			<span style="font-weight: normal; font-size: 13px;">
 				<?php 
-				echo wp_kses_post( __( 'You are currently running the free version. Download the Pro version from your <a href="' . esc_url( tpt_fs()->get_account_url() ) . '">account</a> or purchase receipt.',
-					'tier-pricing-table' ) ); 
+				echo wp_kses_post( sprintf(
+					/* translators: %s: the link to the Freemius account page */
+					__( 'You are currently running the free version. Download the Pro version from your <a href="%s">account</a> or purchase receipt.', 'tier-pricing-table' ),
+					esc_url( tpt_fs()->get_account_url() )
+				) ); 
 				?>
 			</span>
 		</div>

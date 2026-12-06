@@ -53,14 +53,14 @@ class RankMath extends SeoIntegrationAbstract {
                 return;
             }
             rank_math_register_var_replacement( 'lowest_price', [
-                'name'        => esc_html__( 'Lowest Price', 'rank-math' ),
-                'description' => esc_html__( 'Tiered Pricing: The lowest price of a product.', 'rank-math' ),
+                'name'        => esc_html__( 'Lowest Price', 'tier-pricing-table' ),
+                'description' => esc_html__( 'Tiered Pricing: The lowest price of a product.', 'tier-pricing-table' ),
                 'variable'    => 'lowest_price',
                 'example'     => $this->getLowestPrice(),
             ], array($this, 'getLowestPrice') );
             rank_math_register_var_replacement( 'price_range', [
-                'name'        => esc_html__( 'Price range', 'rank-math' ),
-                'description' => esc_html__( 'Tiered Pricing: A price range from the lowest to the highest.', 'rank-math' ),
+                'name'        => esc_html__( 'Price range', 'tier-pricing-table' ),
+                'description' => esc_html__( 'Tiered Pricing: A price range from the lowest to the highest.', 'tier-pricing-table' ),
                 'variable'    => 'price_range',
                 'example'     => $this->getPriceRange(),
             ], array($this, 'getPriceRange') );

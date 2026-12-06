@@ -81,7 +81,8 @@ class WPAllImport extends PluginIntegrationAbstract {
 					continue;
 				}
 				
-				$roleKey = $this->getRoleKey( $fieldSlug );
+				// the role a field belongs to, as declared: a role key may contain another (wholesale_vip, wholesale)
+				$roleKey = isset( $fieldData['role'] ) ? (string) $fieldData['role'] : '';
 				
 				// role is not enabled
 				if ( $roleKey && empty( $data[ '__' . $roleKey . '_enabled' ] ) ) {
@@ -99,15 +100,19 @@ class WPAllImport extends PluginIntegrationAbstract {
 		$this->log( '------------- Tiered Pricing Table END -------------' );
 	}
 	
+	/**
+	 * The role an import field belongs to ('' for the product's own fields), as the field declares it: a role key may
+	 * be part of another role's key (wholesale_vip, wholesale), so the key cannot be found in the field name.
+	 *
+	 * @param  string  $key
+	 *
+	 * @return string
+	 */
 	public function getRoleKey( $key ) {
 		
-		foreach ( array_keys( RoleBasedPriceManager::getAvailableRoles() ) as $role ) {
-			if ( strpos( $key, $role ) !== false ) {
-				return $role;
-			}
-		}
+		$fields = $this->getFieldsToImport();
 		
-		return '';
+		return isset( $fields[ $key ]['role'] ) ? (string) $fields[ $key ]['role'] : '';
 	}
 	
 	public function getFieldsToImport() {
@@ -350,7 +355,6 @@ class WPAllImport extends PluginIntegrationAbstract {
 		add_filter( 'pmxi_options_options', array( $this, 'wpai_api_options' ) );
 		add_action( 'pmxi_extend_options_featured', array( $this, 'wpai_api_metabox' ), 10, 2 );
 		
-		add_action( 'admin_init', array( $this, 'admin_notice_ignore' ) );
 		
 		add_action( 'pmxi_reimport', function ( $post_type, $post ) {
 			if ( 'product' !== $post_type && empty( $post['is_override_post_type'] ) ) {
@@ -787,7 +791,7 @@ class WPAllImport extends PluginIntegrationAbstract {
 	<div class="wpallimport-collapsed wpallimport-section wpallimport-addon ' . $this->slug . ' closed">
 		<div class="wpallimport-content-section">
 			<div class="wpallimport-collapsed-header">
-				<h3><?php esc_attr_e( $name, 'pmxi_plugin' ); ?></h3>
+				<h3><?php echo esc_html( $name ); ?></h3>
 			</div>
 			<div class="wpallimport-collapsed-content" style="padding: 0;">
 				<div class="wpallimport-collapsed-content-inner">
@@ -858,7 +862,7 @@ class WPAllImport extends PluginIntegrationAbstract {
 			}
 			
 			foreach ( $tmp_files as $file ) { // remove all temporary files created
-				unlink( $file );
+				wp_delete_file( $file );
 			}
 			
 		}
@@ -894,12 +898,6 @@ class WPAllImport extends PluginIntegrationAbstract {
 		}
 		
 		return false;
-	}
-	
-	public function admin_notice_ignore() {
-		if ( isset( $_GET[ $this->slug . '_ignore' ] ) && '0' == $_GET[ $this->slug . '_ignore' ] ) {
-			update_option( $this->slug . '_ignore', 'true' );
-		}
 	}
 	
 	public function log( $m = false ) {

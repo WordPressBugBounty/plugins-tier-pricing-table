@@ -77,8 +77,10 @@ class FormsEndpoint extends WP_REST_Controller {
 				'post_status'      => array( 'publish', 'private', 'draft', 'pending', 'future' ),
 				'posts_per_page'   => 1,
 				'fields'           => 'ids',
-				'suppress_filters' => true,
+				// every product and rule that uses the form, whatever language or visibility filters other plugins add
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- an admin count, see above
 				// the product's own key and the per-role keys end the same way
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- an admin count of what uses each form
 				'meta_query'       => array(
 					array(
 						'key'         => 'tier_pricing_table_quote_form_id',

@@ -519,7 +519,6 @@ class QuickOrderForms {
 				'orderby'          => 'ID',
 				'order'            => 'ASC',
 				'no_found_rows'    => true,
-				'suppress_filters' => true,
 			) );
 
 			$templates = get_posts( array(
@@ -530,7 +529,6 @@ class QuickOrderForms {
 				'fields'           => 'ids',
 				'posts_per_page'   => 200,
 				'no_found_rows'    => true,
-				'suppress_filters' => true,
 			) );
 
 			foreach ( array_merge( array_map( 'intval', $found ), array_map( 'intval', $templates ) ) as $postId ) {

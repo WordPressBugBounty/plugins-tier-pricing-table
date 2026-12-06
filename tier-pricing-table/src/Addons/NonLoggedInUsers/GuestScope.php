@@ -28,6 +28,13 @@ class GuestScope {
     protected static $covered = array();
 
     /**
+     * Whether a grouped product has a covered product among those the visitor sees, by product ID, for the request.
+     *
+     * @var array<int, bool>
+     */
+    protected static $coveredGroups = array();
+
+    /**
      * The chosen categories with their child categories, for the request.
      *
      * @var int[]|null
@@ -63,6 +70,7 @@ class GuestScope {
 
     public static function reset() {
         self::$covered = array();
+        self::$coveredGroups = array();
         self::$categories = null;
         self::$hiddenVisitors = array();
     }
@@ -169,6 +177,51 @@ class GuestScope {
     }
 
     /**
+     * Whether the hidden prices include the product's price: the product is covered, or (chosen products and categories)
+     * it is a grouped product with a covered product among the ones the visitor sees. WooCommerce builds a grouped
+     * product's price, its price range and its structured data from its products, so it would show their hidden price.
+     *
+     * @param  WC_Product|int  $product  A product or a variation, or its ID.
+     */
+    public static function coversPriceOf( $product ) : bool {
+        if ( self::covers( $product ) ) {
+            return true;
+        }
+        $productId = ( $product instanceof WC_Product ? $product->get_id() : (int) $product );
+        // every product is covered when nothing is chosen (unless a filter says otherwise)
+        if ( $productId < 1 || !self::isSelected() ) {
+            return false;
+        }
+        if ( !isset( self::$coveredGroups[$productId] ) ) {
+            self::$coveredGroups[$productId] = self::hasCoveredChild( $product );
+        }
+        return self::$coveredGroups[$productId];
+    }
+
+    /**
+     * @param  WC_Product|int  $product
+     */
+    protected static function hasCoveredChild( $product ) : bool {
+        if ( !$product instanceof WC_Product ) {
+            // the type is cached with the product's terms: only a grouped product is loaded
+            if ( 'grouped' !== \WC_Product_Factory::get_product_type( (int) $product ) ) {
+                return false;
+            }
+            $product = wc_get_product( (int) $product );
+        }
+        if ( !$product instanceof WC_Product || !$product->is_type( 'grouped' ) ) {
+            return false;
+        }
+        // the products the visitor sees ("Who can see" leaves the others out), as WooCommerce prices the group with
+        foreach ( $product->get_children() as $childId ) {
+            if ( self::covers( (int) $childId ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Whether the current visitor goes without the hidden prices: a visitor who is not logged in, or a logged-in customer
      * without one of the roles of "Show prices only for". Shop managers always get prices.
      */
@@ -192,7 +245,7 @@ class GuestScope {
      * @param  WC_Product|int  $product
      */
     public static function hidesPriceFor( $product ) : bool {
-        return self::isHidePricesOn() && self::isHiddenVisitor() && self::covers( $product );
+        return self::isHidePricesOn() && self::isHiddenVisitor() && self::coversPriceOf( $product );
     }
 
     /**

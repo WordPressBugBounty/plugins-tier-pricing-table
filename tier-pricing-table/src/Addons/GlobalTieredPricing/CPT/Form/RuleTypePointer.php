@@ -2,11 +2,12 @@
 
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\StatusBox;
+use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 
 /**
- * A guide tip on the first pricing rule: a WordPress pointer at the rule type picker that names the two
- * types and what each does. Shown on a new rule while the store has no rules yet, until the user closes
- * it; the dismissal is WordPress's own, stored per user.
+ * A guide tip on the first pricing rule: a WordPress pointer at the rule type picker that names the rule
+ * types whose modules are on and what each does. Shown on a new rule while the store has no rules yet,
+ * until the user closes it; the dismissal is WordPress's own, stored per user.
  */
 class RuleTypePointer {
 
@@ -67,13 +68,21 @@ class RuleTypePointer {
 	}
 
 	/**
-	 * The pointer: the two types with their hints, opened at the rule type section of the status box.
+	 * The pointer: the enabled rule types with their hints, opened at the rule type section of the status box.
+	 * A type behind the "More types" link says so while the link is on screen, and the arrow points at the
+	 * section's "Rule type" heading (WordPress centres it on the pointer, which lands lower as the list grows).
 	 */
 	protected function script(): string {
 		$content = '<h3>' . esc_html__( 'Start with the rule type', 'tier-pricing-table' ) . '</h3>';
 
-		foreach ( StatusBox::kindOptions() as $option ) {
-			$content .= '<p><strong>' . esc_html( $option['label'] ) . '</strong><br>' . esc_html( $option['hint'] ) . '</p>';
+		foreach ( StatusBox::kindOptions() as $kind => $option ) {
+			if ( ! GlobalPricingRule::isKindEnabled( $kind ) ) {
+				continue;
+			}
+
+			$where = empty( $option['more'] ) ? '' : ' <span class="tpt-rule-type-pointer__where">' . esc_html__( '(under More types)', 'tier-pricing-table' ) . '</span>';
+
+			$content .= '<p><strong>' . esc_html( $option['label'] ) . '</strong>' . $where . '<br>' . esc_html( $option['hint'] ) . '</p>';
 		}
 
 		$content .= '<p>' . esc_html__( 'The tabs of the form follow the type you pick.', 'tier-pricing-table' ) . '</p>';
@@ -87,6 +96,23 @@ class RuleTypePointer {
 			. 'pointerClass: "wp-pointer tpt-rule-type-pointer",'
 			. 'close: function () { $.post( window.ajaxurl, { action: "dismiss-wp-pointer", pointer: ' . wp_json_encode( self::ID ) . ' } ); }'
 			. '} ).pointer( "open" );'
+			. 'var widget = target.pointer( "widget" );'
+			. 'if ( ! $( "#tpt-rule-status-box .tpt-rule-box__more" ).is( ":visible" ) ) { widget.find( ".tpt-rule-type-pointer__where" ).remove(); }'
+			. 'var heading = target.children( "summary" );'
+			. 'var place = function () {'
+			. 'if ( ! widget.is( ":visible" ) || ! heading.length ) { return; }'
+			// the arrow is 26px tall: its tip at the middle of the heading
+			. 'var top = Math.max( 8, Math.round( heading.offset().top + heading.outerHeight() / 2 - widget.offset().top - 13 ) );'
+			. 'var arrow = widget.find( ".wp-pointer-arrow" ).css( { top: top + "px", marginTop: 0 } );'
+			// beside the pointer's title bar it takes the bar's colour (the admin colour scheme's), as WordPress's own top arrows do
+			. 'var bar = widget.find( ".wp-pointer-content h3" );'
+			. 'var barTop = bar.length ? bar.offset().top - widget.offset().top : -1;'
+			. 'var onBar = bar.length && top >= barTop && top + 26 <= barTop + bar.outerHeight();'
+			. 'var colour = onBar ? bar.css( "background-color" ) : "";'
+			. 'arrow.css( "border-left-color", colour ).find( ".wp-pointer-arrow-inner" ).css( "border-left-color", colour );'
+			. '};'
+			. 'place();'
+			. '$( window ).on( "resize", place );'
 			. '} );';
 	}
 }

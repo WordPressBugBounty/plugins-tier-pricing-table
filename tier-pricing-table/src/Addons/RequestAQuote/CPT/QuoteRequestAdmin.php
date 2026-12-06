@@ -471,7 +471,7 @@ class QuoteRequestAdmin {
 			     style="display: flex; justify-content: space-between; align-items: center;">
 				<div id="delete-action">
 					<a class="submitdelete deletion"
-					   href="<?php echo get_delete_post_link( $post->ID ); ?>"><?php esc_html_e( 'Move to Trash' ); ?></a>
+					   href="<?php echo esc_url( get_delete_post_link( $post->ID ) ); ?>"><?php esc_html_e( 'Move to Trash', 'tier-pricing-table' ); ?></a>
 				</div>
 				<div id="publishing-action">
 					<span class="spinner"></span>
@@ -614,7 +614,7 @@ class QuoteRequestAdmin {
 		}
 
 		if ( ! $linesLocked && ! $quote->isList() && isset( $_POST['tier_pricing_table_quote_price'] ) ) {
-			$price = wc_format_decimal( wp_unslash( $_POST['tier_pricing_table_quote_price'] ) );
+			$price = wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['tier_pricing_table_quote_price'] ) ) );
 
 			// empty is allowed (not priced yet), a negative price is not
 			if ( '' === $price || (float) $price >= 0 ) {
@@ -792,6 +792,7 @@ class QuoteRequestAdmin {
 			wp_enqueue_script( 'wc-enhanced-select' );
 			wp_enqueue_style( 'woocommerce_admin_styles' );
 
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the quote list product filter, read-only
 			$selected = isset( $_GET['tpt_product_filter'] ) ? absint( $_GET['tpt_product_filter'] ) : 0;
 			?>
 			<select name="tpt_product_filter" id="tpt_product_filter" class="wc-product-search" style="width: 250px;"
@@ -818,6 +819,7 @@ class QuoteRequestAdmin {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the quote list product filter, read-only
 		if ( 'edit.php' === $pagenow && isset( $_GET['post_type'] ) && QuoteRequestCPT::POST_TYPE === $_GET['post_type'] && isset( $_GET['tpt_product_filter'] ) && $_GET['tpt_product_filter'] > 0 ) {
 			$meta_query = $query->get( 'meta_query' );
 			if ( ! is_array( $meta_query ) ) {
@@ -829,11 +831,13 @@ class QuoteRequestAdmin {
 					'relation' => 'OR',
 					array(
 							'key'     => '_product_id',
+							// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the quote list product filter, read-only
 							'value'   => absint( $_GET['tpt_product_filter'] ),
 							'compare' => '=',
 					),
 					array(
 							'key'     => QuoteRequest::ITEM_PRODUCT_META,
+							// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the quote list product filter, read-only
 							'value'   => absint( $_GET['tpt_product_filter'] ),
 							'compare' => '=',
 					),
@@ -899,6 +903,7 @@ class QuoteRequestAdmin {
 	 * Why Convert to Order stopped, on the quote edit screen.
 	 */
 	public function conversionNotices() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a redirect, read-only
 		if ( empty( $_GET['tpt_quote_conversion_error'] ) ) {
 			return;
 		}
@@ -909,6 +914,7 @@ class QuoteRequestAdmin {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a redirect, read-only
 		$problem = sanitize_key( wp_unslash( $_GET['tpt_quote_conversion_error'] ) );
 
 		if ( 'price_required' === $problem ) {
@@ -923,9 +929,12 @@ class QuoteRequestAdmin {
 	}
 
 	public function bulkActionNotices() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the counts WordPress passes back after a bulk action, read-only
 		if ( ! empty( $_REQUEST['tpt_bulk_changed'] ) && ! empty( $_REQUEST['tpt_bulk_action'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the counts WordPress passes back after a bulk action, read-only
 			$changed = absint( $_REQUEST['tpt_bulk_changed'] );
-			$action  = sanitize_text_field( $_REQUEST['tpt_bulk_action'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the counts WordPress passes back after a bulk action, read-only
+			$action  = sanitize_text_field( wp_unslash( $_REQUEST['tpt_bulk_action'] ) );
 
 			if ( 'tpt_mark_unread' === $action ) {
 				// translators: %s: number of quotes.

@@ -5,7 +5,7 @@
 	 * This template can be overridden by copying it to yourtheme/tiered-pricing-table/quote-list-loop-button.php.
 	 *
 	 * @var WC_Product $product
-	 * @var int $quantity The quantity added (the product's minimum).
+	 * @var int $quantity The quantity added (the product's smallest quote quantity).
 	 * @var string $text
 	 * @var string $classes The button's style classes.
 	 * @var string $tag a, or button next to a block grid's Add to cart button (the same element, so it looks alike).

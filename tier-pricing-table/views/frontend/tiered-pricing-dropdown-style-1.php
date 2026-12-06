@@ -327,7 +327,10 @@ if ( $sale_price ) {
 							</div>
 						</li>
 					<?php $tptTierRows[] = ob_get_clean(); endwhile; ?>
-					<?php echo PricingTable::orderTiers( $tptTierRows, $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rows escaped when rendered above ?>
+					<?php
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rows escaped when rendered above
+					echo PricingTable::orderTiers( $tptTierRows, $settings );
+					?>
 					<?php do_action( 'tiered_pricing_table/dropdown/options', $pricing_rule ); ?>
 				</ul>
 			</div>
@@ -340,44 +343,23 @@ if ( $sale_price ) {
 		<?php
 		$backgroundColor = Settings::hex2rgba($settings['active_tier_color'], 0.05);
 
-		$clickableCSS = <<<EOD
-			.tiered-pricing-dropdown__list .tiered-pricing-dropdown-option:hover,
-			.tiered-pricing-dropdown__list .tiered-pricing-dropdown-option:focus {
-		        background: $backgroundColor;
-		         cursor: pointer;
-		    }
-EOD;
-		$CSS = <<<EOD
-		#$id .tiered-pricing-dropdown__list, #$id .tiered-pricing-dropdown__select-box {
-			border-color:  {$settings['active_tier_color']};
-		}
-		#$id .tiered-pricing-dropdown__select-box-arrow svg {
-			fill: {$settings['active_tier_color']};
-		}
-		#$id .tiered-pricing--active .tiered-pricing-option-checkbox::after {
-			background: {$settings['active_tier_color']};
-		}
-		#{$id} .tiered-pricing-dropdown__list .tiered-pricing--active {
-			background: $backgroundColor;
-		}
-EOD;
+		$clickableCSS = '.tiered-pricing-dropdown__list .tiered-pricing-dropdown-option:hover,'
+			. '.tiered-pricing-dropdown__list .tiered-pricing-dropdown-option:focus {'
+			. 'background: ' . $backgroundColor . '; cursor: pointer; }';
 
-		$hideOriginalPriceCSS = <<<EOD
-		#$id .tiered-pricing-dropdown-option-price__original {
-			display: none
-		}
-EOD;
+		$CSS = '#' . $id . ' .tiered-pricing-dropdown__list, #' . $id . ' .tiered-pricing-dropdown__select-box {'
+			. 'border-color: ' . $settings['active_tier_color'] . '; }'
+			. '#' . $id . ' .tiered-pricing-dropdown__select-box-arrow svg { fill: ' . $settings['active_tier_color'] . '; }'
+			. '#' . $id . ' .tiered-pricing--active .tiered-pricing-option-checkbox::after {'
+			. 'background: ' . $settings['active_tier_color'] . '; }'
+			. '#' . $id . ' .tiered-pricing-dropdown__list .tiered-pricing--active { background: ' . $backgroundColor . '; }';
+
+		$hideOriginalPriceCSS = '#' . $id . ' .tiered-pricing-dropdown-option-price__original { display: none }';
 
 		echo esc_html($CSS);
 
-		$pillCSS = <<<EOD
-		#$id .tiered-pricing-dropdown__select-box {
-			background: $backgroundColor;
-		}
-		#$id .tiered-pricing-dropdown-option__discount {
-			background: {$settings['active_tier_color']};
-		}
-EOD;
+		$pillCSS = '#' . $id . ' .tiered-pricing-dropdown__select-box { background: ' . $backgroundColor . '; }'
+			. '#' . $id . ' .tiered-pricing-dropdown-option__discount { background: ' . $settings['active_tier_color'] . '; }';
 		echo esc_html( $pillCSS );
 
 		if (tpt_fs()->is__premium_only() && $settings['clickable_rows']) {

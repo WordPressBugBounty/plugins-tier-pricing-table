@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\AdvancedQuantityOptions;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\PriceManager;
 use TierPricingTable\PricingRule;
 use TierPricingTable\TierPricingTablePlugin;
@@ -31,7 +32,8 @@ class QuantityManager {
 			
 			foreach ( $cart->get_cart_contents() as $cartItemKey => $cartItem ) {
 				
-				if ( $cartItem['data'] instanceof WC_Product ) {
+				// an offer's free line keeps the quantity the offer gives
+				if ( $cartItem['data'] instanceof WC_Product && ! GiftLines::isGift( $cartItem ) ) {
 					
 					$productId = ! empty( $cartItem['variation_id'] ) ? $cartItem['variation_id'] : $cartItem['product_id'];
 					
@@ -293,6 +295,10 @@ class QuantityManager {
 		
 		if ( is_array( wc()->cart->cart_contents ) ) {
 			foreach ( wc()->cart->cart_contents as $cart_content ) {
+				
+				if ( GiftLines::isGift( $cart_content ) ) {
+					continue;
+				}
 				
 				$compare = $isVariation ? ( $cart_content['variation_id'] ?? false ) : $cart_content['product_id'];
 				

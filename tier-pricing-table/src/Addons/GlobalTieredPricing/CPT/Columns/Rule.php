@@ -30,9 +30,13 @@ class Rule {
 		$priority = esc_html( sprintf( __( 'Priority %d', 'tier-pricing-table' ), $rule->getPriority() ) );
 		// the type line appears once both rule types exist; otherwise the priority stays in the meta line
 		$typed  = GlobalTieredPricingCPT::hasBothRuleKinds();
-		$kind   = $rule->isOrderRule()
-			? array( 'order', 'dashicons-cart', __( 'Cart rule', 'tier-pricing-table' ) )
-			: array( 'product', 'dashicons-tag', __( 'Product prices', 'tier-pricing-table' ) );
+		if ( $rule->isBogoRule() ) {
+			$kind = array( 'bogo', 'dashicons-products', __( 'BOGO & gifts', 'tier-pricing-table' ) );
+		} elseif ( $rule->isOrderRule() ) {
+			$kind = array( 'order', 'dashicons-cart', __( 'Cart rule', 'tier-pricing-table' ) );
+		} else {
+			$kind = array( 'product', 'dashicons-tag', __( 'Product prices', 'tier-pricing-table' ) );
+		}
 
 		if ( ! $typed ) {
 			array_unshift( $parts, $priority );

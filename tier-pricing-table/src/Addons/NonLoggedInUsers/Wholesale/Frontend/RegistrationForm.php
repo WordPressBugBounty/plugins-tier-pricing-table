@@ -83,6 +83,7 @@ class RegistrationForm {
 
 		$user        = is_user_logged_in() ? wp_get_current_user() : null;
 		$application = $user ? WholesaleApplication::findForUser( $user->ID ) : null;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the outcome shown after the form redirected, read-only
 		$outcome     = isset( $_GET[ self::QUERY_VAR ] ) ? sanitize_key( $_GET[ self::QUERY_VAR ] ) : '';
 		$fileManager = ServiceContainer::getInstance()->getFileManager();
 		$viewsPath   = plugin_dir_path( dirname( __FILE__ ) ) . 'views/';

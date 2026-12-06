@@ -120,6 +120,7 @@ class CustomerPricesIndex {
 	protected static function build(): array {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- customer prices are stored under one key per customer: the keys are listed by pattern, and the result is kept in the index option
 		$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",
 			$wpdb->esc_like( '_user_' ) . '%' ) );
 

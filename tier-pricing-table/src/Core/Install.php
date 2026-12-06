@@ -112,6 +112,7 @@ class Install {
 
 		$like = $wpdb->esc_like( Settings::SETTINGS_PREFIX ) . '%';
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks once whether any option with the prefix exists; no API finds options by prefix
 		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 1", $like ) );
 	}
 }

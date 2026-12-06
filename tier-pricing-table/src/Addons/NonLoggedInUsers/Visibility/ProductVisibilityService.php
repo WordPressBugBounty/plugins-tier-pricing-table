@@ -17,6 +17,9 @@ class ProductVisibilityService {
 	/** @var int[]|null */
 	protected $hiddenCategories = null;
 
+	/** @var array<int, array>|null */
+	protected $groupedPrices = null;
+
 	protected bool $collecting = false;
 
 	public function __construct() {
@@ -60,6 +63,21 @@ class ProductVisibilityService {
 		add_filter( 'comments_clauses', array( $this, 'filterCommentsClauses' ) );
 		add_filter( 'comment_feed_where', array( $this, 'filterCommentFeedWhere' ) );
 		add_filter( 'woocommerce_available_variation', array( $this, 'filterAvailableVariation' ), 10, 2 );
+
+		// a grouped product lists only the products the visitor may see: its rows, its price range and its products in
+		// the Store API (WooCommerce only checks that a product of the group is published). Stored data and the
+		// product editor read the group's products unfiltered ("edit").
+		add_filter( 'woocommerce_product_get_children', array( $this, 'filterGroupedChildren' ), 10, 2 );
+		// ... and its price in the price filters, the price sort and the price filter's range: WooCommerce reads one range
+		// per grouped product, over all its products, from its lookup table. The visitor gets the range of the products
+		// they see; the stored range stays for those who see them all.
+		add_filter( 'posts_clauses', array( $this, 'filterGroupedPriceClauses' ), 9999, 2 );
+		// the group's own price (the Store API's prices) is the lowest stored one, of all its products too
+		add_filter( 'woocommerce_product_get_price', array( $this, 'filterGroupedPrice' ), 10, 2 );
+		add_filter( 'woocommerce_price_filter_sql', array( $this, 'filterGroupedPriceRange' ) );
+		add_filter( 'woocommerce_pre_product_filter_data', array( $this, 'watchGroupedPriceRange' ), 10, 2 );
+		// the address WooCommerce sends back when a product cannot be added to the cart (wc-ajax add_to_cart)
+		add_filter( 'woocommerce_cart_redirect_after_error', array( $this, 'filterAddToCartErrorUrl' ), 10, 2 );
 	}
 
 	/* --- who is looking ------------------------------------------------------------------------ */
@@ -136,28 +154,125 @@ class ProductVisibilityService {
 		return $this->hiddenCategories;
 	}
 
-	protected function remember( string $what, callable $compute ): array {
-		$key = 'tpt_visibility_' . $what . '_' . md5( VisibilityMeta::getVersion() . '|' . implode( ',', self::getRoles() ) . '|' . ( self::isGuest() ? 'guest' : 'user' ) );
-		$ids = get_transient( $key );
+	/**
+	 * @param  bool  $ids  The result is a list of IDs (kept as unique integers); otherwise it is stored as it is.
+	 */
+	protected function remember( string $what, callable $compute, bool $ids = true ): array {
+		$key   = 'tpt_visibility_' . $what . '_' . md5( VisibilityMeta::getVersion() . '|' . implode( ',', self::getRoles() ) . '|' . ( self::isGuest() ? 'guest' : 'user' ) );
+		$value = get_transient( $key );
 
-		if ( ! is_array( $ids ) ) {
+		if ( ! is_array( $value ) ) {
 			// WooCommerce builds its filter queries (the Store API's price range and counts) with posts_pre_query
 			// short-circuited to take their SQL, and the list is first asked for inside one when a visitor's first
 			// request is the price filter: its own queries must run, or an empty list would be cached
 			$shortCircuited = remove_filter( 'posts_pre_query', '__return_empty_array' );
 
 			$this->collecting = true;
-			$ids              = array_values( array_unique( array_map( 'intval', (array) $compute() ) ) );
+			$value            = (array) $compute();
+			$value            = $ids ? array_values( array_unique( array_map( 'intval', $value ) ) ) : $value;
 			$this->collecting = false;
 
 			if ( $shortCircuited ) {
 				add_filter( 'posts_pre_query', '__return_empty_array' );
 			}
 
-			set_transient( $key, $ids, 12 * HOUR_IN_SECONDS );
+			set_transient( $key, $value, 12 * HOUR_IN_SECONDS );
 		}
 
-		return $ids;
+		return $value;
+	}
+
+	/**
+	 * The price range the visitor may see of each grouped product with a product hidden from them.
+	 *
+	 * @return array<int, array> grouped product ID => [ lowest, highest ] price of the products of it the visitor sees
+	 *                           (two nulls when they see none with a price)
+	 */
+	public function getGroupedPrices(): array {
+		if ( null !== $this->groupedPrices ) {
+			return $this->groupedPrices;
+		}
+
+		$hidden = $this->getHiddenProducts();
+
+		if ( ! $hidden ) {
+			return $this->groupedPrices = array();
+		}
+
+		$this->groupedPrices = $this->remember( 'grouped', function () use ( $hidden ) {
+			return self::collectGroupedPrices( $hidden );
+		}, false );
+
+		return $this->groupedPrices;
+	}
+
+	/**
+	 * The range of each grouped product with one of these products, as WooCommerce works it out when it saves the group
+	 * (the lowest and highest price of its products, a product without a price or priced 0 left out), over its products
+	 * that are not hidden. Three queries: the grouped products, their products, and the prices of the products left.
+	 *
+	 * @param  int[]  $hidden
+	 *
+	 * @return array<int, array>
+	 */
+	public static function collectGroupedPrices( array $hidden ): array {
+		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- the grouped products, once per cached list
+		$groups = get_posts( array(
+			'post_type'      => 'product',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tpt_visibility' => true,
+			'tax_query'      => array(
+				array(
+					'taxonomy' => 'product_type',
+					'field'    => 'slug',
+					'terms'    => 'grouped',
+				),
+			),
+		) );
+		// phpcs:enable
+
+		if ( ! $groups ) {
+			return array();
+		}
+
+		update_meta_cache( 'post', array_map( 'intval', $groups ) );
+
+		$visible = array();
+
+		foreach ( $groups as $groupId ) {
+			$children = array_filter( array_map( 'intval', (array) get_post_meta( (int) $groupId, '_children', true ) ) );
+
+			if ( array_intersect( $children, $hidden ) ) {
+				$visible[ (int) $groupId ] = array_values( array_diff( $children, $hidden ) );
+			}
+		}
+
+		$children = $visible ? array_values( array_unique( array_merge( ...array_values( $visible ) ) ) ) : array();
+
+		if ( $children ) {
+			update_meta_cache( 'post', $children );
+		}
+
+		$prices = array();
+
+		foreach ( $visible as $groupId => $groupChildren ) {
+			$childPrices = array();
+
+			foreach ( $groupChildren as $childId ) {
+				$price = get_post_meta( $childId, '_price', true );
+
+				if ( is_numeric( $price ) && 0.0 !== (float) $price ) {
+					$childPrices[] = (float) $price;
+				}
+			}
+
+			$prices[ $groupId ] = $childPrices ? array( min( $childPrices ), max( $childPrices ) ) : array( null, null );
+		}
+
+		return $prices;
 	}
 
 	/**
@@ -321,6 +436,7 @@ class ProductVisibilityService {
 	 */
 	protected function excludeHidden( array $vars, array $hidden ): array {
 		$set = array(
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- hidden products must stay out of the query
 			'post__not_in'        => array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['post__not_in'] ?? array() ) ), $hidden ) ) ),
 			'post_parent__not_in' => array_values( array_unique( array_merge( array_map( 'intval', (array) ( $vars['post_parent__not_in'] ?? array() ) ), $hidden ) ) ),
 		);
@@ -573,7 +689,6 @@ class ProductVisibilityService {
 			'posts_per_page'   => 1,
 			'fields'           => 'id=>parent',
 			'no_found_rows'    => true,
-			'suppress_filters' => true,
 			// our own query filter leaves this lookup alone (it would hide the variation it looks for)
 			'tpt_visibility'   => true,
 		) );
@@ -677,6 +792,197 @@ class ProductVisibilityService {
 	 *
 	 * @return mixed
 	 */
+	/**
+	 * A grouped product's products without the ones hidden from the visitor.
+	 *
+	 * @param  mixed  $children
+	 * @param  mixed  $product
+	 *
+	 * @return mixed
+	 */
+	public function filterGroupedChildren( $children, $product = null ) {
+		if ( $this->collecting || ! is_array( $children ) || ! $children || ! $product instanceof WC_Product || ! $product->is_type( 'grouped' ) ) {
+			return $children;
+		}
+
+		$hidden = $this->getHiddenProducts();
+
+		return $hidden ? array_values( array_diff( array_map( 'intval', $children ), $hidden ) ) : $children;
+	}
+
+	/**
+	 * A grouped product's price is the lowest price of its products, stored when it is saved: the lowest the visitor
+	 * sees instead, none when they see no product of it with a price. The product editor and WooCommerce's own sync
+	 * read it unfiltered ("edit").
+	 *
+	 * @param  mixed  $price
+	 * @param  mixed  $product
+	 *
+	 * @return mixed
+	 */
+	public function filterGroupedPrice( $price, $product = null ) {
+		if ( $this->collecting || ! $product instanceof WC_Product || ! $product->is_type( 'grouped' ) ) {
+			return $price;
+		}
+
+		$prices = $this->getGroupedPrices();
+		$range  = $prices[ $product->get_id() ] ?? null;
+
+		if ( null === $range ) {
+			return $price;
+		}
+
+		return isset( $range[0] ) ? wc_format_decimal( $range[0] ) : '';
+	}
+
+	/**
+	 * A product query that filters or sorts by price reads a grouped product's range from WooCommerce's lookup table
+	 * (WC_Query, the Store API, the Product Collection and Product Filters blocks): the visitor's range of the group
+	 * stands in for it. A query whose SQL WooCommerce takes for its price filter's range (posts_pre_query short-circuited)
+	 * gets the same for that range, which WooCommerce reads with its own SQL next.
+	 *
+	 * @param  mixed  $clauses
+	 * @param  mixed  $query
+	 *
+	 * @return mixed
+	 */
+	public function filterGroupedPriceClauses( $clauses, $query = null ) {
+		if ( $this->collecting || ! is_array( $clauses ) || ( $query instanceof WP_Query && $query->get( 'tpt_visibility' ) ) ) {
+			return $clauses;
+		}
+
+		$sql      = (string) ( $clauses['where'] ?? '' ) . ' ' . (string) ( $clauses['orderby'] ?? '' );
+		$byPrice  = false !== strpos( (string) ( $clauses['join'] ?? '' ), 'wc_product_meta_lookup' ) && preg_match( '/\b(?:min|max)_price\b/', $sql );
+		$forRange = false !== has_filter( 'posts_pre_query', '__return_empty_array' );
+
+		if ( ! $byPrice && ! $forRange ) {
+			return $clauses;
+		}
+
+		$prices = $this->getGroupedPrices();
+
+		if ( ! $prices ) {
+			return $clauses;
+		}
+
+		if ( $forRange && false === has_filter( 'query', array( $this, 'filterGroupedPriceRange' ) ) ) {
+			add_filter( 'query', array( $this, 'filterGroupedPriceRange' ) );
+		}
+
+		if ( ! $byPrice ) {
+			return $clauses;
+		}
+
+		global $wpdb;
+
+		$column = '/\bwc_product_meta_lookup\.`?(min|max)_price`?/';
+
+		// a price read some other way (another alias): the groups the visitor sees only part of stay out of the query
+		if ( preg_match( '/\b(?:min|max)_price\b/', (string) preg_replace( $column, '', $sql ) ) ) {
+			$clauses['where'] .= " AND {$wpdb->posts}.ID NOT IN (" . implode( ',', array_map( 'intval', array_keys( $prices ) ) ) . ')';
+
+			return $clauses;
+		}
+
+		foreach ( array( 'where', 'orderby' ) as $part ) {
+			$clauses[ $part ] = preg_replace_callback( $column, function ( $match ) {
+				return 'IF( tpt_grouped_prices.tpt_id IS NULL, wc_product_meta_lookup.' . $match[1] . '_price, tpt_grouped_prices.tpt_' . $match[1] . ' )';
+			}, (string) ( $clauses[ $part ] ?? '' ) );
+		}
+
+		$clauses['join'] .= ' LEFT JOIN ' . self::groupedPricesTable( $prices ) . " tpt_grouped_prices ON tpt_grouped_prices.tpt_id = {$wpdb->posts}.ID ";
+
+		return $clauses;
+	}
+
+	/**
+	 * WooCommerce's price filter range (the Store API's collection data, the Product Filters block, the price filter
+	 * widget): the lowest and highest price of the listed products, from its lookup table. A grouped product counts with
+	 * the range of the products of it the visitor sees.
+	 *
+	 * @param  mixed  $sql
+	 *
+	 * @return mixed
+	 */
+	public function filterGroupedPriceRange( $sql ) {
+		if ( ! is_string( $sql ) || false === strpos( $sql, 'min_price' ) ) {
+			return $sql;
+		}
+
+		global $wpdb;
+
+		$pattern = '/^(\s*SELECT\s+)min\(\s*min_price\s*\)(\s+as\s+min_price\s*,\s*)max\(\s*max_price\s*\)(\s+as\s+max_price\s+FROM\s+' . preg_quote( (string) $wpdb->wc_product_meta_lookup, '/' ) . ')(\s+WHERE\s)/i';
+
+		if ( ! preg_match( $pattern, $sql ) ) {
+			return $sql;
+		}
+
+		$prices = $this->getGroupedPrices();
+
+		if ( ! $prices ) {
+			return $sql;
+		}
+
+		$table = self::groupedPricesTable( $prices );
+
+		return (string) preg_replace_callback( $pattern, function ( $match ) use ( $table ) {
+			return $match[1] . 'min( IF( tpt_grouped_prices.tpt_id IS NULL, min_price, tpt_grouped_prices.tpt_min ) )' . $match[2]
+				. 'max( IF( tpt_grouped_prices.tpt_id IS NULL, max_price, tpt_grouped_prices.tpt_max ) )' . $match[3]
+				. ' LEFT JOIN ' . $table . ' tpt_grouped_prices ON tpt_grouped_prices.tpt_id = product_id' . $match[4];
+		}, $sql, 1 );
+	}
+
+	/**
+	 * The Product Filters block works its price range out from a list of product IDs it may have cached, without a
+	 * product query of this request: the range query is watched as for the Store API.
+	 *
+	 * @param  mixed  $data
+	 * @param  mixed  $type
+	 *
+	 * @return mixed
+	 */
+	public function watchGroupedPriceRange( $data, $type = '' ) {
+		if ( 'price' === $type && false === has_filter( 'query', array( $this, 'filterGroupedPriceRange' ) ) && $this->getGroupedPrices() ) {
+			add_filter( 'query', array( $this, 'filterGroupedPriceRange' ) );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * The ranges as a table for a query: ( SELECT <id> AS tpt_id, <lowest> AS tpt_min, <highest> AS tpt_max UNION ALL ... ).
+	 *
+	 * @param  array<int, array>  $prices
+	 */
+	protected static function groupedPricesTable( array $prices ): string {
+		$rows = array();
+
+		foreach ( $prices as $productId => $range ) {
+			$rows[] = sprintf(
+				'SELECT %d AS tpt_id, %s AS tpt_min, %s AS tpt_max',
+				$productId,
+				isset( $range[0] ) ? sprintf( '%F', $range[0] ) : 'NULL',
+				isset( $range[1] ) ? sprintf( '%F', $range[1] ) : 'NULL'
+			);
+		}
+
+		return '( ' . implode( ' UNION ALL ', $rows ) . ' )';
+	}
+
+	/**
+	 * A hidden product that could not be added sends the visitor to the shop, not to its own address (which names it).
+	 *
+	 * @param  mixed  $url
+	 * @param  mixed  $productId
+	 *
+	 * @return mixed
+	 */
+	public function filterAddToCartErrorUrl( $url, $productId = 0 ) {
+		$productId = absint( $productId );
+
+		return $productId && $this->isProductHidden( $this->rootId( $productId ) ) ? wc_get_page_permalink( 'shop' ) : $url;
+	}
+
 	public function filterAvailableVariation( $data, $product = null ) {
 		return $product instanceof WC_Product && $this->isProductHidden( $this->rootId( $product ) ) ? false : $data;
 	}
@@ -789,6 +1095,7 @@ class ProductVisibilityService {
 		$this->hiddenProducts = null;
 
 		if ( $hidden ) {
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- hidden products must stay out of the query
 			$args['post__not_in'] = array_values( array_unique( array_merge( (array) ( $args['post__not_in'] ?? array() ), $hidden ) ) );
 		}
 

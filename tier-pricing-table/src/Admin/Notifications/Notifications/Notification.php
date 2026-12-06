@@ -19,8 +19,10 @@ abstract class Notification {
 	abstract public function isActive(): bool;
 	
 	public function isPluginPage(): bool {
-		$settingsTab         = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : false;
-		$postType            = isset( $_GET['post_type'] ) ? sanitize_text_field( $_GET['post_type'] ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin screen is open, read-only
+		$settingsTab         = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin screen is open, read-only
+		$postType            = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : false;
 		$isSettingsPage      = 'tiered_pricing_table_settings' === $settingsTab;
 		$isGlobalPricingRule = GlobalTieredPricingCPT::SLUG === $postType;
 		

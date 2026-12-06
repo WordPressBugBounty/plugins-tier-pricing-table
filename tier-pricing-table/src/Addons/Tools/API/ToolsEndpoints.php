@@ -18,6 +18,12 @@ class ToolsEndpoints {
 	
 	const NAMESPACE = 'tier-pricing-table/features/tools/v1';
 	
+	/**
+	 * Roles the roles tool never deletes: WordPress's own, and WooCommerce's, which every new customer account and
+	 * the shop manager login depend on.
+	 */
+	const BUILT_IN_ROLES = array( 'administrator', 'editor', 'author', 'contributor', 'subscriber', 'customer', 'shop_manager' );
+	
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
 	}
@@ -252,82 +258,75 @@ class ToolsEndpoints {
 		$categories    = $request->get_param( 'categories' ); // array of term ids
 		$products      = $request->get_param( 'products' ); // array of product ids
 		
-		$metaKeysToDelete = array();
+		$metaKeysToDelete     = array();
+		$metaPrefixesToDelete = array();
 		
 		if ( $cleanStandard ) {
-			$metaKeysToDelete = array_merge( $metaKeysToDelete, array(
-				'_fixed_price_rules',
-				'_percentage_price_rules',
-				'_amount_price_rules',
-				'_tiered_price_rules_type',
-				'_tiered_price_minimum_qty',
-				'_tiered_pricing_maximum_quantity',
-				'_tiered_pricing_group_of_quantity',
-				'_tiered_pricing_template',
-				'_tiered_pricing_base_unit_name',
-				'_tiered_pricing_default_variation_id',
-				'_tiered_pricing_variable_product_same_prices',
-			) );
+			$standard             = self::getStandardMetaKeys();
+			$metaKeysToDelete     = array_merge( $metaKeysToDelete, $standard['keys'] );
+			$metaPrefixesToDelete = array_merge( $metaPrefixesToDelete, $standard['prefixes'] );
 		}
 		
 		if ( ! empty( $roles ) && is_array( $roles ) ) {
 			foreach ( $roles as $roleKey ) {
-				$roleKey          = sanitize_key( $roleKey );
-				$metaKeysToDelete = array_merge( $metaKeysToDelete, array(
-					"_{$roleKey}_tiered_price_pricing_type",
-					"_{$roleKey}_tiered_price_regular_price",
-					"_{$roleKey}_tiered_price_sale_price",
-					"_{$roleKey}_tiered_price_discount",
-					"_{$roleKey}_tiered_price_discount_type",
-					"_{$roleKey}_tiered_price_rules_type",
-					"_{$roleKey}_percentage_price_rules",
-					"_{$roleKey}_amount_price_rules",
-					"_{$roleKey}_fixed_price_rules",
-					"_{$roleKey}_tiered_price_minimum_qty",
-					"_{$roleKey}_tiered_pricing_maximum_quantity",
-					"_{$roleKey}_tiered_pricing_group_of_quantity",
-				) );
+				$roleKey = sanitize_key( $roleKey );
+				
+				if ( '' === $roleKey ) {
+					continue;
+				}
+				
+				$roleData             = self::getRoleMetaKeys( $roleKey );
+				$metaKeysToDelete     = array_merge( $metaKeysToDelete, $roleData['keys'] );
+				$metaPrefixesToDelete = array_merge( $metaPrefixesToDelete, $roleData['prefixes'] );
 			}
 		}
 		
 		$deletedCount = 0;
 		
-		if ( ! empty( $metaKeysToDelete ) ) {
-			global $wpdb;
-			$metaKeysIn = "'" . implode( "','", array_map( 'esc_sql', $metaKeysToDelete ) ) . "'";
+		// the products to clean: the chosen products plus the products of the chosen categories (none chosen: all)
+		$postIds = array();
+		
+		if ( ! empty( $products ) && is_array( $products ) ) {
+			$postIds = array_map( 'absint', $products );
+		}
+		
+		if ( ! empty( $categories ) && is_array( $categories ) ) {
+			$categoryIds = array_map( 'intval', $categories );
+			$args        = array(
+				'limit'    => - 1,
+				'return'   => 'ids',
+				'category' => array_map( function ( $id ) {
+					$term = get_term( $id, 'product_cat' );
+					
+					return $term ? $term->slug : '';
+				}, $categoryIds ),
+			);
 			
-			$postIds = array();
+			$catProducts = wc_get_products( $args );
+			$postIds     = array_merge( $postIds, $catProducts );
+		}
+		
+		// ids that are not numbers are dropped here: a filter of nothing but those cleans nothing, not every product
+		$postIds = array_values( array_unique( array_filter( array_map( 'absint', $postIds ) ) ) );
+		
+		// a variable product's variations hold tiers, role and customer prices of their own (the products and
+		// categories filters list parent products only)
+		if ( $postIds ) {
+			$variationIds = get_posts( array(
+				'post_type'       => 'product_variation',
+				'post_status'     => 'any',
+				'post_parent__in' => $postIds,
+				'fields'          => 'ids',
+				'numberposts'     => - 1,
+			) );
 			
-			if ( ! empty( $products ) && is_array( $products ) ) {
-				$postIds = array_map( 'intval', $products );
-			}
-			
-			if ( ! empty( $categories ) && is_array( $categories ) ) {
-				$categoryIds = array_map( 'intval', $categories );
-				$args        = array(
-					'limit'    => - 1,
-					'return'   => 'ids',
-					'category' => array_map( function ( $id ) {
-						$term = get_term( $id, 'product_cat' );
-						
-						return $term ? $term->slug : '';
-					}, $categoryIds ),
-				);
-				
-				$catProducts = wc_get_products( $args );
-				$postIds     = array_unique( array_merge( $postIds, $catProducts ) );
-			}
-			
-			if ( empty( $products ) && empty( $categories ) ) {
-				$query        = "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ($metaKeysIn)";
-				$deletedCount = $wpdb->query( $query );
-			} else {
-				if ( ! empty( $postIds ) ) {
-					$postIdsIn    = implode( ',', $postIds );
-					$query        = "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ($metaKeysIn) AND post_id IN ($postIdsIn)";
-					$deletedCount = $wpdb->query( $query );
-				}
-			}
+			$postIds = array_values( array_unique( array_merge( $postIds, array_map( 'absint', $variationIds ) ) ) );
+		}
+		
+		$allProducts = empty( $products ) && empty( $categories );
+		
+		if ( ( $metaKeysToDelete || $metaPrefixesToDelete ) && ( $allProducts || ! empty( $postIds ) ) ) {
+			$deletedCount = self::deletePostMeta( $metaKeysToDelete, self::toLikePatterns( $metaPrefixesToDelete ), $allProducts ? array() : $postIds );
 			
 			if ( $deletedCount === false ) {
 				return rest_ensure_response( array(
@@ -337,35 +336,10 @@ class ToolsEndpoints {
 			}
 		}
 		
-		if ( $cleanUsers ) {
-			global $wpdb;
-			
-			$userMetaLikeQueries = array(
-				"meta_key LIKE '\_user\_%\_tiered_price\_pricing\_type'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_regular\_price'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_sale\_price'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_discount'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_discount\_type'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_rules\_type'",
-				"meta_key LIKE '\_user\_%\_percentage\_price\_rules'",
-				"meta_key LIKE '\_user\_%\_fixed\_price\_rules'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_minimum\_qty'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_tax\_status'",
-				"meta_key LIKE '\_user\_%\_tiered_price\_tax\_class'"
-			);
-			
-			$likeQuery = implode( ' OR ', $userMetaLikeQueries );
-			
-			if ( empty( $products ) && empty( $categories ) ) {
-				$query = "DELETE FROM {$wpdb->postmeta} WHERE ($likeQuery)";
-				$userDeletedCount = $wpdb->query( $query );
-			} else {
-				if ( ! empty( $postIds ) ) {
-					$postIdsIn = implode( ',', $postIds );
-					$query = "DELETE FROM {$wpdb->postmeta} WHERE ($likeQuery) AND post_id IN ($postIdsIn)";
-					$userDeletedCount = $wpdb->query( $query );
-				}
-			}
+		if ( $cleanUsers && ( $allProducts || ! empty( $postIds ) ) ) {
+			// customer prices: _user_{user ID}_{field}; the LIKE narrows the rows by the key's start, the pattern
+			// keeps only customer keys (a role whose key starts with "user_" stores its prices the same way)
+			$userDeletedCount = self::deletePostMeta( array(), self::toLikePatterns( array( '_user_' ) ), $allProducts ? array() : $postIds, self::getCustomerMetaKeyPattern() );
 			
 			if ( $userDeletedCount !== false ) {
 				$deletedCount += $userDeletedCount;
@@ -381,6 +355,160 @@ class ToolsEndpoints {
 			'deleted_rows' => $deletedCount,
 			'message'      => $message,
 		) );
+	}
+	
+	/**
+	 * The product's own tiered pricing, as "Clean Standard Tiered Pricing Data" removes it: the tiers and their type,
+	 * the tier labels and custom column values that describe them, the quantity limits and the product's table
+	 * settings. The product's quote settings belong to Request a Quote and stay; the coupon mode is kept on coupons.
+	 *
+	 * @return array{keys: string[], prefixes: string[]} Exact meta keys, and key starts (one custom column value per column).
+	 */
+	public static function getStandardMetaKeys(): array {
+		return array(
+			'keys'     => array(
+				'_fixed_price_rules',
+				'_percentage_price_rules',
+				'_amount_price_rules',
+				'_tiered_price_rules_type',
+				'_tiered_price_tier_labels',
+				'_tiered_price_minimum_qty',
+				'_tiered_pricing_maximum_quantity',
+				'_tiered_pricing_group_of_quantity',
+				'_tiered_price_mix_and_match_minimum',
+				'_tiered_pricing_template',
+				'_tiered_pricing_base_unit_name',
+				'_tiered_pricing_default_variation_id',
+				'_tiered_pricing_variable_product_same_prices',
+			),
+			'prefixes' => array( '_tiered_price_custom_column_' ),
+		);
+	}
+	
+	/**
+	 * A role's prices on a product: every field the product screen saves for the role (prices, tiers, minimum,
+	 * quantity limits, taxes) and the tier labels and custom column values of its tiers.
+	 *
+	 * @param  string  $role
+	 *
+	 * @return array{keys: string[], prefixes: string[]}
+	 */
+	public static function getRoleMetaKeys( string $role ): array {
+		$keys = array();
+		
+		foreach ( array_merge( self::getPriceMetaFields(), array( 'tiered_pricing_maximum_quantity', 'tiered_pricing_group_of_quantity' ) ) as $field ) {
+			$keys[] = "_{$role}_{$field}";
+		}
+		
+		return array(
+			'keys'     => $keys,
+			'prefixes' => array( "_{$role}_tiered_price_custom_column_" ),
+		);
+	}
+	
+	/**
+	 * Customer prices are stored like role prices, under the key "user_{customer ID}". The pattern (MySQL REGEXP)
+	 * matches those keys only: a role whose key starts with "user_" keeps its prices.
+	 */
+	public static function getCustomerMetaKeyPattern(): string {
+		return '^_user_[0-9]+_(' . implode( '|', self::getPriceMetaFields() ) . '|tiered_price_custom_column_.+)$';
+	}
+	
+	/**
+	 * The fields a role or a customer has on a product (meta key "_{role or user_ID}_{field}"), as
+	 * RoleBasedPriceManager::deleteAllDataForRole() and UserBasedPriceManager::deleteAllDataForUser() list them, and the
+	 * tier labels.
+	 *
+	 * @return string[]
+	 */
+	protected static function getPriceMetaFields(): array {
+		return array(
+			'tiered_price_pricing_type',
+			'tiered_price_regular_price',
+			'tiered_price_sale_price',
+			'tiered_price_discount',
+			'tiered_price_discount_type',
+			'tiered_price_rules_type',
+			'percentage_price_rules',
+			'fixed_price_rules',
+			'amount_price_rules',
+			'tiered_price_minimum_qty',
+			'tiered_price_tax_status',
+			'tiered_price_tax_class',
+			'tiered_price_tier_labels',
+		);
+	}
+	
+	/**
+	 * @param  string[]  $prefixes
+	 *
+	 * @return string[] LIKE patterns: the keys that start with one of the prefixes.
+	 */
+	protected static function toLikePatterns( array $prefixes ): array {
+		global $wpdb;
+		
+		$likes = array();
+		
+		foreach ( $prefixes as $prefix ) {
+			$likes[] = $wpdb->esc_like( $prefix ) . '%';
+		}
+		
+		return $likes;
+	}
+	
+	/**
+	 * Deletes the plugin's product meta: the rows whose key is one of $keys or matches one of the LIKE patterns
+	 * (already escaped with esc_like) and, when given, the $regexp too, for the given products only, or for every
+	 * product when $postIds is empty. Only products and variations: global pricing rules keep tier labels and custom
+	 * column values under the same keys. Every value is bound with prepare().
+	 *
+	 * @param  string[]  $keys
+	 * @param  string[]  $likes
+	 * @param  int[]  $postIds
+	 * @param  string  $regexp  A MySQL REGEXP every key matched by $likes must match as well.
+	 *
+	 * @return int|false The number of deleted rows, false on a database error.
+	 */
+	protected static function deletePostMeta( array $keys, array $likes, array $postIds, string $regexp = '' ) {
+		global $wpdb;
+		
+		$keys      = array_values( array_unique( array_map( 'strval', $keys ) ) );
+		$postIds   = array_values( array_filter( array_map( 'intval', $postIds ) ) );
+		$postTypes = array( 'product', 'product_variation' );
+		$deleted   = 0;
+		$results   = array();
+		
+		// The clean-up tool removes the plugin's data in bulk: WordPress has no API that deletes meta by key for every
+		// product at once, and the object cache holds no copy of these rows that the tool relies on afterwards.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $keys && $postIds ) {
+			$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND pm.post_id IN (' . implode( ',', array_fill( 0, count( $postIds ), '%d' ) ) . ')', array_merge( $postTypes, $keys, $postIds ) ) );
+		} elseif ( $keys ) {
+			$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ')', array_merge( $postTypes, $keys ) ) );
+		}
+		
+		foreach ( $likes as $like ) {
+			if ( $postIds && $regexp ) {
+				$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key LIKE %s AND pm.meta_key REGEXP %s AND pm.post_id IN (" . implode( ',', array_fill( 0, count( $postIds ), '%d' ) ) . ')', array_merge( $postTypes, array( $like, $regexp ), $postIds ) ) );
+			} elseif ( $postIds ) {
+				$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key LIKE %s AND pm.post_id IN (" . implode( ',', array_fill( 0, count( $postIds ), '%d' ) ) . ')', array_merge( $postTypes, array( $like ), $postIds ) ) );
+			} elseif ( $regexp ) {
+				$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key LIKE %s AND pm.meta_key REGEXP %s", $postTypes[0], $postTypes[1], $like, $regexp ) );
+			} else {
+				$results[] = $wpdb->query( $wpdb->prepare( "DELETE pm FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type IN (%s, %s) AND pm.meta_key LIKE %s", $postTypes[0], $postTypes[1], $like ) );
+			}
+		}
+		// phpcs:enable
+		
+		foreach ( $results as $result ) {
+			if ( false === $result ) {
+				return false;
+			}
+			
+			$deleted += (int) $result;
+		}
+		
+		return $deleted;
 	}
 	
 	/**
@@ -400,6 +528,7 @@ class ToolsEndpoints {
 		$names = array();
 
 		foreach ( array( 'tier_pricing_table_', 'tiered_pricing_table/', CustomColumnsManager::CUSTOM_COLUMNS_OPTION_NAME, 'tpt_section_badge_seen_' ) as $prefix ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the reset lists the plugin's options by prefix; no API finds options by prefix
 			$names = array_merge( $names, $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) ) );
 		}
 
@@ -510,11 +639,15 @@ class ToolsEndpoints {
 			return rest_ensure_response( array( 'success' => false, 'message' => 'Role already exists.' ) );
 		}
 		
+		$capabilities = self::getCapabilityNames( $capabilities );
+		
+		if ( is_null( $capabilities ) ) {
+			return rest_ensure_response( array( 'success' => false, 'message' => self::getInvalidCapabilitiesMessage() ) );
+		}
+		
 		$capsToSave = array();
-		if ( ! empty( $capabilities ) && is_array( $capabilities ) ) {
-			foreach ( $capabilities as $cap ) {
-				$capsToSave[ $cap ] = true;
-			}
+		foreach ( $capabilities as $cap ) {
+			$capsToSave[ $cap ] = true;
 		}
 		
 		$result = add_role( $roleKey, $roleName, $capsToSave );
@@ -543,7 +676,13 @@ class ToolsEndpoints {
 			) );
 		}
 		
-		$lost = $this->getCapabilitiesTheEditorWouldLose( $roleKey, is_array( $capabilities ) ? $capabilities : array() );
+		$capabilities = self::getCapabilityNames( $capabilities );
+		
+		if ( is_null( $capabilities ) ) {
+			return rest_ensure_response( array( 'success' => false, 'message' => self::getInvalidCapabilitiesMessage() ) );
+		}
+		
+		$lost = $this->getCapabilitiesTheEditorWouldLose( $roleKey, $capabilities );
 		
 		if ( $lost ) {
 			return rest_ensure_response( array(
@@ -560,13 +699,46 @@ class ToolsEndpoints {
 			$role->remove_cap( $cap );
 		}
 		
-		if ( ! empty( $capabilities ) && is_array( $capabilities ) ) {
-			foreach ( $capabilities as $cap ) {
-				$role->add_cap( $cap );
-			}
+		foreach ( $capabilities as $cap ) {
+			$role->add_cap( $cap );
 		}
 		
 		return rest_ensure_response( array( 'success' => true, 'message' => 'Role capabilities updated.' ) );
+	}
+	
+	/**
+	 * The capability names sent to the roles tool, as strings, or null when the list holds anything else than names
+	 * (a nested list or an object would break WordPress's role functions). Nothing sent is an empty list.
+	 *
+	 * @param  mixed  $capabilities
+	 *
+	 * @return string[]|null
+	 */
+	public static function getCapabilityNames( $capabilities ): ?array {
+		if ( empty( $capabilities ) ) {
+			return array();
+		}
+		
+		if ( ! is_array( $capabilities ) ) {
+			return null;
+		}
+		
+		$names = array();
+		
+		foreach ( $capabilities as $capability ) {
+			// a role saved with a plain list of capabilities shows its keys 0, 1, ... as names: they come back as such
+			if ( ! ( is_string( $capability ) || is_int( $capability ) ) || '' === trim( (string) $capability ) ) {
+				return null;
+			}
+			
+			$names[] = (string) $capability;
+		}
+		
+		return array_values( array_unique( $names ) );
+	}
+	
+	protected static function getInvalidCapabilitiesMessage(): string {
+		return __( 'Not saved: the capabilities must be a list of capability names.', 'tier-pricing-table' );
 	}
 	
 	/**
@@ -619,11 +791,10 @@ class ToolsEndpoints {
 			return rest_ensure_response( array( 'success' => false, 'message' => 'Role key is required.' ) );
 		}
 		
-		$protected_roles = array( 'administrator', 'editor', 'author', 'contributor', 'subscriber' );
-		if ( in_array( $roleKey, $protected_roles ) ) {
+		if ( in_array( $roleKey, self::BUILT_IN_ROLES, true ) ) {
 			return rest_ensure_response( array(
 				'success' => false,
-				'message' => 'Cannot delete a core WordPress role.',
+				'message' => __( 'The built-in WordPress and WooCommerce roles cannot be deleted.', 'tier-pricing-table' ),
 			) );
 		}
 		

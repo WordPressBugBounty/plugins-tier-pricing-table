@@ -523,7 +523,8 @@ class QuoteRequest {
 
 	/**
 	 * The customer's answers as label and value pairs, for e-mails and order notes. A file shows its name;
-	 * with $fileLinks it also has 'url', the store manager's download link (it needs a login).
+	 * with $fileLinks it also has 'url', the store manager's download link (it needs a login). Optional fields
+	 * the customer left empty are left out: they would print as a title with nothing under it.
 	 *
 	 * @param  bool  $fileLinks
 	 *
@@ -540,6 +541,10 @@ class QuoteRequest {
 			$label = ! empty( $fieldData['label'] ) ? (string) $fieldData['label'] : ucfirst( str_replace( '_', ' ', (string) $key ) );
 			$value = isset( $fieldData['value'] ) && is_scalar( $fieldData['value'] ) ? (string) $fieldData['value'] : '';
 			$url   = '';
+
+			if ( '' === trim( $value ) ) {
+				continue;
+			}
 
 			if ( 'file' === ( $fieldData['type'] ?? '' ) && '' !== $value ) {
 				$value = QuoteFiles::getFileName( $fieldData );

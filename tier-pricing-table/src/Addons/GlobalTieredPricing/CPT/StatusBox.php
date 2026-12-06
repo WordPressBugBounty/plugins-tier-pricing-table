@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing\CPT;
 
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\GlobalTieredPricing\RuleOverlaps;
 use WP_Post;
@@ -60,6 +61,16 @@ class StatusBox {
 	public function render( WP_Post $post ) {
 		$rule      = GlobalPricingRule::build( $post->ID );
 		$isNew     = 'auto-draft' === $post->post_status;
+
+		// a new rule starts as the type its "Add" link asked for
+		if ( $isNew && GlobalTieredPricingCPT::requestedNewKind() ) {
+			$rule->setKind( GlobalTieredPricingCPT::requestedNewKind() );
+		}
+
+		// the types whose module is on, and the rule's own type even when its module is off (saving keeps it)
+		$kinds     = array_filter( self::kindOptions(), function ( $kind ) use ( $rule ) {
+			return GlobalPricingRule::isKindEnabled( $kind ) || $kind === $rule->getKind();
+		}, ARRAY_FILTER_USE_KEY );
 		$published = 'publish' === $post->post_status;
 		$status    = $this->status( $post, $rule );
 		// only a rule in force can be overridden, and only by rules in force (skipped ones never apply)
@@ -90,22 +101,82 @@ class StatusBox {
 					<div class="tpt-rule-box__detail"><?php echo esc_html( $status['detail'] ); ?></div>
 				</div>
 
-				<?php // the rule type: product prices (the default) or the order total; the tabs on the left follow it ?>
+				<?php $giftProblems = self::giftProblems( $rule ); ?>
+				<?php if ( $giftProblems ) : ?>
+					<?php // the offer stays in force: a gift that cannot be given is skipped in the cart, without a word to the customer ?>
+					<div class="tpt-rule-box__warning" role="status">
+						<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+						<div>
+							<strong><?php echo esc_html( _n( 'The free item cannot be given', 'Some free items cannot be given', count( $giftProblems ), 'tier-pricing-table' ) ); ?></strong>
+							<?php foreach ( $giftProblems as $problem ) : ?>
+								<span class="tpt-rule-box__warning-line"><?php echo esc_html( $problem ); ?>.</span>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endif; ?>
+
+				<?php
+				// the rule type: product prices (the default), a cart rule, or one of the "more" types behind a link
+				// (BOGO & gifts), open when the rule is of one of them; the tabs on the left follow it
+				// open too when no main type is on (only offers): a link to the only types there are would be odd
+				$moreOpen = ! empty( $kinds[ $rule->getKind() ]['more'] ) || ! array_filter( $kinds, function ( $option ) {
+					return empty( $option['more'] );
+				} );
+				?>
 				<details class="tpt-rule-box__section tpt-rule-box__section--kind" <?php echo $isNew ? 'open' : ''; ?>>
 					<summary>
 						<span><?php esc_html_e( 'Rule type', 'tier-pricing-table' ); ?></span>
-						<span class="tpt-rule-box__meta tpt-rule-box__kind-meta"><?php echo esc_html( $rule->isOrderRule() ? __( 'Cart rule', 'tier-pricing-table' ) : __( 'Product prices', 'tier-pricing-table' ) ); ?></span>
+						<span class="tpt-rule-box__meta tpt-rule-box__kind-meta"><?php echo esc_html( $kinds[ $rule->getKind() ]['label'] ?? $kinds[ GlobalPricingRule::KIND_PRODUCT ]['label'] ); ?></span>
 					</summary>
 					<div class="tpt-rule-box__body">
-						<?php foreach ( self::kindOptions() as $kind => $option ) : ?>
-							<label class="tpt-rule-box__kind">
-								<input type="radio" name="tpt_rule_kind" value="<?php echo esc_attr( $kind ); ?>" data-label="<?php echo esc_attr( $option['label'] ); ?>" <?php checked( $kind, $rule->getKind() ); ?>>
-								<span class="tpt-rule-box__kind-text">
-									<strong><?php echo esc_html( $option['label'] ); ?></strong>
-									<span class="description"><?php echo esc_html( $option['hint'] ); ?></span>
-								</span>
-							</label>
+						<?php foreach ( $kinds as $kind => $option ) : ?>
+							<?php if ( empty( $option['more'] ) ) : ?>
+								<?php self::renderKindOption( $kind, $option, $rule ); ?>
+							<?php endif; ?>
 						<?php endforeach; ?>
+						<?php
+						$moreLabels = array();
+
+						foreach ( $kinds as $option ) {
+							if ( ! empty( $option['more'] ) ) {
+								$moreLabels[] = $option['label'];
+							}
+						}
+						?>
+						<?php if ( $moreLabels ) : ?>
+							<?php // the types behind it as a tooltip; the arrow says it opens below ?>
+							<button type="button" class="button-link tpt-rule-box__more" title="<?php echo esc_attr( implode( ', ', $moreLabels ) ); ?>" aria-expanded="<?php echo $moreOpen ? 'true' : 'false'; ?>" aria-controls="tpt-rule-box-more-kinds" <?php echo $moreOpen ? 'hidden' : ''; ?>>
+								<span class="tpt-rule-box__more-text"><?php esc_html_e( 'More types', 'tier-pricing-table' ); ?></span>
+								<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+							</button>
+							<div id="tpt-rule-box-more-kinds" class="tpt-rule-box__more-kinds" <?php echo $moreOpen ? '' : 'hidden'; ?>>
+								<?php foreach ( $kinds as $kind => $option ) : ?>
+									<?php if ( ! empty( $option['more'] ) ) : ?>
+										<?php self::renderKindOption( $kind, $option, $rule ); ?>
+									<?php endif; ?>
+								<?php endforeach; ?>
+							</div>
+							<script>
+								( function () {
+									var button = document.querySelector( '.tpt-rule-box__more' );
+									var more = document.getElementById( 'tpt-rule-box-more-kinds' );
+
+									if ( button && more ) {
+										button.addEventListener( 'click', function () {
+											more.hidden = false;
+											button.hidden = true;
+											button.setAttribute( 'aria-expanded', 'true' );
+
+											var first = more.querySelector( 'input' );
+
+											if ( first ) {
+												first.focus();
+											}
+										} );
+									}
+								} )();
+							</script>
+						<?php endif; ?>
 					</div>
 				</details>
 
@@ -262,6 +333,34 @@ class StatusBox {
 				font-size: 12px;
 			}
 
+			.tpt-rule-box__warning {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr);
+				gap: 8px;
+				margin: -4px 0 12px;
+				padding: 10px 12px;
+				border-radius: 4px;
+				background: #fcf9e8;
+				color: #996800;
+				font-size: 12px;
+				line-height: 1.5;
+			}
+
+			.tpt-rule-box__warning .dashicons {
+				font-size: 20px;
+				width: 20px;
+				height: 20px;
+			}
+
+			.tpt-rule-box__warning strong,
+			.tpt-rule-box__warning-line {
+				display: block;
+			}
+
+			.tpt-rule-box__warning strong {
+				font-size: 13px;
+			}
+
 			.tpt-rule-box__toggle {
 				font-size: 12px;
 				line-height: 1.4;
@@ -397,6 +496,39 @@ class StatusBox {
 				margin: 0;
 			}
 
+			/* WordPress underlines .button-link (hover and focus too): only the words are underlined here, the
+			   arrow sits centred on them */
+			#tpt-rule-status-box .tpt-rule-box__more,
+			#tpt-rule-status-box .tpt-rule-box__more:hover,
+			#tpt-rule-status-box .tpt-rule-box__more:focus {
+				display: inline-flex;
+				align-items: center;
+				gap: 2px;
+				font-size: 12px;
+				line-height: 16px;
+				text-decoration: none;
+			}
+
+			#tpt-rule-status-box .tpt-rule-box__more[hidden] {
+				display: none;
+			}
+
+			#tpt-rule-status-box .tpt-rule-box__more-text {
+				text-decoration: underline;
+				text-underline-offset: 2px;
+			}
+
+			#tpt-rule-status-box .tpt-rule-box__more .dashicons {
+				width: 16px;
+				height: 16px;
+				font-size: 16px;
+				line-height: 16px;
+			}
+
+			.tpt-rule-box__more-kinds {
+				margin-top: 10px;
+			}
+
 		</style>
 		<?php
 	}
@@ -461,6 +593,30 @@ class StatusBox {
 	}
 
 	/**
+	 * What keeps an offer's chosen free items from being given ("Gift Pouch is not published"): the storefront
+	 * skips such a gift without a word, so the editor says it. Read here only, never on the storefront.
+	 *
+	 * @return string[]
+	 */
+	public static function giftProblems( GlobalPricingRule $rule ): array {
+		if ( ! $rule->isBogoRule() ) {
+			return array();
+		}
+
+		$problems = array();
+
+		foreach ( $rule->getBogoGiftProducts() as $productId ) {
+			$problem = GiftLines::giftProblem( (int) $productId );
+
+			if ( '' !== $problem ) {
+				$problems[] = ucfirst( $problem );
+			}
+		}
+
+		return array_values( array_unique( $problems ) );
+	}
+
+	/**
 	 * Why the storefront skips a rule: the validation's own message, which names what is missing.
 	 */
 	public static function skippedReason( GlobalPricingRule $rule ): string {
@@ -479,9 +635,9 @@ class StatusBox {
 	}
 	
 	/**
-	 * The rule types with their labels and one-line hints.
+	 * The rule types with their labels and one-line hints; "more" types sit behind the "More types" link.
 	 *
-	 * @return array<string, array{label: string, hint: string}>
+	 * @return array<string, array{label: string, hint: string, more?: bool}>
 	 */
 	public static function kindOptions(): array {
 		return array(
@@ -491,9 +647,31 @@ class StatusBox {
 			),
 			GlobalPricingRule::KIND_ORDER   => array(
 				'label' => __( 'Cart rule', 'tier-pricing-table' ),
-				'hint'  => __( 'A discount, free shipping or a minimum order, based on the cart subtotal or item count.', 'tier-pricing-table' ),
+				'hint'  => __( 'A discount, free shipping or a minimum order for the whole cart.', 'tier-pricing-table' ),
+			),
+			GlobalPricingRule::KIND_BOGO    => array(
+				'label' => __( 'BOGO & gifts', 'tier-pricing-table' ),
+				'hint'  => __( 'Free products for buying a quantity or spending an amount.', 'tier-pricing-table' ),
+				'more'  => true,
 			),
 		);
+	}
+
+	/**
+	 * One rule type radio with its label and hint.
+	 *
+	 * @param  array{label: string, hint: string}  $option
+	 */
+	protected static function renderKindOption( string $kind, array $option, GlobalPricingRule $rule ) {
+		?>
+		<label class="tpt-rule-box__kind">
+			<input type="radio" name="tpt_rule_kind" value="<?php echo esc_attr( $kind ); ?>" data-label="<?php echo esc_attr( $option['label'] ); ?>" <?php checked( $kind, $rule->getKind() ); ?>>
+			<span class="tpt-rule-box__kind-text">
+				<strong><?php echo esc_html( $option['label'] ); ?></strong>
+				<span class="description"><?php echo esc_html( $option['hint'] ); ?></span>
+			</span>
+		</label>
+		<?php
 	}
 
 	/**

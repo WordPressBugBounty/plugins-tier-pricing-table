@@ -98,8 +98,9 @@ class FileManager {
 	public function includeTemplate( $__template, array $__variables = array(), $__default_path = '' ) {
 		$__template = $this->locateTemplate( $__template, $__default_path );
 		
-		if ( $__template ) {
-			allowedExtract( $__variables );
+		if ( $__template && is_file( $__template ) ) {
+			// the template's variables never replace the loader's own ($__template is what gets included)
+			allowedExtract( $__variables, EXTR_SKIP );
 			
 			do_action( 'tiered_pricing_table/template/before_render', $__template, $__variables );
 			// nosemgrep: audit.php.lang.security.file.inclusion-arg

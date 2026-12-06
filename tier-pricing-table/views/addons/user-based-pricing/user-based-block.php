@@ -40,6 +40,7 @@
 				// However, we can query postmeta directly to find user IDs.
 				global $wpdb;
 				$meta_keys_like = $wpdb->esc_like( '_user_' ) . '%' . $wpdb->esc_like( '_tiered_price_rules_type' );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lists this product's customer price keys by pattern; no API finds meta keys by pattern
 				$results = $wpdb->get_results( $wpdb->prepare( "
 					SELECT meta_key FROM {$wpdb->postmeta} 
 					WHERE post_id = %d AND meta_key LIKE %s
@@ -72,7 +73,7 @@
 
 
 		<div class="tpt-user-based-adding-form tpt-rc__hidden-form">
-			<select class="tpt-user-based-adding-form__user-selector wc-customer-search" data-placeholder="<?php esc_attr_e( 'Search for a customer&hellip;', 'woocommerce' ); ?>" data-allow_clear="true" style="width: 250px;">
+			<select class="tpt-user-based-adding-form__user-selector wc-customer-search" data-placeholder="<?php esc_attr_e( 'Search for a customer&hellip;', 'tier-pricing-table' ); ?>" data-allow_clear="true" style="width: 250px;">
 			</select>
 
 			<button class="button tpt-user-based-adding-form__add-button">

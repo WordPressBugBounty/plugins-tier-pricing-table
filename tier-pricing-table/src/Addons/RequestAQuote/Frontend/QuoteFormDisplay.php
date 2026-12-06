@@ -105,8 +105,10 @@ class QuoteFormDisplay {
 	}
 
 	public function handleSuccessNotice() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the thank-you message after the form redirected, read-only
 		if ( isset( $_GET['tier_pricing_table_quote_success'] ) && ! empty( $_GET['form_id'] ) ) {
-			$formId  = sanitize_text_field( $_GET['form_id'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the thank-you message after the form redirected, read-only
+			$formId  = sanitize_text_field( wp_unslash( $_GET['form_id'] ) );
 			$form    = RequestQuoteForm::get( $formId );
 			$message = __( 'Your quote request has been submitted successfully!', 'tier-pricing-table' );
 
@@ -365,6 +367,7 @@ class QuoteFormDisplay {
 		if ( '' !== $siteKey ) {
 			wp_register_script( 'google-recaptcha-v3',
 					add_query_arg( 'render', rawurlencode( $siteKey ), 'https://www.google.com/recaptcha/api.js' ),
+					// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's reCAPTCHA script, versioned by Google
 					array(), null, true );
 		}
 

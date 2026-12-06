@@ -12,9 +12,9 @@ class GlobalPricingRulesRepository {
 	/**
 	 * Pricing rules
 	 *
-	 * @var GlobalPricingRule[]
+	 * @var GlobalPricingRule[]|null
 	 */
-	protected $rules = array();
+	protected $rules = null;
 	
 	protected $matchedPricingRules = array();
 	
@@ -27,18 +27,27 @@ class GlobalPricingRulesRepository {
 	}
 	
 	/**
-	 * The product rules in force, in priority order. Order-total rules discount the cart, not products.
+	 * The product rules in force, in priority order. Cart rules discount the cart and offers add free items to
+	 * it: neither prices products.
 	 *
 	 * @return GlobalPricingRule[]
 	 */
 	public function getPricingRules(): array {
-		if ( empty( $this->rules ) ) {
-			$this->rules = array_values( array_filter( GlobalTieredPricingCPT::getGlobalRules(), function ( GlobalPricingRule $rule ) {
-				return ! $rule->isOrderRule();
-			} ) );
+		if ( null !== $this->rules ) {
+			return $this->rules;
 		}
-		
-		return $this->rules;
+
+		$rules = array_values( array_filter( GlobalTieredPricingCPT::getGlobalRules(), function ( GlobalPricingRule $rule ) {
+			return $rule->isProductRule();
+		} ) );
+
+		// kept once read, "none" too once every module is loaded (a store with only cart rules or offers asks on
+		// every price)
+		if ( $rules || ( function_exists( 'did_action' ) && did_action( 'wp_loaded' ) ) ) {
+			$this->rules = $rules;
+		}
+
+		return $rules;
 	}
 	
 	/**
@@ -49,6 +58,17 @@ class GlobalPricingRulesRepository {
 	public function getOrderDiscountRules(): array {
 		return array_values( array_filter( GlobalTieredPricingCPT::getGlobalRules(), function ( GlobalPricingRule $rule ) {
 			return $rule->isOrderRule();
+		} ) );
+	}
+	
+	/**
+	 * The offers in force (BOGO & gifts), in priority order.
+	 *
+	 * @return GlobalPricingRule[]
+	 */
+	public function getBogoRules(): array {
+		return array_values( array_filter( GlobalTieredPricingCPT::getGlobalRules(), function ( GlobalPricingRule $rule ) {
+			return $rule->isBogoRule();
 		} ) );
 	}
 	

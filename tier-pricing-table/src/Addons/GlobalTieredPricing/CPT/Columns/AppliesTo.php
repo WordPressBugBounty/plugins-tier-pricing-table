@@ -17,7 +17,7 @@ class AppliesTo {
 	}
 
 	public function render( GlobalPricingRule $rule ) {
-		$this->renderLine( $rule->isOrderRule() ? 'dashicons-cart' : 'dashicons-archive', $this->productsText( $rule ), $this->productExceptionsText( $rule ) );
+		$this->renderLine( $rule->isProductRule() ? 'dashicons-archive' : 'dashicons-cart', $this->productsText( $rule ), $this->productExceptionsText( $rule ) );
 		$this->renderLine( 'dashicons-admin-users', $this->customersText( $rule ), $this->customerExceptionsText( $rule ) );
 	}
 
@@ -55,15 +55,15 @@ class AppliesTo {
 		}
 
 		if ( $attributes ) {
-			return $rule->isOrderRule()
+			return ! $rule->isProductRule()
 				/* translators: %s: attribute values such as "Size: Large" */
 				? sprintf( esc_html__( 'Cart lines with %s', 'tier-pricing-table' ), $attributes )
 				/* translators: %s: attribute values such as "Size: Large" */
 				: sprintf( esc_html__( 'All products with %s', 'tier-pricing-table' ), $attributes );
 		}
 
-		// an Order rule without product conditions counts every line of the cart
-		return $rule->isOrderRule() ? esc_html__( 'The whole cart', 'tier-pricing-table' ) : esc_html__( 'All products', 'tier-pricing-table' );
+		// a cart rule or an offer without product conditions counts every line of the cart
+		return ! $rule->isProductRule() ? esc_html__( 'The whole cart', 'tier-pricing-table' ) : esc_html__( 'All products', 'tier-pricing-table' );
 	}
 
 	/**

@@ -13,6 +13,7 @@ use TierPricingTable\Addons\GlobalTieredPricing\CPT\Actions\SuspendAction;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Columns\Pricing;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Columns\Settings;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Form;
+use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Tabs\BogoOffer;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\GlobalTieredPricing\PricingRule\RuleSettings;
 use TierPricingTable\Core\ServiceContainerTrait;
@@ -73,12 +74,16 @@ class GlobalTieredPricingCPT {
             return $columns;
         } );
         add_action( 'admin_head-edit.php', array($this, 'printListStyles') );
-        // the row knows its rule type: cart rule rows carry an accent in a list that holds both types
+        // the row knows its rule type: cart rule and offer rows carry an accent in a list that holds several types
         add_filter(
             'post_class',
             function ( $classes, $class, $postId ) {
-                if ( is_admin() && self::SLUG === get_post_type( $postId ) && GlobalPricingRule::KIND_ORDER === get_post_meta( $postId, '_tpt_rule_kind', true ) && self::hasBothRuleKinds() ) {
-                    $classes[] = 'tpt-rule--order';
+                if ( !is_admin() || self::SLUG !== get_post_type( $postId ) ) {
+                    return $classes;
+                }
+                $kind = get_post_meta( $postId, '_tpt_rule_kind', true );
+                if ( in_array( $kind, array(GlobalPricingRule::KIND_ORDER, GlobalPricingRule::KIND_BOGO), true ) && self::hasBothRuleKinds() ) {
+                    $classes[] = 'tpt-rule--' . $kind;
                 }
                 return $classes;
             },
@@ -168,6 +173,7 @@ class GlobalTieredPricingCPT {
     public static function hasOrderRules() : bool {
         static $has = null;
         if ( null === $has ) {
+            // phpcs:disable WordPress.DB.SlowDBQuery -- one rule id, found by the rule kind
             $found = get_posts( array(
                 'post_type'      => self::SLUG,
                 'post_status'    => 'any',
@@ -176,7 +182,29 @@ class GlobalTieredPricingCPT {
                 'meta_key'       => '_tpt_rule_kind',
                 'meta_value'     => GlobalPricingRule::KIND_ORDER,
             ) );
+            // phpcs:enable
             $has = (bool) apply_filters( 'tiered_pricing_table/global_pricing/has_order_rules', !empty( $found ) );
+        }
+        return $has;
+    }
+
+    /**
+     * Whether any offer (BOGO & gifts) exists (any status but the trash): the rules list shows its type filter then.
+     */
+    public static function hasBogoRules() : bool {
+        static $has = null;
+        if ( null === $has ) {
+            // phpcs:disable WordPress.DB.SlowDBQuery -- one rule id, found by the rule kind
+            $found = get_posts( array(
+                'post_type'      => self::SLUG,
+                'post_status'    => 'any',
+                'posts_per_page' => 1,
+                'fields'         => 'ids',
+                'meta_key'       => '_tpt_rule_kind',
+                'meta_value'     => GlobalPricingRule::KIND_BOGO,
+            ) );
+            // phpcs:enable
+            $has = (bool) apply_filters( 'tiered_pricing_table/global_pricing/has_bogo_rules', !empty( $found ) );
         }
         return $has;
     }
@@ -188,6 +216,7 @@ class GlobalTieredPricingCPT {
     public static function hasProductRules() : bool {
         static $has = null;
         if ( null === $has ) {
+            // phpcs:disable WordPress.DB.SlowDBQuery -- one rule id, found by the rule kind
             $found = get_posts( array(
                 'post_type'      => self::SLUG,
                 'post_status'    => 'any',
@@ -200,22 +229,45 @@ class GlobalTieredPricingCPT {
                         'compare' => 'NOT EXISTS',
                     ),
                     array(
-                        'key'     => '_tpt_rule_kind',
-                        'value'   => GlobalPricingRule::KIND_ORDER,
-                        'compare' => '!=',
+                        'key'   => '_tpt_rule_kind',
+                        'value' => GlobalPricingRule::KIND_PRODUCT,
                     ),
                 ),
             ) );
+            // phpcs:enable
             $has = (bool) apply_filters( 'tiered_pricing_table/global_pricing/has_product_rules', !empty( $found ) );
         }
         return $has;
     }
 
     /**
-     * Whether rules of both types exist: only then does the rules list mark each row with its type.
+     * Whether rules of two or more types exist (product prices, cart rules, offers): only then does the rules list
+     * mark each row with its type.
      */
     public static function hasBothRuleKinds() : bool {
-        return self::hasOrderRules() && self::hasProductRules();
+        return (int) self::hasProductRules() + (int) self::hasOrderRules() + (int) self::hasBogoRules() >= 2;
+    }
+
+    /**
+     * The rule type a new rule starts with: the one the "Add" link asked for (?tpt_rule_kind=bogo from the rules
+     * list filtered by a type, the getting started page or the docs), or an empty string.
+     */
+    public static function requestedNewKind() : string {
+        global $pagenow;
+        if ( 'post-new.php' !== $pagenow ) {
+            return '';
+        }
+        $kind = KindFilter::getRequestedKind();
+        // a type whose module is off is not offered for new rules
+        if ( '' !== $kind && GlobalPricingRule::isKindEnabled( $kind ) ) {
+            return $kind;
+        }
+        // without product pricing rules, a new rule starts as the first type that is on
+        if ( !GlobalPricingRule::isKindEnabled( GlobalPricingRule::KIND_PRODUCT ) ) {
+            $enabled = GlobalPricingRule::getEnabledKinds();
+            return ( $enabled ? $enabled[0] : '' );
+        }
+        return '';
     }
 
     public function printListStyles() {
@@ -225,14 +277,28 @@ class GlobalTieredPricingCPT {
         }
         ?>
 		<?php 
-        if ( self::hasOrderRules() ) {
-            // the Order rules settings matter once an Order rule exists
+        if ( self::hasOrderRules() && GlobalPricingRule::isKindEnabled( GlobalPricingRule::KIND_ORDER ) ) {
+            // the Cart rules settings matter once a cart rule exists
             ?>
 		<script>
 			jQuery( function ( $ ) {
 				// the Order rules settings (a customizer with a live preview), next to "Add Pricing Rule"
 				$( '.wrap .page-title-action' ).first().after( <?php 
             echo wp_json_encode( ' <a href="' . esc_url( OrderRulesSettingsSection::url() ) . '" class="page-title-action">' . esc_html__( 'Cart rules settings', 'tier-pricing-table' ) . '</a>' );
+            ?> );
+			} );
+		</script>
+		<?php 
+        }
+        ?>
+		<?php 
+        if ( in_array( KindFilter::getRequestedKind(), array(GlobalPricingRule::KIND_ORDER, GlobalPricingRule::KIND_BOGO), true ) ) {
+            // a list filtered by a type adds a rule of that type
+            ?>
+		<script>
+			jQuery( function ( $ ) {
+				$( '.wrap .page-title-action' ).first().attr( 'href', <?php 
+            echo wp_json_encode( esc_url_raw( add_query_arg( KindFilter::QUERY_VAR, KindFilter::getRequestedKind(), admin_url( 'post-new.php?post_type=' . self::SLUG ) ) ) );
             ?> );
 			} );
 		</script>
@@ -431,11 +497,27 @@ class GlobalTieredPricingCPT {
 				color: #50575e;
 			}
 
-			/* cart rule rows keep a thin accent on the left, so the type reads while scrolling a mixed list */
+			.tpt-rules-list__kind--bogo > .dashicons { color: #8a2be2; }
+
+			/* offers are purple like their icon and row edge (cart rules keep the blue chip) */
+			.tpt-rules-list__kind--bogo .tpt-rules-list__tag--kind {
+				border-color: #e2cdf9;
+				background: #f4ecfd;
+				color: #6b21a8;
+			}
+
+			/* cart rule and offer rows keep a thin accent on the left, so the type reads while scrolling a mixed list
+			   (#the-list: WordPress clears box-shadow on the last row's cells with an ID selector) */
 			.post-type-<?php 
         echo esc_attr( self::SLUG );
-        ?> .wp-list-table tr.tpt-rule--order > .check-column { /* a th or, on newer WordPress, a td */
+        ?> .wp-list-table #the-list tr.tpt-rule--order > .check-column { /* a th or, on newer WordPress, a td */
 				box-shadow: inset 3px 0 0 #2271b1;
+			}
+
+			.post-type-<?php 
+        echo esc_attr( self::SLUG );
+        ?> .wp-list-table #the-list tr.tpt-rule--bogo > .check-column {
+				box-shadow: inset 3px 0 0 #8a2be2;
 			}
 		</style>
 		<?php 
@@ -501,6 +583,8 @@ class GlobalTieredPricingCPT {
         $pricingRule->setOrderShippingBarReached( ( isset( $postedData['tpt_order_shipping_bar_reached'] ) ? sanitize_text_field( wp_unslash( $postedData['tpt_order_shipping_bar_reached'] ) ) : '' ) );
         $pricingRule->setOrderMinimumAmount( ( isset( $postedData['tpt_order_minimum_amount'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $postedData['tpt_order_minimum_amount'] ) ) ) : null ) );
         $pricingRule->setOrderMinimumQuantity( ( isset( $postedData['tpt_order_minimum_quantity'] ) ? absint( $postedData['tpt_order_minimum_quantity'] ) : null ) );
+        // Offer (BOGO & gifts): the premium options are kept as stored when the free plan's form cannot post them
+        BogoOffer::saveFromRequest( $pricingRule, $postedData );
         $pricingRule->setTieredPricingType( PriceManager::getAvailablePricingType( $tieredPricingData['type'] ) );
         $pricingRule->setFixedTieredPricingRules( $tieredPricingData['fixed_tiered_pricing_rules'] );
         $pricingRule->setAmountTieredPricingRules( $tieredPricingData['amount_tiered_pricing_rules'] );
@@ -747,9 +831,7 @@ class GlobalTieredPricingCPT {
      * @return GlobalPricingRule[]
      */
     public static function getGlobalRules( bool $withValidPricing = true, bool $onlyWithinSchedule = true ) : array {
-        if ( !is_null( self::$globalRules ) ) {
-            $rules = self::$globalRules;
-        } else {
+        if ( is_null( self::$globalRules ) ) {
             // the ids from an autoloaded list, so a store without rules runs no query for them (GlobalRulesIndex)
             $rulesIds = GlobalRulesIndex::getIds( self::SLUG );
             $rules = array_map( function ( $ruleId ) {
@@ -757,18 +839,9 @@ class GlobalTieredPricingCPT {
             }, $rulesIds );
             usort( $rules, array(GlobalPricingRule::class, 'compareOrder') );
             self::$globalRules = $rules;
+            RulesInForce::clear();
         }
-        if ( $onlyWithinSchedule ) {
-            $rules = array_filter( $rules, function ( GlobalPricingRule $rule ) {
-                return $rule->isWithinSchedule();
-            } );
-        }
-        if ( $withValidPricing ) {
-            $rules = array_filter( $rules, function ( GlobalPricingRule $rule ) {
-                return $rule->isValidPricing();
-            } );
-        }
-        return array_values( $rules );
+        return RulesInForce::filter( self::$globalRules, $withValidPricing, $onlyWithinSchedule );
     }
 
 }

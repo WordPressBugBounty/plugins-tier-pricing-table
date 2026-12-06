@@ -1,5 +1,6 @@
 <?php namespace TierPricingTable\Addons\GlobalTieredPricing\CPT\Form;
 
+use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Tabs\BogoOffer;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Tabs\ProductAndCategories;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Tabs\Quantity;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\Form\Tabs\OrderDiscount;
@@ -48,6 +49,7 @@ class Form {
 					new OrderDiscount( $this ),
 					new OrderShipping( $this ),
 					new OrderMinimum( $this ),
+					new BogoOffer( $this ),
 					new ProductAndCategories( $this ),
 					new UsersAndRoles( $this ),
 					new Quantity( $this ),
@@ -75,8 +77,8 @@ class Form {
 			/**
 			* Externals
 			 */
-			/* do not display any notices on rule creation */
-			.wrap .notice:not(.notice-success, .tpt__admin__feedback-discount-banner) {
+			/* do not display any notices on rule creation (the plugin's own notes about the rule excepted) */
+			.wrap .notice:not(.notice-success, .tpt__admin__feedback-discount-banner, .tpt-rule-notice) {
 				display: none
 			}
 
@@ -270,9 +272,10 @@ class Form {
 				padding: 0;
 				max-width: 75%;
 			}
-			/* Rule type (the box under the Rule status): product rules and order-total rules use different tabs */
-			.tpt-global-pricing-rule-form[data-kind="order"] [data-kinds="product"],
-			.tpt-global-pricing-rule-form[data-kind="product"] [data-kinds="order"] {
+			/* Rule type (the box under the Rule status): each type shows only the tabs that belong to it */
+			.tpt-global-pricing-rule-form[data-kind="product"] [data-kinds]:not([data-kinds~="product"]),
+			.tpt-global-pricing-rule-form[data-kind="order"] [data-kinds]:not([data-kinds~="order"]),
+			.tpt-global-pricing-rule-form[data-kind="bogo"] [data-kinds]:not([data-kinds~="bogo"]) {
 				display: none !important;
 			}
 			/* Accordion styles */
@@ -347,7 +350,7 @@ class Form {
 				// Rule type (the box under the Rule status): product rules and order-total rules use different tabs
 				const form = jQuery('.tpt-global-pricing-rule-form');
 				const tabVisibleFor = function ($tab, kind) {
-					return String($tab.data('kinds') || 'product order').split(' ').indexOf(kind) !== -1;
+					return String($tab.data('kinds') || '').split(' ').indexOf(kind) !== -1;
 				};
 				const applyKind = function (kind) {
 					form.attr('data-kind', kind);
@@ -468,6 +471,11 @@ class Form {
 	public function getPricingRuleInstance( WP_Post $post ): GlobalPricingRule {
 		if ( empty( $this->pricingRuleInstance ) ) {
 			$this->pricingRuleInstance = GlobalPricingRule::build( $post->ID );
+
+			// a new rule starts as the type its "Add" link asked for (the Rule type box does the same)
+			if ( 'auto-draft' === $post->post_status && GlobalTieredPricingCPT::requestedNewKind() ) {
+				$this->pricingRuleInstance->setKind( GlobalTieredPricingCPT::requestedNewKind() );
+			}
 		}
 
 		return $this->pricingRuleInstance;

@@ -2,6 +2,7 @@
 
 use TierPricingTable\Admin\ProductPage\AdvanceOptionsForVariableProduct;
 use TierPricingTable\Admin\ProductPage\TieredPricingTab;
+use TierPricingTable\Core\ServiceContainer;
 use TierPricingTable\Core\ServiceContainerTrait;
 use TierPricingTable\Frontend\Frontend;
 use TierPricingTable\Settings\Sections\GeneralSection\GeneralSection;
@@ -47,14 +48,7 @@ class PricingTable {
 			return;
 		}
 
-		$settings = wp_parse_args( $settings, $this->getDefaultSettings( $parentProductID ) );
-
-		// design styles become part of a template file name: only plain names (style-3), never a path
-		foreach ( array( 'table_style', 'blocks_style', 'options_style', 'dropdown_style', 'plain_text_style' ) as $styleKey ) {
-			if ( isset( $settings[ $styleKey ] ) && ! preg_match( '/^[a-z0-9_-]+$/', (string) $settings[ $styleKey ] ) ) {
-				$settings[ $styleKey ] = 'default';
-			}
-		}
+		$settings = self::sanitizeStyles( wp_parse_args( $settings, $this->getDefaultSettings( $parentProductID ) ) );
 
 		// shortcode and block attributes arrive as strings: "yes" / "no" for the two switches the views test as booleans
 		foreach ( array( 'show_discount_column', 'clickable_rows' ) as $switch ) {
@@ -140,6 +134,39 @@ class PricingTable {
 	}
 
 	/**
+	 * The design styles become part of a template file name: only plain names (style-3) are kept, anything else
+	 * (a path, a "..") becomes the default style. Every way into the layouts passes here: the shortcode, the block,
+	 * the Elementor widget, the product page and the variation request.
+	 *
+	 * @param  array  $settings
+	 *
+	 * @return array
+	 */
+	public static function sanitizeStyles( array $settings ): array {
+		foreach ( array( 'table_style', 'blocks_style', 'options_style', 'dropdown_style', 'plain_text_style' ) as $styleKey ) {
+			if ( isset( $settings[ $styleKey ] ) && ! preg_match( '/^[a-z0-9_-]+$/', (string) $settings[ $styleKey ] ) ) {
+				$settings[ $styleKey ] = 'default';
+			}
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Whether a layout template has a file (in the theme or the plugin), checked once per request.
+	 */
+	protected static function templateExists( string $template ): bool {
+		static $exists = array();
+
+		if ( ! isset( $exists[ $template ] ) ) {
+			$file                = ServiceContainer::getInstance()->getFileManager()->locateTemplate( $template );
+			$exists[ $template ] = is_string( $file ) && '' !== $file && is_file( $file );
+		}
+
+		return $exists[ $template ];
+	}
+
+	/**
 	 * Render pricing table without wrapper
 	 *
 	 * @param  WC_Product  $parentProduct
@@ -152,7 +179,7 @@ class PricingTable {
 			array $settings = array()
 	) {
 
-		$settings = wp_parse_args( $settings, $this->getDefaultSettings( $parentProduct->get_id() ) );
+		$settings = self::sanitizeStyles( wp_parse_args( $settings, $this->getDefaultSettings( $parentProduct->get_id() ) ) );
 
 		// Don't get rules from variable product when variation is empty
 		if ( in_array( $parentProduct->get_type(),
@@ -221,6 +248,12 @@ class PricingTable {
 			}
 
 			$template = "tiered-pricing-$templateType.php";
+
+			// a style without a file (a mistyped shortcode attribute, a style a theme stopped providing): the layout's
+			// own default style
+			if ( ! self::templateExists( 'frontend/' . $template ) ) {
+				$template = 'tiered-pricing-' . ( 'tooltip' !== $displayType && array_key_exists( $displayType, $availableTemplates ) ? $displayType : 'table' ) . '.php';
+			}
 
 			do_action( 'tiered_pricing_table/before_rendering_tiered_pricing/inner', $priceRule, $product, $settings );
 
@@ -422,6 +455,26 @@ class PricingTable {
 	 * Tiers the last rendered layout left out because of the "tiers per grid item" limit.
 	 */
 	protected static $hiddenTiers = 0;
+
+	/**
+	 * An option's total at its own quantity, as the Options layout shows it on the selected option (the product page's
+	 * script updates it when the quantity changes; the layout preview and the page before any change show this one):
+	 * the regular total struck through when the price is lower, and the total.
+	 *
+	 * @param  float  $unitPrice  The option's price per item, as displayed.
+	 * @param  float  $regularUnitPrice  The regular price per item, as displayed.
+	 * @param  int  $quantity  The option's quantity.
+	 *
+	 * @return array{original: string, discounted: string} HTML
+	 */
+	public static function optionTotals( float $unitPrice, float $regularUnitPrice, int $quantity ): array {
+		$quantity = max( 1, $quantity );
+
+		return array(
+			'original'   => $regularUnitPrice > $unitPrice + 0.00001 ? '<del>' . wc_price( $regularUnitPrice * $quantity ) . '</del>' : '',
+			'discounted' => wc_price( $unitPrice * $quantity ),
+		);
+	}
 
 	/**
 	 * Tier rows in the configured order (ascending by quantity, or the biggest discount first), cut to

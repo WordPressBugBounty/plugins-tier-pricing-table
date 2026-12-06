@@ -112,6 +112,7 @@ class ProductPageService {
 		}
 
 		// Do not wrap price in quick edit and inline edit in admin
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- only reads which AJAX action is running
 		if ( isset( $_POST['action'] ) && in_array( $_POST['action'], [
 						'inline-save',
 				], true ) ) {
@@ -202,6 +203,7 @@ class ProductPageService {
 		$attributes       = array();
 		$attributeWordLen = strlen( 'attribute_' );
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the variation chosen in the product URL, read as WooCommerce reads it; read-only
 		foreach ( $_REQUEST as $key => $value ) {
 
 			if ( strlen( $key ) < $attributeWordLen ) {
@@ -293,9 +295,9 @@ class ProductPageService {
 	 */
 	public function getVariationPricingTable() {
 
-		$product_id     = isset( $_POST['variation_id'] ) ? sanitize_text_field( $_POST['variation_id'] ) : false;
+		$product_id     = isset( $_POST['variation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['variation_id'] ) ) : false;
 		$nonce          = isset( $_POST['nonce'] ) ? sanitize_key( $_POST['nonce'] ) : false;
-		$displayContext = isset( $_POST['display_context'] ) ? sanitize_text_field( $_POST['display_context'] ) : 'product-page';
+		$displayContext = isset( $_POST['display_context'] ) ? sanitize_text_field( wp_unslash( $_POST['display_context'] ) ) : 'product-page';
 
 		$renderSettings = apply_filters( 'tiered_pricing_table/frontend/variation_render_settings', array(),
 				$product_id, $displayContext );

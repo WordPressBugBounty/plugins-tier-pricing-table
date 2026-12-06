@@ -36,6 +36,11 @@ class QuickOrderCustomizer {
 	const PRODUCT_SEARCH_ACTION = 'tpt_quick_order_choose_products';
 
 	/**
+	 * The picker lists a few variations per product, so one product's options do not push the others out.
+	 */
+	const CHOOSE_VARIATIONS_PER_PRODUCT = 8;
+
+	/**
 	 * The storefront address that draws the preview: home_url( '/?tpt-quick-order-preview=1' ).
 	 */
 	const PAGE_PARAM = 'tpt-quick-order-preview';
@@ -76,6 +81,7 @@ class QuickOrderCustomizer {
 		'after_add',
 		'my_account',
 		'my_account_title',
+		'my_account_slug',
 		'my_account_form',
 		'name',
 		'text_add_to_cart',
@@ -120,8 +126,9 @@ class QuickOrderCustomizer {
 	}
 
 	/**
-	 * The "Chosen products" picker: products a quick order form can show, by name or SKU. Hidden, private and
-	 * unsupported products are left out (the form would leave them out too).
+	 * The "Chosen products" picker: products a quick order form can show, and single variations of them, by name or
+	 * SKU. Hidden, private and unsupported products are left out (the form would leave them out too). Each product
+	 * comes before its variations, and a few variations per product leave room for other products.
 	 */
 	public function searchProductsToChoose() {
 		check_ajax_referer( self::PRODUCT_SEARCH_ACTION, 'security' );
@@ -131,29 +138,91 @@ class QuickOrderCustomizer {
 		}
 
 		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
-		$ids  = strlen( $term ) >= 2 ? \WC_Data_Store::load( 'product' )->search_products( $term, '', false, false, 60 ) : array();
+		$ids  = strlen( $term ) >= 2 ? \WC_Data_Store::load( 'product' )->search_products( $term, '', true, false, 100 ) : array();
 
-		$supported = array_diff(
-			array_merge( TierPricingTablePlugin::getSupportedSimpleProductTypes(), TierPricingTablePlugin::getSupportedVariableProductTypes() ),
-			TierPricingTablePlugin::getSupportedVariationProductTypes()
-		);
-		$found     = array();
+		$products   = array();
+		$variations = array();
 
 		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $id ) {
 			$product = wc_get_product( $id );
 
-			if ( ! $product || 'publish' !== $product->get_status() || ! $product->is_visible() || ! $product->is_type( $supported ) ) {
+			if ( ! $product || ! self::isChoosable( $product ) ) {
 				continue;
 			}
 
-			$found[ $id ] = wp_strip_all_tags( $product->get_formatted_name() );
+			if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
+				$parentId = $product->get_parent_id();
 
-			if ( count( $found ) >= 20 ) {
-				break;
+				if ( count( $variations[ $parentId ] ?? array() ) < self::CHOOSE_VARIATIONS_PER_PRODUCT ) {
+					$variations[ $parentId ][ $id ] = self::getChoiceName( $product );
+				}
+
+				continue;
 			}
+
+			$products[ $id ] = self::getChoiceName( $product );
 		}
 
-		wp_send_json( (object) $found );
+		// each product, then its variations; variations found without their product (by their own SKU) last
+		$found = array();
+
+		foreach ( $products as $id => $name ) {
+			$found[ $id ] = $name;
+			$found       += $variations[ $id ] ?? array();
+			unset( $variations[ $id ] );
+		}
+
+		foreach ( $variations as $list ) {
+			$found += $list;
+		}
+
+		wp_send_json( (object) array_slice( $found, 0, 20, true ) );
+	}
+
+	/**
+	 * A product or variation a form for chosen products can list: published and visible, of a supported type (a
+	 * variation: of a published, visible, supported product).
+	 */
+	protected static function isChoosable( \WC_Product $product ): bool {
+		$supported = array_diff(
+			array_merge( TierPricingTablePlugin::getSupportedSimpleProductTypes(), TierPricingTablePlugin::getSupportedVariableProductTypes() ),
+			TierPricingTablePlugin::getSupportedVariationProductTypes()
+		);
+
+		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
+			$parent = wc_get_product( $product->get_parent_id() );
+
+			return 'publish' === $product->get_status() && $parent && self::isChoosable( $parent );
+		}
+
+		return 'publish' === $product->get_status() && $product->is_visible() && $product->is_type( $supported );
+	}
+
+	/**
+	 * How the picker names a choice (the name is how it finds the choice again, so each is unique): a variation by its
+	 * product, its options and its own SKU or its id (WooCommerce leaves the options out of the title of a product
+	 * with many attributes, and a variation without a SKU shows its product's); a variable product with "all options"
+	 * (choosing it lists every variation).
+	 */
+	protected static function getChoiceName( \WC_Product $product ): string {
+		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariationProductTypes() ) ) {
+			$parent     = wc_get_product( $product->get_parent_id() );
+			$options    = wp_strip_all_tags( wc_get_formatted_variation( $product, true, false, false ) );
+			$sku        = (string) $product->get_sku( 'edit' );
+			$identifier = '' !== $sku ? $sku : '#' . $product->get_id();
+			$name       = $parent ? $parent->get_name() : $product->get_name();
+
+			return wp_strip_all_tags( sprintf( '%1$s (%2$s)', '' !== $options ? $name . ' – ' . $options : $name, $identifier ) );
+		}
+
+		$name = wp_strip_all_tags( $product->get_formatted_name() );
+
+		if ( $product->is_type( TierPricingTablePlugin::getSupportedVariableProductTypes() ) ) {
+			/* translators: %s: a variable product's name (and SKU) */
+			return sprintf( __( '%s, all options', 'tier-pricing-table' ), $name );
+		}
+
+		return $name;
 	}
 
 	/* --- the options ------------------------------------------------------------------------------- */
@@ -183,6 +252,8 @@ class QuickOrderCustomizer {
 			'after_add'        => 'stay',
 			'my_account'       => 'no',
 			'my_account_title' => __( 'Quick order', 'tier-pricing-table' ),
+			// the tab's address: empty is "quick-order"
+			'my_account_slug'  => '',
 			// the form the My Account tab shows (0: the main form); the main form's name (shown with several forms)
 			'my_account_form'  => '0',
 			'name'             => '',
@@ -270,6 +341,8 @@ class QuickOrderCustomizer {
 				return wp_kses_post( $value );
 			case 'my_account_title':
 				return sanitize_text_field( $value );
+			case 'my_account_slug':
+				return QuickOrderSettingsSection::sanitizeMyAccountSlug( $value );
 			default: // paste, next_tier, qty_buttons, minimum_hold, my_account
 				return 'yes' === $value ? 'yes' : 'no';
 		}
@@ -448,6 +521,12 @@ class QuickOrderCustomizer {
 				'max' => QuickOrderSettingsSection::GRID_COLUMNS_MAX,
 			),
 			'textDefaults'     => QuickOrderSettingsSection::getDefaultTexts(),
+			// the My Account tab's address: the account page's, the default slug, the slugs other pages use
+			'accountUrl'         => trailingslashit( (string) wc_get_page_permalink( 'myaccount' ) ),
+			'accountSlugDefault' => QuickOrderDisplay::ENDPOINT,
+			// WordPress writes some letters by the site's language (German ü: "ue")
+			'accountSlugLocale'  => get_locale(),
+			'takenAccountSlugs'  => QuickOrderSettingsSection::getTakenAccountSlugs(),
 			'roles'            => (object) QuickOrderSettingsSection::getRoleChoices(),
 			'canChooseRoles'   => QuickOrderSettingsSection::canChooseRoles(),
 			'canChooseAfterAdd' => QuickOrderSettingsSection::canChooseAfterAdd(),
@@ -511,7 +590,7 @@ class QuickOrderCustomizer {
 			$product = wc_get_product( $id );
 
 			if ( $product ) {
-				$names[ $id ] = wp_strip_all_tags( $product->get_formatted_name() );
+				$names[ $id ] = self::getChoiceName( $product );
 			}
 		}
 
@@ -787,8 +866,9 @@ class QuickOrderCustomizer {
 
 		$styles = (string) ob_get_clean();
 
-		$scripts = '<script src="' . esc_url( includes_url( 'js/jquery/jquery.min.js' ) ) . '"></script>'
-		           . '<script src="' . esc_url( add_query_arg( 'ver', $version, $fileManager->locateJSAsset( 'frontend/quick-order' ) ) ) . '"></script>';
+		// the frame is a document of its own, outside the page's enqueued scripts: WordPress's script tag helper
+		$scripts = wp_get_script_tag( array( 'src' => includes_url( 'js/jquery/jquery.min.js' ) ) )
+		           . wp_get_script_tag( array( 'src' => add_query_arg( 'ver', $version, $fileManager->locateJSAsset( 'frontend/quick-order' ) ) ) );
 
 		$classes = 'woocommerce woocommerce-page tpt-quick-order-preview';
 

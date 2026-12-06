@@ -1,5 +1,7 @@
 <?php namespace TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Settings;
 
+use TierPricingTable\Addons\NonLoggedInUsers\Wholesale\Frontend\RegistrationForm;
+
 /**
  * The application form's field definitions: what the store owner built in the settings, normalised.
  *
@@ -11,6 +13,30 @@
 class FormFields {
 
 	const KNOWN_KEYS = array( 'company', 'phone', 'tax_id', 'website', 'message' );
+
+	/**
+	 * Keys a field never gets (a label that would make one gets a number: "Email" is email_2): the names of the form's
+	 * own inputs (name, e-mail, password, terms, the spam trap and the nonce) and of the application's own data. A field
+	 * labelled "Email" would otherwise post a second input named "email", and its value would replace the e-mail
+	 * address the account is made with.
+	 */
+	const RESERVED_KEYS = array(
+		'first_name',
+		'last_name',
+		'email',
+		'password',
+		'terms',
+		'tpt_wholesale_action',
+		'tpt_wholesale_website_url',
+		RegistrationForm::NONCE,
+		'_wp_http_referer',
+		'custom_fields',
+		'user_id',
+		'requested_role',
+		'decided_by',
+		'decided_at',
+		'rejection_reason',
+	);
 
 	public static function getTypes(): array {
 		return array(
@@ -71,11 +97,11 @@ class FormFields {
 
 	/**
 	 * Cleans a list of raw rows (from the settings form or stored JSON): drops rows without a label,
-	 * generates missing keys from the label and keeps every key unique.
+	 * generates missing keys from the label and keeps every key unique and off the reserved names.
 	 */
 	public static function sanitizeList( array $rows ): array {
 		$fields = array();
-		$used   = array();
+		$used   = array_fill_keys( self::getReservedKeys(), true );
 
 		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) ) {
@@ -138,6 +164,22 @@ class FormFields {
 		return strtolower( (string) preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $key ) );
 	}
 
+	/**
+	 * The reserved keys, with WordPress's public query variables: WordPress reads those from a posted form too, so a
+	 * field keyed "name" or "product" sends the submitted form to a not-found page. The recognised keys (company,
+	 * phone...) stay theirs even where a plugin made one of them a query variable: they are what the customer record
+	 * is filled from.
+	 *
+	 * @return string[]
+	 */
+	public static function getReservedKeys(): array {
+		global $wp;
+
+		$queryVars = is_object( $wp ) && isset( $wp->public_query_vars ) ? array_map( 'strval', (array) $wp->public_query_vars ) : array();
+
+		return array_merge( self::RESERVED_KEYS, array_diff( $queryVars, self::KNOWN_KEYS ) );
+	}
+
 	public static function isKnownKey( string $key ): bool {
 		return in_array( $key, self::KNOWN_KEYS, true );
 	}
@@ -145,6 +187,6 @@ class FormFields {
 	protected static function cleanText( $value ): string {
 		$value = is_scalar( $value ) ? (string) $value : '';
 
-		return function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $value ) : trim( strip_tags( $value ) );
+		return sanitize_text_field( $value );
 	}
 }

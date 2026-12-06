@@ -131,7 +131,7 @@ class DebugService {
 				Pricing Log
 				<ol>
 					<?php foreach ( $pricingRule->getPricingLog() as $log ) : ?>
-						<li><?php echo $log; ?></>
+						<li><?php echo wp_kses_post( $log ); ?></li>
 					<?php endforeach; ?>
 				</ol>
 			</small>

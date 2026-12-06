@@ -131,6 +131,11 @@ class RuleOverlaps {
 		if ( $pa['kind'] !== $pb['kind'] ) {
 			return false;
 		}
+		
+		// offers never compete either: every offer that matches the cart gives its free items
+		if ( GlobalPricingRule::KIND_BOGO === $pa['kind'] ) {
+			return false;
+		}
 
 		// the date windows still share a moment from now on (open ends count as unbounded)
 		$start = max( $pa['start'], $pb['start'] );
@@ -445,7 +450,6 @@ class RuleOverlaps {
 				'fields'           => 'id=>parent',
 				'orderby'          => 'none',
 				'no_found_rows'    => true,
-				'suppress_filters' => true,
 			) );
 
 			$owners = array();

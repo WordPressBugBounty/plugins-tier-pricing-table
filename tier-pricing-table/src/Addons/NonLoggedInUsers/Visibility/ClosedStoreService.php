@@ -31,6 +31,18 @@ class ClosedStoreService {
 		add_filter( 'oembed_request_post_id', array( $this, 'filterOembedPostId' ) );
 		add_filter( 'redirect_canonical', array( $this, 'filterCanonicalRedirect' ) );
 		add_filter( 'comment_feed_where', array( $this, 'filterCommentFeedWhere' ) );
+		// the address WooCommerce sends back when a product cannot be added to the cart (wc-ajax add_to_cart): the
+		// login page, not the product's own address
+		add_filter( 'woocommerce_cart_redirect_after_error', array( $this, 'filterAddToCartErrorUrl' ), 20 );
+	}
+
+	/**
+	 * @param  mixed  $url
+	 *
+	 * @return mixed
+	 */
+	public function filterAddToCartErrorUrl( $url ) {
+		return self::isClosedFor() ? self::getLoginUrl() : $url;
 	}
 
 	/**

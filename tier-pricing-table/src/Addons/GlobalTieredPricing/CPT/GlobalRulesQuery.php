@@ -22,6 +22,7 @@ class GlobalRulesQuery {
 			'post_type'   => $postType,
 			'post_status' => 'publish',
 			'fields'      => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the rules are found by their own meta; a small post type
 			'meta_query'  => array(
 				'relation' => 'OR',
 				array(

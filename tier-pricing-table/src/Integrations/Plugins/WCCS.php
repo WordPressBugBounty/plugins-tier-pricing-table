@@ -14,6 +14,12 @@ class WCCS extends PluginIntegrationAbstract {
 	}
 
 	public function run() {
+		// WCCS converts the product price at priority 99, hooked before this plugin's role, customer and rule prices
+		// (also at 99): those would replace the converted price unconverted. Put them in first.
+		add_filter( 'tiered_pricing_table/services/regular_pricing/priority', function () {
+			return 98;
+		} );
+
 		// Amount-off tiers are stored in the base currency: convert the amounts, the product price is converted by WCCS.
 		add_filter( 'tiered_pricing_table/price/pricing_rule', function ( PricingRule $pricingRule ) {
 			global $WCCS;
@@ -21,9 +27,9 @@ class WCCS extends PluginIntegrationAbstract {
 			$product = $pricingRule->isAmount() && $WCCS ? wc_get_product( $pricingRule->getProductId() ) : null;
 			
 			if ( $product ) {
-				$pricingRule->setRules( array_map( function ( $amount ) use ( $WCCS, $product ) {
+				$pricingRule->convertRules( function ( $amount ) use ( $WCCS, $product ) {
 					return $WCCS->wccs_custom_price( $amount, $product );
-				}, $pricingRule->getRules() ) );
+				} );
 			}
 			
 			return $pricingRule;
@@ -63,9 +69,13 @@ class WCCS extends PluginIntegrationAbstract {
 					return $price;
 				}
 
+				// The cart price in the base currency ("edit" context), WCCS converts it. So the amounts off are
+				// the stored ones too: the converted amounts would be converted a second time.
 				if ( $price ) {
-					return PriceManager::getPriceByRules( $totalQuantity, $cartItem['data']->get_id(), 'edit', 'cart',
-						false );
+					$productId = $cartItem['data']->get_id();
+
+					return PriceManager::getPriceByRules( $totalQuantity, $productId, 'edit', 'cart', false,
+						PriceManager::getPricingRule( $productId )->getInStoreCurrency() );
 				}
 
 				return $price;

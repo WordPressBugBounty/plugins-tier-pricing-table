@@ -230,11 +230,14 @@ class ApplicationAdmin {
 	}
 
 	public function notices() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a redirect, read-only
 		if ( empty( $_GET['tpt-wholesale-notice'] ) ) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a redirect, read-only
 		$notice = sanitize_key( $_GET['tpt-wholesale-notice'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a redirect, read-only
 		$count  = isset( $_GET['tpt-wholesale-count'] ) ? (int) $_GET['tpt-wholesale-count'] : 1;
 
 		if ( 'approved' === $notice ) {

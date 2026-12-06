@@ -1,6 +1,7 @@
 <?php namespace TierPricingTable\Addons\MinQuantity;
 
 use TierPricingTable\Addons\AbstractAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\Bogo\GiftLines;
 use TierPricingTable\PriceManager;
 use TierPricingTable\TierPricingTablePlugin;
 use WC_Cart;
@@ -19,7 +20,8 @@ class MinQuantity extends AbstractAddon {
 
 		add_action( 'woocommerce_before_calculate_totals', function ( WC_Cart $cart ) {
 			foreach ( $cart->get_cart_contents() as $cartItemKey => $cartItem ) {
-				if ( $cartItem['data'] instanceof WC_Product ) {
+				// an offer's free line keeps the quantity the offer gives
+				if ( $cartItem['data'] instanceof WC_Product && ! GiftLines::isGift( $cartItem ) ) {
 
 					$productId = ! empty( $cartItem['variation_id'] ) ? $cartItem['variation_id'] : $cartItem['product_id'];
 
@@ -81,7 +83,7 @@ class MinQuantity extends AbstractAddon {
 				if ( $varMin ) {
 					$remainingMin = max( 1, $varMin - $this->getProductCartQuantity( $variationId, 'variation' ) );
 					if ( $quantity < $remainingMin ) {
-						wc_add_notice( sprintf( __( 'Minimum quantity for the product is %s', 'tier-pricing-table' ), $varMin ), 'error' );
+						wc_add_notice( sprintf( /* translators: %s: minimum quantity */ __( 'Minimum quantity for the product is %s', 'tier-pricing-table' ), $varMin ), 'error' );
 						return false;
 					}
 				}
@@ -137,10 +139,15 @@ class MinQuantity extends AbstractAddon {
 
 		}, 10, 4 );
 
+		// The Cart block's quantity field: the Store API builds a cart item's limits from
+		// woocommerce_quantity_input_args, where the minimum is what is still missing for the product page
+		// (the minimum less what the cart holds). A cart item gets the whole minimum, as the classic cart does.
+		add_filter( 'woocommerce_store_api_product_quantity_minimum', array( $this, 'cartItemMinimum' ), 10, 3 );
+
 		// The Store API (Cart and Checkout blocks) counterpart of the filter above, WooCommerce 11.2+.
-		// The minimum already reaches the Store API's numeric limits through woocommerce_quantity_input_args;
-		// this keeps the rule in force when another extension raises those limits. A WP_Error rejects the
-		// change; the shopper sees its message in the block.
+		// The minimum reaches the Store API's numeric limits through woocommerce_quantity_input_args and the
+		// filter above; this keeps the rule in force when another extension lowers those limits. A WP_Error
+		// rejects the change; the shopper sees its message in the block.
 		add_filter( 'woocommerce_store_api_cart_item_quantity_validation', function ( $valid, $quantity, $product ) {
 
 			if ( is_wp_error( $valid ) || ! ( $product instanceof WC_Product ) ) {
@@ -185,7 +192,7 @@ class MinQuantity extends AbstractAddon {
 			$parentQuantities = array();
 
 			foreach ( $cart->get_cart_contents() as $cartItem ) {
-				if ( $cartItem['data'] instanceof WC_Product ) {
+				if ( $cartItem['data'] instanceof WC_Product && ! GiftLines::isGift( $cartItem ) ) {
 					$itemPricingRule = PriceManager::getPricingRule( $cartItem['data']->get_id() );
 					$itemMin = $itemPricingRule->getMinimum();
 					if ( $itemMin && $cartItem['quantity'] < $itemMin ) {
@@ -266,6 +273,31 @@ class MinQuantity extends AbstractAddon {
 		} );
 	}
 
+	/**
+	 * The smallest quantity of a cart item in the Store API (the Cart block's quantity field): the product's
+	 * whole minimum, the quantity update-item accepts. Product limits (no cart item) keep the product page's.
+	 *
+	 * @param  mixed  $minimum
+	 * @param  ?WC_Product  $product
+	 * @param  ?array  $cartItem
+	 *
+	 * @return mixed
+	 */
+	public function cartItemMinimum( $minimum, $product = null, $cartItem = null ) {
+
+		if ( ! is_array( $cartItem ) || ! ( $product instanceof WC_Product ) || GiftLines::isGift( $cartItem ) ) {
+			return $minimum;
+		}
+
+		if ( ! TierPricingTablePlugin::isSimpleProductSupported( $product ) || ! apply_filters( 'tiered_pricing_table/minimum_quantity/control_cart_quantity_field', true, $product ) ) {
+			return $minimum;
+		}
+
+		$productMinimum = PriceManager::getPricingRule( $product->get_id() )->getMinimum();
+
+		return $productMinimum ? max( $minimum, $productMinimum ) : $minimum;
+	}
+
 	protected function getProductCartQuantity( $productId, $type = 'product', $cart = null ) {
 		$qty = 0;
 
@@ -273,6 +305,10 @@ class MinQuantity extends AbstractAddon {
 
 		if ( $cart && is_array( $cart->cart_contents ) ) {
 			foreach ( $cart->cart_contents as $cartItem ) {
+
+				if ( GiftLines::isGift( $cartItem ) ) {
+					continue;
+				}
 
 				if ( 'variation' === $type ) {
 					$compare = ! empty( $cartItem['variation_id'] ) ? $cartItem['variation_id'] : 0;

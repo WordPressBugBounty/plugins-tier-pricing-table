@@ -4,8 +4,9 @@ use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use WP_Query;
 
 /**
- * A rule type filter on the rules list: product pricing rules or order rules, shown once an Order rule
- * exists. Rules saved before the types existed have no type meta and count as product pricing rules.
+ * A rule type filter on the rules list: product pricing rules, cart rules or offers (BOGO & gifts), shown once a
+ * cart rule or an offer exists. Rules saved before the types existed have no type meta and count as product
+ * pricing rules.
  */
 class KindFilter {
 
@@ -32,8 +33,8 @@ class KindFilter {
 	 * @param  mixed  $postType
 	 */
 	public function renderDropdown( $postType ) {
-		// the filter has a point once an Order rule exists
-		if ( GlobalTieredPricingCPT::SLUG !== $postType || ! GlobalTieredPricingCPT::hasOrderRules() ) {
+		// the filter has a point once a cart rule or an offer exists
+		if ( GlobalTieredPricingCPT::SLUG !== $postType || ! ( GlobalTieredPricingCPT::hasOrderRules() || GlobalTieredPricingCPT::hasBogoRules() ) ) {
 			return;
 		}
 
@@ -42,7 +43,21 @@ class KindFilter {
 			''                               => __( 'All rule types', 'tier-pricing-table' ),
 			GlobalPricingRule::KIND_PRODUCT  => __( 'Product prices', 'tier-pricing-table' ),
 			GlobalPricingRule::KIND_ORDER    => __( 'Cart rules', 'tier-pricing-table' ),
+			GlobalPricingRule::KIND_BOGO     => __( 'BOGO & gifts', 'tier-pricing-table' ),
 		);
+
+		// a type whose module is off is listed only while rules of it exist (to find them)
+		$exists = array(
+			GlobalPricingRule::KIND_PRODUCT => GlobalTieredPricingCPT::hasProductRules(),
+			GlobalPricingRule::KIND_ORDER   => GlobalTieredPricingCPT::hasOrderRules(),
+			GlobalPricingRule::KIND_BOGO    => GlobalTieredPricingCPT::hasBogoRules(),
+		);
+
+		foreach ( $exists as $kind => $has ) {
+			if ( ! $has && ! GlobalPricingRule::isKindEnabled( $kind ) && $current !== $kind ) {
+				unset( $options[ $kind ] );
+			}
+		}
 		?>
 		<label for="tpt-rule-kind-filter" class="screen-reader-text"><?php esc_html_e( 'Filter by rule type', 'tier-pricing-table' ); ?></label>
 		<select name="<?php echo esc_attr( self::QUERY_VAR ); ?>" id="tpt-rule-kind-filter">

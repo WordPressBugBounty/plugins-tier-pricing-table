@@ -1,6 +1,9 @@
 <?php namespace TierPricingTable\Addons\Tools\PricingTest;
 
 use TierPricingTable\Addons\AbstractAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\GlobalTieredPricingAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\Modules\BogoAddon;
+use TierPricingTable\Addons\GlobalTieredPricing\Modules\CartRulesAddon;
 use TierPricingTable\Addons\GlobalTieredPricing\CPT\GlobalTieredPricingCPT;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRule;
 use TierPricingTable\Addons\GlobalTieredPricing\GlobalPricingRulesRepository;
@@ -44,7 +47,8 @@ class PricingTester {
 	}
 
 	public static function rulesEnabled(): bool {
-		return AbstractAddon::isAddonEnabled( 'global-tier-pricing' );
+		// any rule type module: product pricing rules, cart rules or offers
+		return AbstractAddon::isAddonEnabled( GlobalTieredPricingAddon::SLUG ) || AbstractAddon::isAddonEnabled( CartRulesAddon::SLUG ) || AbstractAddon::isAddonEnabled( BogoAddon::SLUG );
 	}
 
 	/**

@@ -41,7 +41,8 @@ class WooCommerceSubscriptions extends PluginIntegrationAbstract {
 		// plugins_loaded. Availability is instead checked inside each callback (isSubscriptionPlanItem),
 		// which runs at cart-calculation time, so the callbacks are safe no-ops when APFS is absent.
 
-		// Charging: recompute plan items in the "edit" context (raw price base). Runs even when the
+		// Charging: recompute plan items in the "edit" context (raw price base, with the shopper's role, customer or
+		// rule price in it: PriceManager::getDiscountBasePrice()). Runs even when the
 		// incoming price is false — during the recurring pass getTierPrice() returns false because the
 		// product's "view" price has been filtered to 0.
 		add_filter( 'tiered_pricing_table/cart/product_cart_price',

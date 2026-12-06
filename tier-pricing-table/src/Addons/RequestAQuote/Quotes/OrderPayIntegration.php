@@ -45,7 +45,7 @@ class OrderPayIntegration {
 		$order = QuoteOrder::get( absint( $wp->query_vars['order-pay'] ) );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- compared with the order's own key
-		$key = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? wc_clean( wp_unslash( $_GET['key'] ) ) : '';
+		$key = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
 
 		if ( ! $order || ! QuoteOrder::getRequestId( $order ) || ! QuoteOrder::isSent( $order ) || ! hash_equals( (string) $order->get_order_key(), $key ) ) {
 			return null;

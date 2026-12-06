@@ -52,7 +52,8 @@ class TierLabelsManager {
 		global $wpdb;
 
 		// the product, rule, role and customer keys by name and prefix: a pattern starting with "%" would read the whole table
-		$rows = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_tier_labels' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared
+		// an admin count of where each label is used; the condition is prepared
+		$rows = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE " . MetaKeyQuery::condition( array( '_tiered_price_tier_labels' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$usage = array();
 
